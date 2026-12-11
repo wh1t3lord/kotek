@@ -18,12 +18,12 @@
  * // the main function stands for initialization, update and shutdown the
  * system
  *
- * // the general usage is to create Kotek::Core::ktkMainManager instance on
+ * // the general usage is to create KUN_KOTEK KUN_CORE ktkMainManager instance on
  * stack and call the following functions in specified order:
  *
- * Kotek::Engine::Initialize_Engine(&main_manager);
- * Kotek::Engine::Execute_Engine(&main_manager);
- * Kotek::Engine::Shutdown_Engine(&main_manager);
+ * KUN_KOTEK Engine::Initialize_Engine(&main_manager);
+ * KUN_KOTEK Engine::Execute_Engine(&main_manager);
+ * KUN_KOTEK Engine::Shutdown_Engine(&main_manager);
  * @endcode
  */
 int main(int argc, char** argv)
@@ -34,6 +34,11 @@ int main(int argc, char** argv)
 	// dialog and no debugger-triggered break — print to stderr and fail
 	// fast so automation can never hang. Native debug builds keep the CRT
 	// defaults: the stock assertion dialog and debugger breakpoints.
+	// Per-module debug-heap lists are unsound when static-CRT modules share
+	// objects. CLI runs use the shared process heap without those lists; the
+	// native leak-tracking configuration is intentionally untouched.
+	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
+		~_CRTDBG_ALLOC_MEM_DF & ~_CRTDBG_LEAK_CHECK_DF);
 	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
@@ -425,7 +430,7 @@ int main(int argc, char** argv)
 /// Code example
 /// @code
 /// 
-/// namespace Kotek 
+/// KOTEK_BEGIN_NAMESPACE_KOTEK
 /// {
 ///		class something {};
 /// }
@@ -438,7 +443,7 @@ int main(int argc, char** argv)
 /// // This is equal to 
 /// 
 /// /*
-///		Kotek::something my_variable;
+///		KUN_KOTEK something my_variable;
 /// */
 /// 
 /// @endcode
@@ -447,8 +452,8 @@ int main(int argc, char** argv)
 /// kn stands for kotek_namespace it is reduced version
 /// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 /// the difference between this preprocessor and kun_kotek is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-/// kn_kotek:: and in comparison kun_kotek
-/// Their equivalent is kotek:: 
+/// kn_KUN_KOTEK  and in comparison kun_kotek
+/// Their equivalent is KUN_KOTEK  
 /// 
 /// @note This version of macros was created for those users which codestyle required strict lowercase writing (or you prefer to write like this) otherwise it is better to use common sense and use upper case version @link KN_KOTEK @endlink. There is no difference between them so it is only for practical purposes directly addressed to developers.
 /// 
@@ -456,16 +461,15 @@ int main(int argc, char** argv)
 /// 
 /// Code example
 /// @code
-/// namespace Kotek
-/// {
+/// KOTEK_BEGIN_NAMESPACE_KOTEK/// {
 ///		class stuff_and_meme {};
 /// }
 /// 
 /// // somewhere in code
-/// kn_kotek::stuff_and_meme my_variable;
+/// kn_KUN_KOTEK stuff_and_meme my_variable;
 /// 
 /// /* It is equal to
-/// Kotek::stuff_and_meme my_variable;
+/// KUN_KOTEK stuff_and_meme my_variable;
 /// */
 /// 
 /// @endcode

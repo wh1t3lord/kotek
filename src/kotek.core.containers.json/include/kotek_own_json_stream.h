@@ -31,7 +31,6 @@
 #include <cstdlib>
 #include <cstring>
 #include <cerrno>
-#include <string_view>
 
 #if defined(KOTEK_USE_JSON_LIBRARY_KOTEK_OWN)
 
@@ -58,8 +57,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
-namespace json
-{
+KOTEK_BEGIN_NAMESPACE_JSON
 	using string_view = std::string_view;
 
 	/// parse/stream failure codes; error_code below carries them and is
@@ -221,7 +219,7 @@ namespace json
 			int written = 0;
 			for (int precision = 15; precision <= 17; ++precision)
 			{
-				written = std::snprintf(
+				written = ::_snprintf(
 					p_out, capacity, "%.*g", precision, data);
 
 				if (written <= 0 || static_cast<size_t>(written) >= capacity)
@@ -262,7 +260,7 @@ namespace json
 			char* p_out, size_t capacity, std::int64_t data)
 		{
 			const int written =
-				std::snprintf(p_out, capacity, "%lld", data);
+				::_snprintf(p_out, capacity, "%lld", data);
 
 			if (written <= 0 || static_cast<size_t>(written) >= capacity)
 				return 0;
@@ -274,7 +272,7 @@ namespace json
 			char* p_out, size_t capacity, std::uint64_t data)
 		{
 			const int written =
-				std::snprintf(p_out, capacity, "%llu", data);
+				::_snprintf(p_out, capacity, "%llu", data);
 
 			if (written <= 0 || static_cast<size_t>(written) >= capacity)
 				return 0;
@@ -1863,7 +1861,7 @@ namespace json
 		error_code m_error;
 	};
 
-} // namespace json
+KOTEK_END_NAMESPACE_JSON
 
 KOTEK_END_NAMESPACE_KTK
 KOTEK_END_NAMESPACE_KOTEK

@@ -95,3 +95,22 @@ endif()
 #set_property(DIRECTORY PROPERTY VS_STARTUP_PROJECT ${PROJECT_NAME})
 
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.game)
+
+# A fully static executable discards unreferenced test objects from archives.
+# Retain the test-bearing libraries so both runtime registries contain the same
+# suites as the shared-game configuration (the offline generator uses explicit
+# registrars instead and does not need these link options).
+if (MSVC AND KOTEK_TESTS AND "${KOTEK_DEVELOPMENT_TYPE}" STREQUAL "STATIC")
+	foreach (test_wholearchive_target IN ITEMS
+		${KOTEK_USER_GAME_MODULE_FOR_LINK_NAME}
+		kotek.core
+		kotek.core.enum.core
+		kotek.core.input
+		kotek.core.utility
+		kotek.core.math)
+		# TARGET_FILE is evaluated at generate time, after the user game target
+		# has been created (kotek.exe itself is configured before that target).
+		target_link_options(${PROJECT_NAME} PRIVATE
+			"/WHOLEARCHIVE:$<TARGET_FILE:${test_wholearchive_target}>")
+	endforeach()
+endif()

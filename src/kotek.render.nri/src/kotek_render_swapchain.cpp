@@ -20,7 +20,7 @@ ktkRenderSwapchain::ktkRenderSwapchain(void) {}
 
 ktkRenderSwapchain::~ktkRenderSwapchain(void) {}
 
-void ktkRenderSwapchain::Initialize(Core::ktkIRenderDevice* p_render_device)
+void ktkRenderSwapchain::Initialize(KUN_CORE ktkIRenderDevice* p_render_device)
 {
 	ktkRenderDevice* p_device =
 		dynamic_cast<ktkRenderDevice*>(p_render_device);
@@ -33,7 +33,7 @@ void ktkRenderSwapchain::Initialize(Core::ktkIRenderDevice* p_render_device)
 		p_device->GetHeight(), p_device->Is_VSyncEnabled());
 }
 
-void ktkRenderSwapchain::Shutdown(Core::ktkIRenderDevice* p_render_device)
+void ktkRenderSwapchain::Shutdown(KUN_CORE ktkIRenderDevice* p_render_device)
 {
 	ktkRenderDevice* p_device =
 		dynamic_cast<ktkRenderDevice*>(p_render_device);
@@ -50,7 +50,7 @@ void ktkRenderSwapchain::Shutdown(Core::ktkIRenderDevice* p_render_device)
 	this->Destroy_SwapChain(p_device);
 }
 
-void ktkRenderSwapchain::Resize(Core::ktkIRenderDevice* p_render_device,
+void ktkRenderSwapchain::Resize(KUN_CORE ktkIRenderDevice* p_render_device,
 	int width, int height, bool vsync)
 {
 	ktkRenderDevice* p_device =
@@ -70,8 +70,8 @@ void ktkRenderSwapchain::Resize(Core::ktkIRenderDevice* p_render_device,
 	this->Create_SwapChain(p_device, width, height, vsync);
 }
 
-void ktkRenderSwapchain::Present(Core::ktkMainManager* p_main_manager,
-	Core::ktkIRenderDevice* p_render_device)
+void ktkRenderSwapchain::Present(KUN_CORE ktkMainManager* p_main_manager,
+	KUN_CORE ktkIRenderDevice* p_render_device)
 {
 	if (this->m_p_swapchain == nullptr)
 		return;
@@ -106,9 +106,9 @@ void ktkRenderSwapchain::Present(Core::ktkMainManager* p_main_manager,
 }
 
 void ktkRenderSwapchain::Present_With_Passes(
-	Core::ktkMainManager* p_main_manager,
-	Core::ktkIRenderDevice* p_render_device,
-	Core::ktkIRenderFramePass* const* pp_passes,
+	KUN_CORE ktkMainManager* p_main_manager,
+	KUN_CORE ktkIRenderDevice* p_render_device,
+	KUN_CORE ktkIRenderFramePass* const* pp_passes,
 	kun_ktk uint32_t pass_count)
 {
 	// no passes installed = the built-in frame (the interface contract)
@@ -144,7 +144,7 @@ void ktkRenderSwapchain::Present_With_Passes(
 		for (kun_ktk uint32_t pass_index = 0; pass_index < pass_count;
 			 ++pass_index)
 		{
-			const Core::ktkIRenderFramePass* p_pass = pp_passes[pass_index];
+			const KUN_CORE ktkIRenderFramePass* p_pass = pp_passes[pass_index];
 			const char* p_name =
 				p_pass ? p_pass->Get_Name() : nullptr;
 
@@ -170,7 +170,7 @@ void ktkRenderSwapchain::Present_With_Passes(
 	for (kun_ktk uint32_t pass_index = 0; pass_index < pass_count;
 		 ++pass_index)
 	{
-		Core::ktkIRenderFramePass* p_pass = pp_passes[pass_index];
+		KUN_CORE ktkIRenderFramePass* p_pass = pp_passes[pass_index];
 
 		KOTEK_ASSERT(p_pass, "[nri] frame pass {} is null — skipped",
 			pass_index);
@@ -361,7 +361,14 @@ void ktkRenderSwapchain::Create_SwapChain(ktkRenderDevice* p_device,
 		"[nri] swap chain needs a valid size, got {}x{}", width, height);
 
 	::nri::SwapChainDesc swapchain_desc{};
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	swapchain_desc.window.windows.hwnd = p_device->Get_HWND();
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	swapchain_desc.window.x11.dpy = p_device->Get_X11Display();
+	swapchain_desc.window.x11.window = p_device->Get_X11Window();
+#else
+	#error unknown platform
+#endif
 	swapchain_desc.queue = p_device->Get_Queue();
 	swapchain_desc.width = static_cast<::nri::Dim_t>(width);
 	swapchain_desc.height = static_cast<::nri::Dim_t>(height);

@@ -2,8 +2,8 @@
 # pattern as the vcpkg clone in vcpkg_nuget_minimal.cmake. NRI is not in
 # vcpkg at our pin, and the owner's nuget feed has no NRI package yet —
 # until it does, we clone + add_subdirectory (NRI's own CMake produces the
-# static `NRI` target and fetches its own deps via FetchContent; phase 1 is
-# D3D12-only so no Vulkan SDK and no nvapi/amdags are required).
+# static `NRI` target and fetches its own deps via FetchContent. Windows uses
+# D3D12; Linux uses Vulkan with the native X11 window path).
 
 set(KOTEK_NRI_PINNED_TAG "v180")
 get_filename_component(KOTEK_NRI_ROOT "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
@@ -48,10 +48,14 @@ elseif (_kotek_nri_shared_d3d12 MATCHES "D3D12_RAYTRACING_GEOMETRY_OMM_LINKAGE_D
 	message(STATUS "[kotek]: patched NRI SharedD3D12.h (OMM dummies gated on D3D12_SDK_VERSION < 615)")
 endif()
 
-# phase 1: static library, D3D12 only, no vendor extension libs
+# Static library with the native graphics backend and no vendor extension libs.
 set(NRI_STATIC_LIBRARY ON CACHE BOOL "" FORCE)
 set(NRI_ENABLE_D3D11_SUPPORT OFF CACHE BOOL "" FORCE)
-set(NRI_ENABLE_VK_SUPPORT OFF CACHE BOOL "" FORCE)
+if (UNIX)
+	set(NRI_ENABLE_VK_SUPPORT ON CACHE BOOL "" FORCE)
+else()
+	set(NRI_ENABLE_VK_SUPPORT OFF CACHE BOOL "" FORCE)
+endif()
 set(NRI_ENABLE_NONE_SUPPORT OFF CACHE BOOL "" FORCE)
 set(NRI_ENABLE_EXTERNAL_LIBRARIES OFF CACHE BOOL "" FORCE)
 

@@ -7,7 +7,15 @@
 		#include <boost/log/utility/setup.hpp>
 	#endif
 #elif defined(KOTEK_USE_LOG_LIBRARY_SPDLOG)
-	#include <spdlog/sinks/msvc_sink.h>
+	#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		#include <spdlog/sinks/msvc_sink.h>
+using ktk_spdlog_console_sink_t = spdlog::sinks::wincolor_stdout_sink_mt;
+using ktk_spdlog_debug_sink_t = spdlog::sinks::msvc_sink_mt;
+	#else
+		#include <spdlog/sinks/ansicolor_sink.h>
+using ktk_spdlog_console_sink_t = spdlog::sinks::ansicolor_stdout_sink_mt;
+using ktk_spdlog_debug_sink_t = spdlog::sinks::ansicolor_stdout_sink_mt;
+	#endif
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
@@ -139,27 +147,27 @@ void ktkLogger::Flush_All(void)
 }
 KOTEK_END_NAMESPACE_CORE
 
-Core::ktkCustomLogger* _pLoggerMain{};
-Core::ktkCustomLogger* _pLoggerMsvcOutput{};
+KUN_CORE ktkCustomLogger* _pLoggerMain{};
+KUN_CORE ktkCustomLogger* _pLoggerMsvcOutput{};
 
-Core::ktkCustomLogger* Get_LoggerMain()
+KUN_CORE ktkCustomLogger* Get_LoggerMain()
 {
 	return _pLoggerMain;
 }
 
-Core::ktkCustomLogger* Get_LoggerMsvcOutput()
+KUN_CORE ktkCustomLogger* Get_LoggerMsvcOutput()
 {
 	return _pLoggerMsvcOutput;
 }
 
 void Set_LoggerMain(void* p_logger)
 {
-	_pLoggerMain = static_cast<Core::ktkCustomLogger*>(p_logger);
+	_pLoggerMain = static_cast<KUN_CORE ktkCustomLogger*>(p_logger);
 }
 
 void Set_LoggerMsvcOutput(void* p_logger)
 {
-	_pLoggerMsvcOutput = static_cast<Core::ktkCustomLogger*>(p_logger);
+	_pLoggerMsvcOutput = static_cast<KUN_CORE ktkCustomLogger*>(p_logger);
 }
 
 KOTEK_END_NAMESPACE_KOTEK
@@ -193,7 +201,7 @@ bool InitializeModule_Core_Log(ktkMainManager* p_manager)
 		"you must initialize filesystem before initializing this module!");
 
 	auto path_to_folder = p_manager->GetFileSystem()->GetFolderByEnum(
-		Kotek::Core::eFolderIndex::kFolderIndex_DataUser);
+		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
 
 	path_to_folder /= KOTEK_USE_LOG_OUTPUT_FILE_NAME;
 
@@ -237,13 +245,13 @@ bool InitializeModule_Core_Log(ktkMainManager* p_manager)
 	auto logger_main = spdlog::basic_logger_mt(kLoggerMainName,
 		reinterpret_cast<const char*>(path_to_folder.u8string().c_str()), true);
 	logger_main->sinks().push_back(
-		std::make_shared<spdlog::sinks::wincolor_stdout_sink_mt>());
+		std::make_shared<ktk_spdlog_console_sink_t>());
 
-	auto sink = std::make_shared<spdlog::sinks::msvc_sink_mt>();
+	auto sink = std::make_shared<ktk_spdlog_debug_sink_t>();
 	auto logger_msvc =
 		std::make_shared<spdlog::logger>(kLoggerMsvcOutputWindowName, sink);
 	logger_msvc->sinks().push_back(
-		std::make_shared<spdlog::sinks::wincolor_stdout_sink_mt>());
+		std::make_shared<ktk_spdlog_console_sink_t>());
 	spdlog::initialize_logger(logger_msvc);
 	logger_msvc->set_level(spdlog::level::level_enum::trace);
 	ktkLogger* p_logger_manager = new ktkLogger();

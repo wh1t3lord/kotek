@@ -2,21 +2,18 @@
 
 #include "kotek_ui_game_ui_manager.h"
 
-namespace Kotek
-{
-	namespace Core
-	{
+KOTEK_BEGIN_NAMESPACE_KOTEK
+	KOTEK_BEGIN_NAMESPACE_CORE
 		class ktkMainManager;
 	}
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace UI
 	{
-		bool InitializeModule_UI_CEF(Core::ktkMainManager* p_main_manager);
-		bool ShutdownModule_UI_CEF(Core::ktkMainManager* p_main_manager);
-		bool SerializeModule_UI_CEF(Core::ktkMainManager* p_main_manager);
-		bool DeserializeModule_UI_CEF(Core::ktkMainManager* p_main_manager);
+		bool InitializeModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager);
+		bool ShutdownModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager);
+		bool SerializeModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager);
+		bool DeserializeModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager);
 	} // namespace UI
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK

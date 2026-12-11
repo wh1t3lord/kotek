@@ -24,6 +24,7 @@ endif()
 
 kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_Containers_Variant SHUTDOWN ShutdownModule_Core_Containers_Variant
 	"include/kotek_std_alias_variant.h"
+	"include/kotek_std_alias_static_variant_legacy.h"
 	"include/kotek_core_containers_variant.h"
 	"src/main_core_containers_variant_dll.cpp")
 	

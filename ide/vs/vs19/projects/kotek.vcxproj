@@ -1,0 +1,421 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="16.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{4123776A-AD61-41E3-6141-776AAD6141E3}</ProjectGuid>
+    <RootNamespace>kotek</RootNamespace>
+    <Keyword>Win32Proj</Keyword>
+    <VcpkgEnabled>false</VcpkgEnabled>
+    <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings" />
+  <ImportGroup Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\$(Configuration)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\$(Configuration)\</IntDir>
+    <TargetName>kotek</TargetName>
+    <TargetExt>.exe</TargetExt>
+    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)/../../../../</LocalDebuggerWorkingDirectory>
+    <IncludePath>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-static\include;$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="../../../../src/kotek.exe/src/entry_point.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="kotek.game.vcxproj">
+      <Project>{3BD6C699-EC95-7A81-957A-C699EC957A81}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.tests.vcxproj">
+      <Project>{95920030-8EE4-F195-E4F1-00308EE4F195}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.cpp.vcxproj">
+      <Project>{6172F28E-2834-6631-3466-F28E28346631}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.git.vcxproj">
+      <Project>{E65B8BF2-B3A9-6C3F-A96C-8BF2B3A96C3F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.render.vcxproj">
+      <Project>{AB7BEF10-F073-6D15-736D-EF10F0736D15}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.render.dx.vcxproj">
+      <Project>{C5B2BF42-FC7F-100F-7F10-BF42FC7F100F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.render.gl.vcxproj">
+      <Project>{08D49D19-C6CA-D3F1-CAD3-9D19C6CAD3F1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.render.vk.vcxproj">
+      <Project>{F5101CC4-D616-CB75-16CB-1CC4D616CB75}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.render.bgfx.vcxproj">
+      <Project>{3122601C-C506-AAD5-06AA-601CC506AAD5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.math.vcxproj">
+      <Project>{991B0C8A-4EA8-92B1-A892-0C8A4EA892B1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.os.vcxproj">
+      <Project>{A3D0BE6C-9BAD-ED3D-ADED-BE6C9BADED3D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.os.win32.vcxproj">
+      <Project>{C11C3FB6-93AF-4B4D-AF4B-3FB693AF4B4D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.os.linux.vcxproj">
+      <Project>{9AEDC5D2-92E8-2BB1-E82B-C5D292E82BB1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.profilers.vcxproj">
+      <Project>{24C5A3A1-C6A9-12F3-A912-A3A1C6A912F3}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.sdk.vcxproj">
+      <Project>{ABF0FFEC-4C6A-4817-6A48-FFEC4C6A4817}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.string.vcxproj">
+      <Project>{10EE8AFD-B6E8-3C59-E83C-8AFDB6E83C59}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.static.vcxproj">
+      <Project>{EE7D1B49-A2D1-1A7B-D11A-1B49A2D11A7B}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines_dependent.text.vcxproj">
+      <Project>{72EFF5ED-E1BA-F1BD-BAF1-F5EDE1BAF1BD}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines_dependent.message.vcxproj">
+      <Project>{FBD7928E-408E-B0BD-8EB0-928E408EB0BD}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines_dependent.assert.vcxproj">
+      <Project>{8FF7D71B-35A7-C66B-A7C6-D71B35A7C66B}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines_dependent.ecs.vcxproj">
+      <Project>{97C92E03-E36E-7A01-6E7A-2E03E36E7A01}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines_dependent.vcxproj">
+      <Project>{1CF7A119-B4F8-C829-F8C8-A119B4F8C829}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.defines.vcxproj">
+      <Project>{1E2F6E0C-1898-03D1-9803-6E0C189803D1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.vcxproj">
+      <Project>{4729F11A-90B4-730D-B473-F11A90B4730D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.api.vcxproj">
+      <Project>{1A408FB5-7D32-CCE1-32CC-8FB57D32CCE1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.types.vcxproj">
+      <Project>{64F26DDB-ED8B-B5CD-8BB5-6DDBED8BB5CD}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.types.char.vcxproj">
+      <Project>{376A1E1C-E44D-891D-4D89-1E1CE44D891D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.types.numerics.vcxproj">
+      <Project>{3AF76BA7-C465-617D-6561-6BA7C465617D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.types.string.vcxproj">
+      <Project>{636C939C-B9F4-CF03-F4CF-939CB9F4CF03}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.casting.vcxproj">
+      <Project>{47CC82AE-350E-CF5D-0ECF-82AE350ECF5D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.casting.lexical.vcxproj">
+      <Project>{E6649373-B929-847D-2984-9373B929847D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.casting.string.vcxproj">
+      <Project>{105A33E2-B91A-81BF-1A81-33E2B91A81BF}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.constants.vcxproj">
+      <Project>{D9B136A8-7C9C-B075-9CB0-36A87C9CB075}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.constants.math.vcxproj">
+      <Project>{0D5465EF-5298-CAC5-98CA-65EF5298CAC5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.constants.ecs.vcxproj">
+      <Project>{F97C004C-3D2C-3BC9-2C3B-004C3D2C3BC9}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.constants.string.vcxproj">
+      <Project>{752974E1-FC2C-B07B-2CB0-74E1FC2CB07B}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.constants.window.vcxproj">
+      <Project>{B09909F0-8375-14FD-7514-09F0837514FD}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.constants.render.vcxproj">
+      <Project>{E2CC514A-480D-F59D-0DF5-514A480DF59D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.vcxproj">
+      <Project>{06A0C8D1-711D-0BFB-1D0B-C8D1711D0BFB}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.any.vcxproj">
+      <Project>{CC4CC1D0-23C7-B213-C7B2-C1D023C7B213}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.array.vcxproj">
+      <Project>{74A94B5D-9C7E-D485-7ED4-4B5D9C7ED485}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.string.vcxproj">
+      <Project>{7C944EE1-0750-C4E9-50C4-4EE10750C4E9}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.hash.vcxproj">
+      <Project>{6C798FA2-E80E-CBD1-0ECB-8FA2E80ECBD1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.deque.vcxproj">
+      <Project>{61450B4B-2CA0-6127-A061-0B4B2CA06127}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.dll.vcxproj">
+      <Project>{1089CC51-E3BF-4A07-BF4A-CC51E3BF4A07}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.filesystem.vcxproj">
+      <Project>{3D32D8D9-8A71-002D-7100-D8D98A71002D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.filesystem.path.vcxproj">
+      <Project>{4FA16B5C-92FC-3487-FC34-6B5C92FC3487}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.function.vcxproj">
+      <Project>{4E943BE4-012C-F309-2CF3-3BE4012CF309}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.io.vcxproj">
+      <Project>{59546817-B16F-61D5-6F61-6817B16F61D5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.json.vcxproj">
+      <Project>{4B9F4415-3757-1919-5719-441537571919}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.map.vcxproj">
+      <Project>{3972049F-AD64-FB4B-64FB-049FAD64FB4B}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.microsoft.vcxproj">
+      <Project>{090A6023-6AE5-DCEB-E5DC-60236AE5DCEB}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.microsoft.wrl.comptr.vcxproj">
+      <Project>{57FBF345-70C8-A6B9-C8A6-F34570C8A6B9}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.vcxproj">
+      <Project>{880FFB99-A626-8DED-268D-FB99A6268DED}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.tbb.vcxproj">
+      <Project>{7689550B-72C0-7321-C073-550B72C07321}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.atomic.vcxproj">
+      <Project>{7A06D34D-6DC4-16D7-C416-D34D6DC416D7}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.mutex.vcxproj">
+      <Project>{D76E3E18-3745-66D1-4566-3E18374566D1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.shared_mutex.vcxproj">
+      <Project>{6737412A-5AB7-0577-B705-412A5AB70577}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.thread.vcxproj">
+      <Project>{93124A37-03B5-A89D-B5A8-4A3703B5A89D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.semaphore.vcxproj">
+      <Project>{7636EA9F-CC81-B86D-81B8-EA9FCC81B86D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.queue.vcxproj">
+      <Project>{6A3D92D4-3E0E-8B01-0E8B-92D43E0E8B01}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.multithreading.condition_variable.vcxproj">
+      <Project>{C178F11C-63C4-27A1-C427-F11C63C427A1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.pair.vcxproj">
+      <Project>{2A300E97-7BAB-5295-AB52-0E977BAB5295}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.queue.vcxproj">
+      <Project>{C1243A56-683A-311D-3A31-3A56683A311D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.shared_ptr.vcxproj">
+      <Project>{74AD1E8C-EB6E-3679-6E36-1E8CEB6E3679}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.unique_ptr.vcxproj">
+      <Project>{1B83AA9C-89C4-F485-C4F4-AA9C89C4F485}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.unordered_map.vcxproj">
+      <Project>{8513FA0D-2281-DF69-81DF-FA0D2281DF69}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.unordered_set.vcxproj">
+      <Project>{1CFE9F7E-1BF1-EA0D-F1EA-9F7E1BF1EA0D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.variant.vcxproj">
+      <Project>{80FC17A4-8F6B-3959-6B39-17A48F6B3959}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.vector.vcxproj">
+      <Project>{102A4F57-4A41-80DD-4180-4F574A4180DD}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.containers.list.vcxproj">
+      <Project>{CA291511-88BC-D369-BCD3-151188BCD369}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.filesystem.pack.vcxproj">
+      <Project>{3AA13E6A-4E36-9D69-369D-3E6A4E369D69}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.filesystem.vcxproj">
+      <Project>{82C5A6E3-77DD-BCE5-DDBC-A6E377DDBCE5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.filesystem.file_text.vcxproj">
+      <Project>{AA0A2931-93DA-2785-DA27-293193DA2785}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.format.vcxproj">
+      <Project>{AA02C0E0-68A6-07E5-A607-C0E068A607E5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.memory.vcxproj">
+      <Project>{58563BC1-ABE3-0541-E305-3BC1ABE30541}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.memory.cpu.vcxproj">
+      <Project>{94A9D068-E5AE-7CB1-AE7C-D068E5AE7CB1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.memory.gpu.vcxproj">
+      <Project>{B6EAE5F6-1100-F829-00F8-E5F61100F829}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.memory.gpu.vulkan.vcxproj">
+      <Project>{FC47A050-55B1-6905-B169-A05055B16905}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.math.vcxproj">
+      <Project>{7DD30558-ABDA-2893-DA28-0558ABDA2893}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.profilers.vcxproj">
+      <Project>{0674ED62-75FA-33B5-FA33-ED6275FA33B5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.profilers.cpu.vcxproj">
+      <Project>{65EC407E-5F6B-2B99-6B2B-407E5F6B2B99}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.profilers.gpu.vcxproj">
+      <Project>{7C2CD6B1-89F3-D5B9-F3D5-D6B189F3D5B9}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.os.vcxproj">
+      <Project>{F41A47EB-9BEB-F7AF-EBF7-47EB9BEBF7AF}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.os.win32.vcxproj">
+      <Project>{73643217-86BC-7FD5-BC7F-321786BC7FD5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.os.linux.vcxproj">
+      <Project>{0D345412-44FE-F0CB-FEF0-541244FEF0CB}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.window.vcxproj">
+      <Project>{257D23C6-7C3A-014F-3A01-23C67C3A014F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.window.glfw.vcxproj">
+      <Project>{28A6D58D-E733-5161-3351-D58DE7335161}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.window_manager.vcxproj">
+      <Project>{DCE04635-AC89-A813-89A8-4635AC89A813}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.log.vcxproj">
+      <Project>{805A49ED-937B-E0D9-7BE0-49ED937BE0D9}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.console.vcxproj">
+      <Project>{249784DE-58F7-1B5D-F71B-84DE58F71B5D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.engine_config.vcxproj">
+      <Project>{C1904711-7C9E-874D-9E87-47117C9E874D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.main_manager.vcxproj">
+      <Project>{D33F46EB-79C8-DCED-C8DC-46EB79C8DCED}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.ecs.vcxproj">
+      <Project>{34CCAAF9-429C-2BC5-9C2B-AAF9429C2BC5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.vcxproj">
+      <Project>{04C7F8E7-ED0F-3E15-0F3E-F8E7ED0F3E15}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.core.vcxproj">
+      <Project>{6B5DEED3-DE91-AC45-91AC-EED3DE91AC45}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.render.vcxproj">
+      <Project>{34CC0CC8-1309-021D-0902-0CC81309021D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.render.dx.vcxproj">
+      <Project>{2C1609B7-BC9C-AA9D-9CAA-09B7BC9CAA9D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.render.gl.vcxproj">
+      <Project>{03F56CFD-F663-6E77-636E-6CFDF6636E77}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.render.vk.vcxproj">
+      <Project>{FF14EF42-DDCA-5E2F-CA5E-EF42DDCA5E2F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.enum.render.bgfx.vcxproj">
+      <Project>{4DB018BA-9697-AE8F-97AE-18BA9697AE8F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.input.vcxproj">
+      <Project>{80664E40-A531-C1ED-31C1-4E40A531C1ED}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.core.utility.vcxproj">
+      <Project>{2910EE8E-1621-BCC1-21BC-EE8E1621BCC1}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.ui.vcxproj">
+      <Project>{01B084AF-7A99-5AED-995A-84AF7A995AED}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.ui.imgui.vcxproj">
+      <Project>{311003F2-4B5F-8F41-5F8F-03F24B5F8F41}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.ui.videoplayer.vcxproj">
+      <Project>{00A83EF5-F0A4-66B5-A466-3EF5F0A466B5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.ui.videoplayer.avif.vcxproj">
+      <Project>{AF5E6C39-0810-460D-1046-6C390810460D}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.render.vcxproj">
+      <Project>{286BEF85-A71A-E3B5-1AE3-EF85A71AE3B5}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.render.shared.vcxproj">
+      <Project>{AAABB511-2EDC-C37F-DCC3-B5112EDCC37F}</Project>
+    </ProjectReference>
+    <ProjectReference Include="kotek.render.sokol.vcxproj">
+      <Project>{BDB77D52-C45E-00F5-5E00-7D52C45E00F5}</Project>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets" />
+</Project>

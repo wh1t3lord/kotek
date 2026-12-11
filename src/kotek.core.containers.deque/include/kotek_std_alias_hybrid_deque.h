@@ -117,7 +117,7 @@ class hybrid_deque_impl
 		"you must set Realloc=true if you passed ElementCount==0");
 
 public:
-	using container_type = typename hybrid_deque_container<Type>;
+	using container_type = hybrid_deque_container<Type>;
 
 	using value_type = typename container_type::value_type;
 	using size_type = typename container_type::size_type;
@@ -247,7 +247,7 @@ public:
 	template <class InputIt>
 	iterator insert(const_iterator pos, InputIt first, InputIt last)
 	{
-		return mem.con.insert<InputIt>(pos, first, last);
+		return mem.con.template insert<InputIt>(pos, first, last);
 	}
 
 	iterator insert(const_iterator pos, _kotek_hd_il_t<Type> ilist)

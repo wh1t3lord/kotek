@@ -28,10 +28,18 @@ void ktkRenderDevice::Initialize(kun_core ktkMainManager* p_main_manager)
 						  kEngine_Feature_Renderer_OpenGLES_SpecifiedByUser) ||
 		p_config->IsFeatureEnabled(kun_core eEngineFeatureRenderer::
 				kEngine_Feature_Renderer_OpenGLES_Latest);
+	bool isOpenGL = p_config->IsFeatureEnabled(kun_core eEngineFeatureRenderer::
+							   kEngine_Feature_Renderer_OpenGL_SpecifiedByUser) ||
+		p_config->IsFeatureEnabled(kun_core eEngineFeatureRenderer::
+					kEngine_Feature_Renderer_OpenGL_Latest);
 
 	if (isGLES)
 	{
 		init.type = ::bgfx::RendererType::OpenGLES;
+	}
+	else if (isOpenGL)
+	{
+		init.type = ::bgfx::RendererType::OpenGL;
 	}
 	else
 	{
@@ -49,6 +57,16 @@ void ktkRenderDevice::Initialize(kun_core ktkMainManager* p_main_manager)
 
 	init.platformData.nwh = p_platform_data->hWnd;
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkLinuxOSData* p_platform_data = static_cast<ktkLinuxOSData*>(
+		p_main_manager->Get_WindowManager()->Get_ActiveWindow()->Get_OSData());
+	KOTEK_ASSERT(p_platform_data,
+		"window must have valid platform data aka X11 display and window");
+	KOTEK_ASSERT(p_platform_data->p_display, "X11 display is not valid!");
+	KOTEK_ASSERT(p_platform_data->window != 0, "X11 window is not valid!");
+
+	init.platformData.ndt = p_platform_data->p_display;
+	init.platformData.nwh = reinterpret_cast<void*>(
+		static_cast<uintptr_t>(p_platform_data->window));
 #else
 	#error unknown platform
 #endif

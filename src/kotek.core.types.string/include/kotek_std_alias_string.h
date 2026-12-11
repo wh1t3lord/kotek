@@ -3,7 +3,15 @@
 #include <kotek.core.defines.static.string/include/kotek_core_defines_static_string.h>
 #include <kotek.core.types.char/include/kotek_core_types_char.h>
 #include <kotek.core.memory.cpu/include/kotek_core_memory_cpu.h>
-#include <string>
+#if (defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD < 20))
+	#include <etl/string.h>
+	#include <etl/wstring.h>
+	#include <etl/u8string.h>
+	#include <etl/u16string.h>
+	#include <etl/u32string.h>
+#else
+	#include <string>
+#endif
 #include <typeinfo>
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
@@ -15,7 +23,20 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
-#ifdef KOTEK_USE_MEMORY_ALLOCATOR_CPU_STD
+#if (defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD < 20))
+using string = etl::u8string<KOTEK_DEF_LEGACY_STRING_CAPACITY>;
+using string_view = etl::u8string_view;
+using u8string = etl::u8string<KOTEK_DEF_LEGACY_STRING_CAPACITY>;
+using u8string_view = etl::u8string_view;
+using u16string = etl::u16string<KOTEK_DEF_LEGACY_STRING_CAPACITY>;
+using u16string_view = etl::u16string_view;
+using u32string = etl::u32string<KOTEK_DEF_LEGACY_STRING_CAPACITY>;
+using u32string_view = etl::u32string_view;
+using wstring = etl::wstring<KOTEK_DEF_LEGACY_STRING_CAPACITY>;
+using wstring_view = etl::wstring_view;
+using cstring = etl::string<KOTEK_DEF_LEGACY_STRING_CAPACITY>;
+using cstring_view = etl::string_view;
+#elif defined(KOTEK_USE_MEMORY_ALLOCATOR_CPU_STD)
 using string = std::u8string;
 using string_view = std::u8string_view;
 

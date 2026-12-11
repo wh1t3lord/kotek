@@ -3,6 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 #include <chrono>
+#include <ios>
+#include <type_traits>
 
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 
@@ -29,13 +31,17 @@ using long_double_t = long double;
 using streamsize_t = std::streamsize;
 
 namespace chrono = std::chrono;
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+namespace chrono_literals {}
+#else
 namespace chrono_literals = std::chrono_literals;
+#endif
 
-static_assert(!std::is_unsigned_v<enum_base_t>,
+static_assert(!std::is_unsigned<enum_base_t>::value,
 	"you must specify this type as signed type, because of system's legacy "
 	"(and rational approach for defining enums)");
 
-constexpr enum_base_t kInvalidEnumBase = enum_base_t(-1);
+const enum_base_t kInvalidEnumBase = enum_base_t(-1);
 
 KOTEK_END_NAMESPACE_KTK
 

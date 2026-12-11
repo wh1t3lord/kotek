@@ -2663,8 +2663,8 @@ TEST(Math, matrix4x4f_assignment_multiply_operator)
 	     15.0f,
 	     16.0f};
 
-	kun_kotek kun_ktk
-		vector<kun_kotek kun_ktk kun_math base_decimal_t>
+	kun_kotek
+		static_vector_t<kun_kotek kun_ktk kun_math base_decimal_t, 16>
 			data;
 
 	for (int i = 0; i < 4; ++i)
@@ -2676,7 +2676,7 @@ TEST(Math, matrix4x4f_assignment_multiply_operator)
 
 			for (int k = 0; k < 4; ++k)
 			{
-				value += copy[i][k] * copy2[k][j];
+				value += copy[k][j] * copy2[i][k];
 			}
 
 			data.push_back(value);
@@ -4387,7 +4387,7 @@ TEST(Math, vectornf_view_t_arithmetic_operators)
 
 	float p_values[] = {10.0f, 10.0f, 10.0f, 10.0f};
 	kun_kotek kun_ktk kun_math vectornf_view_t view(
-		p_values, 2
+		p_values, 4
 	);
 
 	auto res4 = view + vec4;

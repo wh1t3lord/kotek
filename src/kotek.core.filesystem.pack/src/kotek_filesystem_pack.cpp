@@ -28,8 +28,11 @@ namespace
 			(static_cast<kun_ktk uint64_t>(kpack_decode_u32(p + 4)) << 32);
 	}
 
-	constexpr kun_ktk size_t k_kpack_header_size = 20;
-	constexpr kun_ktk size_t k_kpack_entry_record_size = 45;
+	enum
+	{
+		k_kpack_header_size = 20,
+		k_kpack_entry_record_size = 45
+	};
 } // namespace
 
 ktkFileSystem_Pack::ktkFileSystem_Pack() :
@@ -102,9 +105,9 @@ bool ktkFileSystem_Pack::Mount(const ktk_filesystem_path& pack_file_path)
 		return false;
 	}
 
-	_fseeki64(p_file, 0, SEEK_END);
-	const kun_ktk int64_t file_size_signed = _ftelli64(p_file);
-	_fseeki64(p_file, 0, SEEK_SET);
+	kpack_seek_file(p_file, 0, SEEK_END);
+	const kun_ktk int64_t file_size_signed = kpack_tell_file(p_file);
+	kpack_seek_file(p_file, 0, SEEK_SET);
 
 	if (file_size_signed <
 	    static_cast<kun_ktk int64_t>(k_kpack_header_size))
@@ -283,7 +286,7 @@ eKpackReadResult ktkFileSystem_Pack::Read_Block(
 	for (kun_ktk uint32_t i = 0; i < block_index; ++i)
 		block_offset += mount.block_sizes[entry.block_table_begin + i];
 
-	if (_fseeki64(
+	if (kpack_seek_file(
 			mount.p_file, static_cast<kun_ktk int64_t>(block_offset),
 			SEEK_SET
 		) != 0)
@@ -733,7 +736,7 @@ bool ktkFileSystem_Pack::Mount_ReadAndValidate(
 			continue;
 		}
 
-		if (_fseeki64(
+		if (kpack_seek_file(
 				mount.p_file,
 				static_cast<kun_ktk int64_t>(block_table_offset),
 				SEEK_SET

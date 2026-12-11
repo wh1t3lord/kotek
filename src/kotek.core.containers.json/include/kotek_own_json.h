@@ -44,8 +44,6 @@
 #include <cstring>
 #include <initializer_list>
 #include <new>
-#include <string>
-#include <string_view>
 #include <type_traits>
 #include <utility>
 
@@ -62,8 +60,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
-namespace json
-{
+KOTEK_BEGIN_NAMESPACE_JSON
 	class value;
 	class object;
 	class array;
@@ -272,6 +269,14 @@ namespace json
 
 			if (aligned + bytes > this->m_capacity)
 			{
+#if defined(KOTEK_USE_ASSERT_STDERR_ROUTING)
+				fprintf(stderr,
+					"[json] resource exhausted: request=%llu alignment=%llu used=%llu capacity=%llu\n",
+					static_cast<unsigned long long>(bytes),
+					static_cast<unsigned long long>(alignment),
+					static_cast<unsigned long long>(this->m_used),
+					static_cast<unsigned long long>(this->m_capacity));
+#endif
 				this->set_failed();
 				return nullptr;
 			}
@@ -508,14 +513,14 @@ namespace json
 
 		explicit string(storage_ptr sp) : m_sp(sp), m_p_body(nullptr) {}
 
-		string(string_view view, storage_ptr sp = {}) :
+		string(string_view view, storage_ptr sp = storage_ptr()) :
 			m_sp(sp),
 			m_p_body(nullptr)
 		{
 			this->assign(view);
 		}
 
-		string(const char* p_text, storage_ptr sp = {}) :
+		string(const char* p_text, storage_ptr sp = storage_ptr()) :
 			string(p_text ? string_view(p_text) : string_view(), sp)
 		{
 		}
@@ -686,7 +691,7 @@ namespace json
 					StringType,
 					const char*,
 					const char*> &&
-				!std::is_same_v<StringType, string>>>
+				!std::is_same<StringType, string>::value>>
 		operator StringType(void) const
 		{
 			return StringType(this->begin(), this->end());
@@ -804,6 +809,9 @@ namespace json
 		iterator find(string_view key);
 		const_iterator find(string_view key) const;
 
+		value* if_contains(string_view key);
+		const value* if_contains(string_view key) const;
+
 		iterator begin(void);
 		iterator end(void);
 		const_iterator begin(void) const;
@@ -841,17 +849,19 @@ namespace json
 		array(const array& other);
 		array(const array& other, storage_ptr sp);
 		array(array&& other) noexcept;
-		array(std::initializer_list<value> elements, storage_ptr sp = {});
+		array(std::initializer_list<value> elements, storage_ptr sp = storage_ptr());
 		template <
 			typename Iterator,
 			typename = std::enable_if_t<
-				!std::is_integral_v<Iterator>>>
-		array(Iterator first, Iterator last, storage_ptr sp = {});
+				!std::is_integral<Iterator>::value>>
+		array(Iterator first, Iterator last, storage_ptr sp = storage_ptr());
 		~array(void);
 
 		array& operator=(const array& other);
 		array& operator=(array&& other) noexcept;
 		array& operator=(std::initializer_list<value> elements);
+		template <typename Type, typename = std::enable_if_t<std::is_arithmetic<Type>::value>>
+		array& operator=(std::initializer_list<Type> elements);
 
 		void push_back(const value& element);
 		void push_back(value&& element);
@@ -900,7 +910,7 @@ namespace json
 			this->m_payload.scalar.data.p = nullptr;
 		}
 
-		value(std::nullptr_t, storage_ptr sp = {}) : m_kind(kind::null)
+		value(std::nullptr_t, storage_ptr sp = storage_ptr()) : m_kind(kind::null)
 		{
 			this->m_payload.scalar.sp = sp;
 			this->m_payload.scalar.data.p = nullptr;
@@ -908,8 +918,8 @@ namespace json
 
 		template <
 			typename Type,
-			typename = std::enable_if_t<std::is_same_v<Type, bool>>>
-		value(Type data, storage_ptr sp = {}) : m_kind(kind::bool_)
+			typename = std::enable_if_t<std::is_same<Type, bool>::value>>
+		value(Type data, storage_ptr sp = storage_ptr()) : m_kind(kind::bool_)
 		{
 			this->m_payload.scalar.sp = sp;
 			this->m_payload.scalar.data.b = data;
@@ -918,14 +928,14 @@ namespace json
 		template <
 			typename Type,
 			typename = std::enable_if_t<
-				std::is_integral_v<Type> &&
-				!std::is_same_v<Type, bool>>,
+				std::is_integral<Type>::value &&
+				!std::is_same<Type, bool>::value>,
 			typename = void>
-		value(Type data, storage_ptr sp = {})
+		value(Type data, storage_ptr sp = storage_ptr())
 		{
 			this->m_payload.scalar.sp = sp;
 
-			if constexpr (std::is_signed_v<Type>)
+			if (std::is_signed<Type>::value)
 			{
 				this->m_kind = kind::int64;
 				this->m_payload.scalar.data.i =
@@ -941,36 +951,36 @@ namespace json
 
 		template <
 			typename Type,
-			typename = std::enable_if_t<std::is_floating_point_v<Type>>,
+			typename = std::enable_if_t<std::is_floating_point<Type>::value>,
 			typename = void,
 			typename = void>
-		value(Type data, storage_ptr sp = {}) : m_kind(kind::double_)
+		value(Type data, storage_ptr sp = storage_ptr()) : m_kind(kind::double_)
 		{
 			this->m_payload.scalar.sp = sp;
 			this->m_payload.scalar.data.d = static_cast<double>(data);
 		}
 
-		value(const char* p_text, storage_ptr sp = {}) :
+		value(const char* p_text, storage_ptr sp = storage_ptr()) :
 			m_kind(kind::string)
 		{
 			new (&this->m_payload.s) string(
 				p_text ? string_view(p_text) : string_view(), sp);
 		}
 
-		value(string_view view, storage_ptr sp = {}) :
+		value(string_view view, storage_ptr sp = storage_ptr()) :
 			m_kind(kind::string)
 		{
 			new (&this->m_payload.s) string(view, sp);
 		}
 
-		value(const string& data, storage_ptr sp = {}) :
+		value(const string& data, storage_ptr sp = storage_ptr()) :
 			m_kind(kind::string)
 		{
 			new (&this->m_payload.s)
 				string(data, sp.get_raw() ? sp : data.storage());
 		}
 
-		value(string&& data, storage_ptr sp = {}) : m_kind(kind::string)
+		value(string&& data, storage_ptr sp = storage_ptr()) : m_kind(kind::string)
 		{
 			if (sp.get_raw())
 				new (&this->m_payload.s) string(data, sp);
@@ -978,10 +988,10 @@ namespace json
 				new (&this->m_payload.s) string(std::move(data));
 		}
 
-		value(const object& data, storage_ptr sp = {});
-		value(object&& data, storage_ptr sp = {});
-		value(const array& data, storage_ptr sp = {});
-		value(array&& data, storage_ptr sp = {});
+		value(const object& data, storage_ptr sp = storage_ptr());
+		value(object&& data, storage_ptr sp = storage_ptr());
+		value(const array& data, storage_ptr sp = storage_ptr());
+		value(array&& data, storage_ptr sp = storage_ptr());
 
 		/// deep copy, propagates the source storage
 		value(const value& other)
@@ -1086,8 +1096,8 @@ namespace json
 		template <
 			typename Type,
 			typename = std::enable_if_t<
-				std::is_integral_v<Type> &&
-				!std::is_same_v<Type, bool>>>
+				std::is_integral<Type>::value &&
+				!std::is_same<Type, bool>::value>>
 		value& operator=(Type data)
 		{
 			const storage_ptr target = this->current_sp();
@@ -1095,7 +1105,7 @@ namespace json
 
 			this->m_payload.scalar.sp = target;
 
-			if constexpr (std::is_signed_v<Type>)
+			if (std::is_signed<Type>::value)
 			{
 				this->m_kind = kind::int64;
 				this->m_payload.scalar.data.i =
@@ -1113,7 +1123,7 @@ namespace json
 
 		template <
 			typename Type,
-			typename = std::enable_if_t<std::is_floating_point_v<Type>>,
+			typename = std::enable_if_t<std::is_floating_point<Type>::value>,
 			typename = void>
 		value& operator=(Type data)
 		{
@@ -1140,6 +1150,10 @@ namespace json
 		bool is_double(void) const
 		{
 			return this->m_kind == kind::double_;
+		}
+		bool is_number(void) const
+		{
+			return this->is_int64() || this->is_uint64() || this->is_double();
 		}
 		bool is_string(void) const
 		{
@@ -1256,31 +1270,69 @@ namespace json
 			array_
 		};
 
-		union fallback_union_t
+		struct fallback_union_t
 		{
-			fallback_union_t(void) {}
+			using string_storage = std::aligned_storage<
+				sizeof(string), std::alignment_of<string>::value>::type;
+			using object_storage = std::aligned_storage<
+				sizeof(object), std::alignment_of<object>::value>::type;
+			using array_storage = std::aligned_storage<
+				sizeof(array), std::alignment_of<array>::value>::type;
+
+			fallback_union_t(void) :
+				s(*reinterpret_cast<string*>(&s_storage)),
+				o(*reinterpret_cast<object*>(&o_storage)),
+				a(*reinterpret_cast<array*>(&a_storage))
+			{
+			}
 			~fallback_union_t(void) {}
 
-			string s;
-			object o;
-			array a;
+			string_storage s_storage;
+			object_storage o_storage;
+			array_storage a_storage;
+			string& s;
+			object& o;
+			array& a;
 		};
+
+		fallback_union_t* acquire_fallback(void) const
+		{
+			if (this->m_p_fallback == nullptr)
+			{
+				void* p_memory = detail::default_resource()->allocate(
+					sizeof(fallback_union_t), alignof(fallback_union_t));
+				KOTEK_ASSERT(p_memory,
+					"json value fallback allocation failed (process out of memory)");
+				if (p_memory == nullptr)
+					return nullptr;
+				this->m_p_fallback = new (p_memory) fallback_union_t();
+			}
+			return this->m_p_fallback;
+		}
 
 		void destroy_fallback(void) const
 		{
-			switch (this->m_fallback_kind)
+			if (this->m_p_fallback)
 			{
-			case fallback_kind_t::string_:
-				this->m_fallback.s.~string();
-				break;
-			case fallback_kind_t::object_:
-				this->m_fallback.o.~object();
-				break;
-			case fallback_kind_t::array_:
-				this->m_fallback.a.~array();
-				break;
-			default:
-				break;
+				switch (this->m_fallback_kind)
+				{
+				case fallback_kind_t::string_:
+					this->m_p_fallback->s.~string();
+					break;
+				case fallback_kind_t::object_:
+					this->m_p_fallback->o.~object();
+					break;
+				case fallback_kind_t::array_:
+					this->m_p_fallback->a.~array();
+					break;
+				default:
+					break;
+				}
+
+				this->m_p_fallback->~fallback_union_t();
+				detail::default_resource()->deallocate(this->m_p_fallback,
+					sizeof(fallback_union_t), alignof(fallback_union_t));
+				this->m_p_fallback = nullptr;
 			}
 
 			this->m_fallback_kind = fallback_kind_t::none;
@@ -1291,11 +1343,14 @@ namespace json
 			if (this->m_fallback_kind != fallback_kind_t::string_)
 			{
 				this->destroy_fallback();
-				new (&this->m_fallback.s) string();
+				fallback_union_t* p_fallback = this->acquire_fallback();
+				if (p_fallback == nullptr)
+					return *static_cast<string*>(nullptr);
+				new (&p_fallback->s) string();
 				this->m_fallback_kind = fallback_kind_t::string_;
 			}
 
-			return this->m_fallback.s;
+			return this->m_p_fallback->s;
 		}
 
 		object& fallback_object(void) const
@@ -1303,11 +1358,14 @@ namespace json
 			if (this->m_fallback_kind != fallback_kind_t::object_)
 			{
 				this->destroy_fallback();
-				new (&this->m_fallback.o) object();
+				fallback_union_t* p_fallback = this->acquire_fallback();
+				if (p_fallback == nullptr)
+					return *static_cast<object*>(nullptr);
+				new (&p_fallback->o) object();
 				this->m_fallback_kind = fallback_kind_t::object_;
 			}
 
-			return this->m_fallback.o;
+			return this->m_p_fallback->o;
 		}
 
 		array& fallback_array(void) const
@@ -1315,11 +1373,14 @@ namespace json
 			if (this->m_fallback_kind != fallback_kind_t::array_)
 			{
 				this->destroy_fallback();
-				new (&this->m_fallback.a) array();
+				fallback_union_t* p_fallback = this->acquire_fallback();
+				if (p_fallback == nullptr)
+					return *static_cast<array*>(nullptr);
+				new (&p_fallback->a) array();
 				this->m_fallback_kind = fallback_kind_t::array_;
 			}
 
-			return this->m_fallback.a;
+			return this->m_p_fallback->a;
 		}
 
 		/// every payload member keeps its storage pointer in the same
@@ -1445,15 +1506,31 @@ namespace json
 			} data;
 		};
 
-		union payload_union
+		struct payload_union
 		{
-			payload_union(void) : scalar() {}
+			using string_storage = std::aligned_storage<
+				sizeof(string), std::alignment_of<string>::value>::type;
+			using object_storage = std::aligned_storage<
+				sizeof(object), std::alignment_of<object>::value>::type;
+			using array_storage = std::aligned_storage<
+				sizeof(array), std::alignment_of<array>::value>::type;
+
+			payload_union(void) :
+				scalar(),
+				s(*reinterpret_cast<string*>(&s_storage)),
+				a(*reinterpret_cast<array*>(&a_storage)),
+				o(*reinterpret_cast<object*>(&o_storage))
+			{
+			}
 			~payload_union(void) {}
 
 			scalar_storage scalar;
-			string s;
-			array a;
-			object o;
+			string_storage s_storage;
+			array_storage a_storage;
+			object_storage o_storage;
+			string& s;
+			array& a;
+			object& o;
 		};
 
 		kind m_kind;
@@ -1461,8 +1538,8 @@ namespace json
 
 		/// @brief \~english fallback scratch slot (see fallback_kind_t
 		/// above); mutable because the fallible accessors are const
-		mutable fallback_union_t m_fallback;
-		mutable fallback_kind_t m_fallback_kind{fallback_kind_t::none};
+		mutable fallback_union_t* m_p_fallback = nullptr;
+		mutable fallback_kind_t m_fallback_kind = fallback_kind_t::none;
 	};
 
 	inline const string& value::as_string(void) const
@@ -1657,6 +1734,7 @@ namespace json
 		}
 
 	private:
+		friend class object_const_iterator;
 		detail::object_slot* m_p_slot;
 	};
 
@@ -1667,6 +1745,10 @@ namespace json
 		explicit object_const_iterator(const detail::object_slot* p_slot)
 			:
 			m_p_slot(p_slot)
+		{
+		}
+
+		object_const_iterator(const object_iterator& other) : m_p_slot(other.m_p_slot)
 		{
 		}
 
@@ -1703,6 +1785,18 @@ namespace json
 	private:
 		const detail::object_slot* m_p_slot;
 	};
+
+	inline value* object::if_contains(string_view key)
+	{
+		iterator it = this->find(key);
+		return it == this->end() ? nullptr : &(*it).value();
+	}
+
+	inline const value* object::if_contains(string_view key) const
+	{
+		const_iterator it = this->find(key);
+		return it == this->end() ? nullptr : &(*it).value();
+	}
 
 	class array_iterator
 	{
@@ -2393,6 +2487,18 @@ namespace json
 		return *this;
 	}
 
+	template <typename Type, typename = std::enable_if_t<std::is_arithmetic<Type>::value>>
+	array& array::operator=(std::initializer_list<Type> elements)
+	{
+		detail::array_body_destroy(this->m_sp, this->m_p_body);
+		this->m_p_body = nullptr;
+
+		for (const Type& element : elements)
+			this->push_back(value(element));
+
+		return *this;
+	}
+
 	inline void array::push_back(const value& element)
 	{
 		if ((this->m_p_body == nullptr ||
@@ -2714,106 +2820,180 @@ namespace json
 		};
 	} // namespace detail
 
-	/// dispatch order mirrors boost: json's own types and arithmetic/
-	/// string-like types are converted built-in, everything else goes
-	/// through the user's tag_invoke overloads found by ADL (the etl
-	/// static-string, ktk math-type and zircon component overloads keep
-	/// working unchanged)
+	/// C++11 tag dispatch mirrors boost: JSON's own types and arithmetic/
+	/// string-like types convert built-in; everything else uses ADL tag_invoke.
+	/// Unlike if constexpr, every declaration remains valid on native v120.
+	namespace detail
+	{
+		template <typename Type, typename Enable = void>
+		struct value_from_converter
+		{
+			static void convert(value& result, const Type& data)
+			{
+				tag_invoke(value_from_tag{}, result, data);
+			}
+		};
+
+		template <>
+		struct value_from_converter<value, void>
+		{
+			static void convert(value& result, const value& data) { result = data; }
+		};
+
+		template <>
+		struct value_from_converter<object, void>
+		{
+			static void convert(value& result, const object& data) { result = data; }
+		};
+
+		template <>
+		struct value_from_converter<array, void>
+		{
+			static void convert(value& result, const array& data) { result = data; }
+		};
+
+		template <>
+		struct value_from_converter<string, void>
+		{
+			static void convert(value& result, const string& data) { result = data; }
+		};
+
+		template <>
+		struct value_from_converter<bool, void>
+		{
+			static void convert(value& result, bool data) { result = data; }
+		};
+
+		template <typename Type>
+		struct value_from_converter<Type, typename std::enable_if<
+			!std::is_same<Type, bool>::value &&
+			(std::is_integral<Type>::value ||
+			 std::is_floating_point<Type>::value)>::type>
+		{
+			static void convert(value& result, Type data) { result = data; }
+		};
+
+		template <>
+		struct value_from_converter<const char*, void>
+		{
+			static void convert(value& result, const char* data)
+			{
+				result = string_view(data);
+			}
+		};
+
+		template <>
+		struct value_from_converter<char*, void>
+		{
+			static void convert(value& result, const char* data)
+			{
+				result = string_view(data);
+			}
+		};
+
+		template <typename Type>
+		struct value_from_converter<Type, typename std::enable_if<
+			std::is_array<Type>::value &&
+			std::is_same<typename std::remove_cv<
+				typename std::remove_extent<Type>::type>::type, char>::value>::type>
+		{
+			static void convert(value& result, const Type& data)
+			{
+				result = string_view(data);
+			}
+		};
+
+		template <>
+		struct value_from_converter<string_view, void>
+		{
+			static void convert(value& result, const string_view& data) { result = data; }
+		};
+
+		template <typename Type>
+		struct value_from_converter<Type, typename std::enable_if<
+			is_std_basic_string<Type>::value>::type>
+		{
+			static void convert(value& result, const Type& data)
+			{
+				result = string_view(data.data(), data.size());
+			}
+		};
+
+		template <typename Type, typename Enable = void>
+		struct value_to_converter
+		{
+			static Type convert(const value& read_from)
+			{
+				return tag_invoke(value_to_tag<Type>{}, read_from);
+			}
+		};
+
+		template <>
+		struct value_to_converter<value, void>
+		{
+			static value convert(const value& read_from) { return read_from; }
+		};
+
+		template <>
+		struct value_to_converter<object, void>
+		{
+			static object convert(const value& read_from) { return read_from.as_object(); }
+		};
+
+		template <>
+		struct value_to_converter<array, void>
+		{
+			static array convert(const value& read_from) { return read_from.as_array(); }
+		};
+
+		template <>
+		struct value_to_converter<string, void>
+		{
+			static string convert(const value& read_from) { return read_from.as_string(); }
+		};
+
+		template <>
+		struct value_to_converter<bool, void>
+		{
+			static bool convert(const value& read_from) { return read_from.as_bool(); }
+		};
+
+		template <typename Type>
+		struct value_to_converter<Type, typename std::enable_if<
+			!std::is_same<Type, bool>::value &&
+			(std::is_integral<Type>::value ||
+			 std::is_floating_point<Type>::value)>::type>
+		{
+			static Type convert(const value& read_from)
+			{
+				return read_from.to_number<Type>();
+			}
+		};
+
+		template <typename Type>
+		struct value_to_converter<Type, typename std::enable_if<
+			is_std_basic_string<Type>::value>::type>
+		{
+			static Type convert(const value& read_from)
+			{
+				const string& data = read_from.as_string();
+				return Type(data.begin(), data.end());
+			}
+		};
+	} // namespace detail
+
 	template <typename Type>
-	value value_from(const Type& data, storage_ptr sp = {})
+	value value_from(const Type& data, storage_ptr sp = storage_ptr())
 	{
 		value result(sp);
-
-		if constexpr (std::is_same_v<Type, value>)
-		{
-			result = data;
-		}
-		else if constexpr (std::is_same_v<Type, object>)
-		{
-			result = data;
-		}
-		else if constexpr (std::is_same_v<Type, array>)
-		{
-			result = data;
-		}
-		else if constexpr (std::is_same_v<Type, string>)
-		{
-			result = data;
-		}
-		else if constexpr (std::is_same_v<Type, bool>)
-		{
-			result = data;
-		}
-		else if constexpr (
-			std::is_integral_v<Type> || std::is_floating_point_v<Type>)
-		{
-			result = data;
-		}
-		else if constexpr (
-			std::is_same_v<Type, const char*> ||
-		    std::is_same_v<Type, char*>)
-		{
-			result = string_view(data);
-		}
-		else if constexpr (
-			std::is_array_v<Type> &&
-		    std::is_same_v<std::remove_extent_t<Type>, char>)
-		{
-			result = string_view(data);
-		}
-		else if constexpr (std::is_same_v<Type, string_view>)
-		{
-			result = data;
-		}
-		else if constexpr (detail::is_std_basic_string<Type>::value)
-		{
-			result = string_view(data.data(), data.size());
-		}
-		else
-		{
-			tag_invoke(value_from_tag{}, result, data);
-		}
-
+		detail::value_from_converter<Type>::convert(result, data);
 		return result;
 	}
 
 	template <typename Type>
 	Type value_to(const value& read_from)
 	{
-		if constexpr (std::is_same_v<Type, value>)
-		{
-			return read_from;
-		}
-		else if constexpr (std::is_same_v<Type, object>)
-		{
-			return read_from.as_object();
-		}
-		else if constexpr (std::is_same_v<Type, array>)
-		{
-			return read_from.as_array();
-		}
-		else if constexpr (std::is_same_v<Type, string>)
-		{
-			return read_from.as_string();
-		}
-		else if constexpr (std::is_same_v<Type, bool>)
-		{
-			return read_from.as_bool();
-		}
-		else if constexpr (
-			std::is_integral_v<Type> || std::is_floating_point_v<Type>)
-		{
-			return read_from.to_number<Type>();
-		}
-		else if constexpr (detail::is_std_basic_string<Type>::value)
-		{
-			const string& data = read_from.as_string();
-			return Type(data.begin(), data.end());
-		}
-		else
-		{
-			return tag_invoke(value_to_tag<Type>{}, read_from);
-		}
+		return detail::value_to_converter<Type>::convert(read_from);
 	}
 
 	// ------------------------------------------------------------------
@@ -3020,7 +3200,7 @@ namespace json
 	inline value parse(
 		string_view text,
 		error_code& ec,
-		storage_ptr sp = {},
+		storage_ptr sp = storage_ptr(),
 		const parse_options& options = {})
 	{
 		detail::dom_builder builder(sp);
@@ -3048,13 +3228,27 @@ namespace json
 		return builder.release_root();
 	}
 
+	// kotek's public string-view alias is not std::string_view in static/legacy
+	// configurations. Convert explicitly instead of changing every call site.
+#if !defined(KOTEK_USE_LEGACY_COMPILER) && \
+	defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD < 20)
+	inline value parse(
+		KUN_KOTEK cstring_view_t text,
+		error_code& ec,
+		storage_ptr sp = storage_ptr(),
+		const parse_options& options = {})
+	{
+		return parse(string_view(text.data(), text.size()), ec, sp, options);
+	}
+#endif
+
 	/// incremental parser (the boost-shaped wrapper ktkResourceText
 	/// drives): storage + options at construction, feed with write(),
 	/// obtain the document with release()
 	class parser
 	{
 	public:
-		explicit parser(storage_ptr sp = {}) :
+		explicit parser(storage_ptr sp = storage_ptr()) :
 			parser(sp, parse_options{})
 		{
 		}
@@ -3282,7 +3476,7 @@ namespace json
 	class serializer
 	{
 	public:
-		explicit serializer(storage_ptr sp = {}) : m_text(sp), m_position(0)
+		explicit serializer(storage_ptr sp = storage_ptr()) : m_text(sp), m_position(0)
 		{
 		}
 
@@ -3381,7 +3575,7 @@ namespace json
 		size_t m_position;
 	};
 
-} // namespace json
+KOTEK_END_NAMESPACE_JSON
 
 KOTEK_END_NAMESPACE_KTK
 KOTEK_END_NAMESPACE_KOTEK

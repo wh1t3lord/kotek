@@ -20,11 +20,12 @@ endif()
 
 # reset to the validated snapshot, but only when not already there —
 # fetch hits the network and would run on every configure otherwise.
-# the portfile restore keeps the pin checkout below conflict-free when the
-# tracy patch (applied further down) is already present in the tree
-execute_process(COMMAND "git" checkout -- ports/tracy/portfile.cmake WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg" ERROR_QUIET)
+# Restore the patched portfile only when changing commits. Reverting it at an
+# already-pinned HEAD undoes the patch on every configure and forces the
+# one-time remove+install transition to repeat until it races or fails.
 execute_process(COMMAND "git" rev-parse HEAD WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg" OUTPUT_VARIABLE _kotek_vcpkg_head OUTPUT_STRIP_TRAILING_WHITESPACE ERROR_QUIET)
 if (NOT "${_kotek_vcpkg_head}" STREQUAL "${KOTEK_VCPKG_PINNED_COMMIT}")
+    execute_process(COMMAND "git" checkout -- ports/tracy/portfile.cmake WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg" ERROR_QUIET)
     execute_process(COMMAND "git" fetch --depth 1 origin ${KOTEK_VCPKG_PINNED_COMMIT} WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg")
     execute_process(COMMAND "git" checkout FETCH_HEAD WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg")
 endif()
@@ -72,6 +73,7 @@ if (WIN32)
     execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install freetype:${KOTEK_VCPKG_TRIPLET})
     execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install gtest:${KOTEK_VCPKG_TRIPLET})
     execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install bgfx[multithreaded]:${KOTEK_VCPKG_TRIPLET})
+    execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install sokol:${KOTEK_VCPKG_TRIPLET})
     execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install cgltf:${KOTEK_VCPKG_TRIPLET})
     execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install dav1d:${KOTEK_VCPKG_TRIPLET})
     execute_process(COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/vcpkg" install glfw3:${KOTEK_VCPKG_TRIPLET})

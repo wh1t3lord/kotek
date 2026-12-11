@@ -2,7 +2,9 @@
 
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 
-#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+#if !defined(KOTEK_USE_LEGACY_COMPILER) && \
+	defined(KOTEK_USE_NOT_CUSTOM_LIBRARY) && \
+	(!defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD >= 20))
 	#include <semaphore>
 #else
 #endif

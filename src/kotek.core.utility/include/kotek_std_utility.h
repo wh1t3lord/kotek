@@ -4,10 +4,48 @@
 #include "kotek_std_utility_variant.h"
 #include "kotek_std_utility_function.h"
 #include "kotek_std_utility_hash.h"
-#include <kotek.core.containers.queue\include\kotek_core_containers_queue.h>
+#include <kotek.core.containers.queue/include/kotek_core_containers_queue.h>
+
+#include <algorithm>
+#include <iterator>
+#include <limits>
+#include <new>
+#include <random>
+#include <type_traits>
+#include <utility>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
+
+#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+using std::advance;
+using std::clamp;
+using std::forward;
+#if defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD >= 20)
+using std::is_constant_evaluated;
+#else
+// C++17 lacks this C++20 query; the value is always false at runtime.
+inline bool is_constant_evaluated() noexcept { return false; }
+#endif
+using std::find_if;
+using std::make_pair;
+using std::max;
+using std::min;
+using std::move;
+using std::mt19937_64;
+using std::next;
+using std::nothrow;
+using std::numeric_limits;
+using std::sort;
+using std::swap;
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+template <typename T>
+using underlying_type_t = typename std::underlying_type<T>::type;
+#else
+using std::underlying_type_t;
+#endif
+using std::unique;
+#endif
 
 template <typename T>
 T align_up(T val, T alignment) KOTEK_CPP_KEYWORD_NOEXCEPT
@@ -40,7 +78,7 @@ public:
 
 	ktkUint8GeneratorID()
 	{
-		constexpr kun_ktk uint8_t _kMaxSize =
+		const kun_ktk uint8_t _kMaxSize =
 			std::numeric_limits<kun_ktk uint8_t>::max();
 
 		for (kun_ktk uint8_t i = 0; i < _kMaxSize; ++i)
@@ -53,7 +91,7 @@ public:
 
 	inline kun_ktk uint8_t allocate(void) KOTEK_CPP_KEYWORD_NOEXCEPT
 	{
-		constexpr kun_ktk uint8_t _kMaxSize =
+		const kun_ktk uint8_t _kMaxSize =
 			std::numeric_limits<kun_ktk uint8_t>::max();
 
 		kun_ktk uint8_t result = _kMaxSize;
@@ -72,7 +110,7 @@ public:
 
 	inline void deallocate(kun_ktk uint8_t id) KOTEK_CPP_KEYWORD_NOEXCEPT
 	{
-		constexpr kun_ktk uint8_t _kMaxSize =
+		const kun_ktk uint8_t _kMaxSize =
 			std::numeric_limits<kun_ktk uint8_t>::max();
 
 		if (id < _kMaxSize)
@@ -82,7 +120,7 @@ public:
 	}
 
 private:
-	ktk_queue<kun_ktk uint8_t, std::numeric_limits<kun_ktk uint8_t>::max()>
+	ktk_queue<kun_ktk uint8_t, 255>
 		m_storage;
 };
 

@@ -1,7 +1,11 @@
 #pragma once
 
-#include "kotek_std_alias_unordered_set.h"
-#include "kotek_std_alias_hybrid_unordered_set.h"
+#if defined(KOTEK_USE_STD_LIBRARY_DYNAMIC_CONTAINERS)
+	#include "kotek_std_alias_unordered_set.h"
+#endif
+#if defined(KOTEK_USE_STD_LIBRARY_HYBRID_CONTAINERS)
+	#include "kotek_std_alias_hybrid_unordered_set.h"
+#endif
 #include "kotek_std_alias_static_unordered_set.h"
 
 
@@ -30,16 +34,16 @@
 #endif
 
 #ifdef KOTEK_USE_LIBRARY_TYPE_EMB
-static_assert(std::is_same_v<kun_kotek kun_ktk static_unordered_set<bool, 1>,
-				  ktk_unordered_set<bool, 1>>,
+static_assert(std::is_same<kun_kotek kun_ktk static_unordered_set<bool, 1>,
+				  ktk_unordered_set<bool, 1>>::value,
 	"If library type was defined as EMB (aka static) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with static_ prefix it means that "
 	"this unordered_set "
 	"container is expected as static_unordered_set implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_DYN)
-static_assert(std::is_same_v<kun_kotek kun_ktk unordered_set<bool, 1>,
-				  ktk_unordered_set<bool, 1>>,
+static_assert(std::is_same<kun_kotek kun_ktk unordered_set<bool, 1>,
+				  ktk_unordered_set<bool, 1>>::value,
 	"If library type was defined as DYN (aka dynamic) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE WITHOUT static_ prefix and hybrid_ "
@@ -47,8 +51,8 @@ static_assert(std::is_same_v<kun_kotek kun_ktk unordered_set<bool, 1>,
 	"this unordered_set "
 	"container is expected as unordered_set implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_HYB)
-static_assert(std::is_same_v<kun_kotek kun_ktk hybrid_unordered_set<bool, 1>,
-				  ktk_unordered_set<bool, 1>>,
+static_assert(std::is_same<kun_kotek kun_ktk hybrid_unordered_set<bool, 1>,
+				  ktk_unordered_set<bool, 1>>::value,
 	"If library type was defined as HYB (aka hybrid) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with hybrid_ prefix it means that "

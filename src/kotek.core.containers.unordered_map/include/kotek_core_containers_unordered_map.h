@@ -1,8 +1,12 @@
 #pragma once
 
-#include "kotek_std_alias_unordered_map.h"
+#if defined(KOTEK_USE_STD_LIBRARY_DYNAMIC_CONTAINERS)
+	#include "kotek_std_alias_unordered_map.h"
+#endif
 #include "kotek_std_alias_static_unordered_map.h"
-#include "kotek_std_alias_hybrid_unordered_map.h"
+#if defined(KOTEK_USE_STD_LIBRARY_HYBRID_CONTAINERS)
+	#include "kotek_std_alias_hybrid_unordered_map.h"
+#endif
 
 #if defined(KOTEK_USE_LIBRARY_TYPE_EMB) && \
 	defined(KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS)
@@ -30,16 +34,16 @@
 
 #ifdef KOTEK_USE_LIBRARY_TYPE_EMB
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk static_unordered_map<bool, int, 1>,
-		ktk_unordered_map<bool, int, 1>>,
+	std::is_same<kun_kotek kun_ktk static_unordered_map<bool, int, 1>,
+		ktk_unordered_map<bool, int, 1>>::value,
 	"If library type was defined as EMB (aka static) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with static_ prefix it means that "
 	"this unordered_map "
 	"container is expected as static_unordered_map implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_DYN)
-static_assert(std::is_same_v<kun_kotek kun_ktk unordered_map<bool, int, 1>,
-				  ktk_unordered_map<bool, int, 1>>,
+static_assert(std::is_same<kun_kotek kun_ktk unordered_map<bool, int, 1>,
+				  ktk_unordered_map<bool, int, 1>>::value,
 	"If library type was defined as DYN (aka dynamic) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE WITHOUT static_ prefix and hybrid_ "
@@ -48,8 +52,8 @@ static_assert(std::is_same_v<kun_kotek kun_ktk unordered_map<bool, int, 1>,
 	"container is expected as unordered_map implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_HYB)
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk hybrid_unordered_map<bool, int, 1>,
-		ktk_unordered_map<bool, int, 1>>,
+	std::is_same<kun_kotek kun_ktk hybrid_unordered_map<bool, int, 1>,
+		ktk_unordered_map<bool, int, 1>>::value,
 	"If library type was defined as HYB (aka hybrid) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with hybrid_ prefix it means that "

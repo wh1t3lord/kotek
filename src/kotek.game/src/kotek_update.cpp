@@ -8,17 +8,16 @@
 
 /* TODO: delete
 #pragma region Systems
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace Game
 	{
-		void updateComponent_Camera(Core::ktkMainManager& main_manager,
+		void updateComponent_Camera(KUN_CORE ktkMainManager& main_manager,
 			kotek_component_camera* p_component_camera)
 		{
 			KOTEK_ASSERT(p_component_camera,
 				"you can't receive here an invalid component");
 
-			Core::ktkInput* p_input = main_manager.GetInput();
+			KUN_CORE ktkInput* p_input = main_manager.GetInput();
 
 			float xoffset = p_input->GetMouseX() - p_input->GetMouseLastX();
 			float yoffset = p_input->GetMouseLastY() - p_input->GetMouseY();
@@ -54,7 +53,7 @@ namespace Kotek
 			p_component_camera->setFront(ktk::math::normalize(direction));
 		}
 
-		void updateSystems(Core::ktkMainManager& main_manager)
+		void updateSystems(KUN_CORE ktkMainManager& main_manager)
 		{
 			kotek_scene* p_scene = g_manager_game_factory.getCurrentScene();
 
@@ -65,20 +64,19 @@ namespace Kotek
 					p_scene->getActor()));
 		}
 
-		void updateRender(Core::ktkMainManager& main_manager)
+		void updateRender(KUN_CORE ktkMainManager& main_manager)
 		{
 			main_manager.getRenderer()->draw();
 		}
 	} // namespace Game
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 #pragma endregion
 */
 
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace Game
 	{
-		bool ExecuteModule_Game(Core::ktkMainManager* main_manager, float dt)
+		bool ExecuteModule_Game(KUN_CORE ktkMainManager* main_manager, float dt)
 		{
 			return true;
 		}
@@ -87,4 +85,4 @@ namespace Kotek
 
 		bool deserializeModule_Game(void) { return true; }
 	} // namespace Game
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK

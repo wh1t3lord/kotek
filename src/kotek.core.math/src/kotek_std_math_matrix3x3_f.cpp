@@ -826,7 +826,7 @@ const float* matrix3x3f::data(void) const noexcept
 math_id_t matrix3x3f::size_of(void) const noexcept
 {
 	static_assert(
-		sizeof(float[3][3]) == sizeof(m_base) &&
+		sizeof(float[3][3]) == sizeof(m_base),
 		"we gurantee that base type is equal to "
 		"float[3][3] by size"
 	);

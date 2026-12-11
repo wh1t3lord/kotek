@@ -9,11 +9,7 @@ project(kotek.engine)
 # MSVC default /MD and mismatched the MT-built vcpkg deps (LNK2038 on CI,
 # where kotek is the root project; the zircon superproject was unaffected
 # because it calls project() before including)
-if (WIN32)
-	include("cmake/windows/compiler_globals.cmake")
-else()
-	message(FATAL_ERROR "todo: impl")
-endif()
+include("cmake/windows/compiler_globals.cmake")
 
 # K6: `cmake -DKOTEK_HELP=ON` prints every kotek option with its meaning and
 # stops before dependencies/modules are processed (fast, no vcpkg fetch)
@@ -130,7 +126,9 @@ if ("${KOTEK_DEPS_FOLDER}" STREQUAL "")
 		include("cmake/windows/nuget.cmake")
 	endif()
 
-	include("${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake")
+	if (WIN32)
+		include("${CMAKE_CURRENT_SOURCE_DIR}/vcpkg/scripts/buildsystems/vcpkg.cmake")
+	endif()
 endif()
 
 # the vcpkg toolchain must be active on EVERY configure, not only the first
@@ -459,6 +457,13 @@ endif()
 add_subdirectory("src/kotek.render.shared")
 add_subdirectory("src/kotek.render.shared.bgfx")
 add_subdirectory("src/kotek.render.bgfx")
+add_subdirectory("src/kotek.render.sokol")
+
+# VS2013 offline-solution host tool (ETL-only; also builds via build.bat).
+# Its directory writer uses Win32; non-Windows builds must not inherit windows.h.
+if (WIN32)
+	add_subdirectory("src/kotek.tools.solution_generator")
+endif()
 
 add_subdirectory("src/kotek.exe")
 

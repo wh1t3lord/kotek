@@ -51,7 +51,7 @@ class ktkFileSystem_Native
 			file_handle_vfm_t
 	#endif
 			>
-			desc;
+			desc{file_handle_no_vfm_t{}};
 	};
 
 public:

@@ -40,6 +40,10 @@ endif()
 
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.cpp)
 
+if (UNIX)
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC ${CMAKE_DL_LIBS})
+endif()
+
 if ("${KOTEK_STD_LIBRARY}" STREQUAL "STD")
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.os)
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.os)

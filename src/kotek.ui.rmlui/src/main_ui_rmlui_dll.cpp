@@ -6,7 +6,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_UI
 
-bool InitializeModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
+bool InitializeModule_UI_RMLUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager->Get_Splash())
 	{
@@ -27,7 +27,7 @@ bool InitializeModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool ShutdownModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
+bool ShutdownModule_UI_RMLUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 #ifdef KOTEK_USE_RMLUI_LIBRARY
 	KOTEK_ASSERT(
@@ -35,7 +35,7 @@ bool ShutdownModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
 
 	if (p_main_manager)
 	{
-		Core::ktkIGameUIManager* p_manager = p_main_manager->Get_GameUIEngine();
+		KUN_CORE ktkIGameUIManager* p_manager = p_main_manager->Get_GameUIEngine();
 
 		ktkGameUI_RMLUI* p_casted = dynamic_cast<ktkGameUI_RMLUI*>(p_manager);
 
@@ -49,7 +49,7 @@ bool ShutdownModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool SerializeModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
+bool SerializeModule_UI_RMLUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 #ifdef KOTEK_USE_RMLUI_LIBRARY
 
@@ -58,7 +58,7 @@ bool SerializeModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool DeserializeModule_UI_RMLUI(Core::ktkMainManager* p_main_manager)
+bool DeserializeModule_UI_RMLUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 #ifdef KOTEK_USE_RMLUI_LIBRARY
 

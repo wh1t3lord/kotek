@@ -229,7 +229,7 @@ public:
 	/// out-of-capacity binding is a loud assert (a programmer error — the
 	/// pipeline was created with this many bindings)
 	bool set(kun_ktk uint32_t binding_index,
-		Core::ktkRenderGeometryBufferHandle buffer,
+		KUN_CORE ktkRenderGeometryBufferHandle buffer,
 		kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 		kun_ktk uint32_t structure_stride = 0) noexcept
 	{
@@ -297,8 +297,8 @@ public:
 private:
 	struct ktkRenderComputeBinding
 	{
-		Core::ktkRenderGeometryBufferHandle m_buffer{
-			Core::kInvalidRenderGeometryBufferHandle};
+		KUN_CORE ktkRenderGeometryBufferHandle m_buffer{
+			KUN_CORE kInvalidRenderGeometryBufferHandle};
 		kun_ktk uint64_t m_offset_bytes{};
 		kun_ktk uint64_t m_size_bytes{};
 		kun_ktk uint32_t m_structure_stride{};

@@ -64,7 +64,7 @@ inline ustring tag_invoke(
 				buffer += number.as_int64();
 			}
 
-			result = ustring(buffer.begin(), buffer.end());
+			result = ustring(reinterpret_cast<const char*>(buffer.data()), buffer.size());
 		}
 		else if (char_name == "char16_t")
 		{
@@ -200,22 +200,22 @@ KOTEK_END_NAMESPACE_KOTEK
 namespace std
 {
 	inline KUN_KOTEK KUN_KTK ustring tag_invoke(
-		const KUN_KOTEK KUN_KTK json::value_to_tag<KUN_KOTEK KUN_KTK ustring>& tag,
-		const KUN_KOTEK KUN_KTK json::value& read_from
+		const KUN_KOTEK KUN_KTK KUN_JSON value_to_tag<KUN_KOTEK KUN_KTK ustring>& tag,
+		const KUN_KOTEK KUN_KTK KUN_JSON value& read_from
 	)
 	{
 		return tag_invoke(tag, read_from);
 	}
 
 	inline void tag_invoke(
-		const KUN_KOTEK KUN_KTK json::value_from_tag&,
-		KUN_KOTEK KUN_KTK json::value& write_to,
-		const std::u8string& str
+		const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+		KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
+		const ktk_u8string<2048>& str
 	)
 	{
-		KUN_KOTEK KUN_KTK json::object result;
+		KUN_KOTEK KUN_KTK KUN_JSON object result;
 
-		KUN_KOTEK KUN_KTK json::array raw_string(str.begin(), str.end());
+		KUN_KOTEK KUN_KTK KUN_JSON array raw_string(str.begin(), str.end());
 
 		result["type"] = "char8_t";
 		result["raw_string"] = raw_string;
@@ -224,14 +224,14 @@ namespace std
 	}
 
 	inline void tag_invoke(
-		const KUN_KOTEK KUN_KTK json::value_from_tag&,
-		KUN_KOTEK KUN_KTK json::value& write_to,
+		const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+		KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 		const std::u16string& str
 	)
 	{
-		KUN_KOTEK KUN_KTK json::object result;
+		KUN_KOTEK KUN_KTK KUN_JSON object result;
 
-		KUN_KOTEK KUN_KTK json::array raw_string(str.begin(), str.end());
+		KUN_KOTEK KUN_KTK KUN_JSON array raw_string(str.begin(), str.end());
 
 		result["type"] = "char16_t";
 		result["raw_string"] = raw_string;
@@ -240,14 +240,14 @@ namespace std
 	}
 
 	inline void tag_invoke(
-		const KUN_KOTEK KUN_KTK json::value_from_tag&,
-		KUN_KOTEK KUN_KTK json::value& write_to,
+		const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+		KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 		const std::u32string& str
 	)
 	{
-		KUN_KOTEK KUN_KTK json::object result;
+		KUN_KOTEK KUN_KTK KUN_JSON object result;
 
-		KUN_KOTEK KUN_KTK json::array raw_string(str.begin(), str.end());
+		KUN_KOTEK KUN_KTK KUN_JSON array raw_string(str.begin(), str.end());
 
 		result["type"] = "char32_t";
 		result["raw_string"] = raw_string;
@@ -256,14 +256,14 @@ namespace std
 	}
 
 	inline void tag_invoke(
-		const KUN_KOTEK KUN_KTK json::value_from_tag&,
-		KUN_KOTEK KUN_KTK json::value& write_to,
+		const KUN_KOTEK KUN_KTK KUN_JSON value_from_tag&,
+		KUN_KOTEK KUN_KTK KUN_JSON value& write_to,
 		const std::wstring& str
 	)
 	{
-		KUN_KOTEK KUN_KTK json::object result;
+		KUN_KOTEK KUN_KTK KUN_JSON object result;
 
-		KUN_KOTEK KUN_KTK json::array raw_string(str.begin(), str.end());
+		KUN_KOTEK KUN_KTK KUN_JSON array raw_string(str.begin(), str.end());
 
 		result["type"] = "wchar_t";
 		result["raw_string"] = raw_string;

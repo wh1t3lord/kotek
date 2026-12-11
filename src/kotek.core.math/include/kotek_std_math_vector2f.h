@@ -1,6 +1,8 @@
 #pragma once
 
 #include "kotek_std_alias_math.h"
+#include "kotek_std_math_vectornf_view.h"
+#include "kotek_std_math_vectornf_const_view.h"
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
@@ -216,28 +218,28 @@ inline vector2f operator+(
 	const vector2f& left, const vectornf_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() + view.x(), left.y() + view.y());
 }
 
 inline vector2f operator+(
 	const vectornf_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() + right.x(), view.y() + right.y());
 }
 
 inline vector2f operator+(
 	const vector2f& left, const vectornf_const_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() + view.x(), left.y() + view.y());
 }
 
 inline vector2f operator+(
 	const vectornf_const_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() + right.x(), view.y() + right.y());
 }
 
 inline vector2f
@@ -299,28 +301,28 @@ inline vector2f operator-(
 	const vector2f& left, const vectornf_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() - view.x(), left.y() - view.y());
 }
 
 inline vector2f operator-(
 	const vectornf_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() - right.x(), view.y() - right.y());
 }
 
 inline vector2f operator-(
 	const vector2f& left, const vectornf_const_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() - view.x(), left.y() - view.y());
 }
 
 inline vector2f operator-(
 	const vectornf_const_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() - right.x(), view.y() - right.y());
 }
 
 inline vector2f
@@ -382,28 +384,28 @@ inline vector2f operator*(
 	const vector2f& left, const vectornf_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() * view.x(), left.y() * view.y());
 }
 
 inline vector2f operator*(
 	const vectornf_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() * right.x(), view.y() * right.y());
 }
 
 inline vector2f operator*(
 	const vector2f& left, const vectornf_const_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() * view.x(), left.y() * view.y());
 }
 
 inline vector2f operator*(
 	const vectornf_const_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() * right.x(), view.y() * right.y());
 }
 
 inline vector2f
@@ -495,28 +497,28 @@ inline vector2f operator/(
 	const vector2f& left, const vectornf_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() / view.x(), left.y() / view.y());
 }
 
 inline vector2f operator/(
 	const vectornf_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() / right.x(), view.y() / right.y());
 }
 
 inline vector2f operator/(
 	const vector2f& left, const vectornf_const_view_t& view
 ) noexcept
 {
-	return vector2f();
+	return vector2f(left.x() / view.x(), left.y() / view.y());
 }
 
 inline vector2f operator/(
 	const vectornf_const_view_t& view, const vector2f& right
 ) noexcept
 {
-	return vector2f();
+	return vector2f(view.x() / right.x(), view.y() / right.y());
 }
 
 inline vector2f

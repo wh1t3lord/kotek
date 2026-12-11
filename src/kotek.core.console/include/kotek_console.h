@@ -11,23 +11,23 @@
 #include <kotek.core.containers.string/include/kotek_core_containers_string.h>
 #include <kotek.core.defines_dependent.message/include/kotek_core_defines_dependent_message.h>
 #include <kotek.core.defines_dependent.assert/include/kotek_core_defines_dependent_assert.h>
-#include <kotek.core.utility\include\kotek_core_utility.h>
+#include <kotek.core.utility/include/kotek_core_utility.h>
 #include <kotek.core.ecs/include/kotek_core_ecs.h>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
 static_assert(
-	is_in_variant_v<
+	is_in_variant<
 		kun_ktk enum_base_t,
-		console_command_variant_t>,
+		console_command_variant_t>::value,
 	"you didn't register this type in variant"
 );
 
 static_assert(
-	is_in_variant_v<
+	is_in_variant<
 		kun_ktk entity_t,
-		console_command_variant_t>,
+		console_command_variant_t>::value,
 	"you didn't register this type in variant"
 );
 
@@ -41,9 +41,10 @@ class ktkConsole : public ktkIConsole
 {
 	struct ParsingData
 	{
+		ParsingData() { function_name[0] = '\0'; }
 		// TODO: make preprocessor for that please
 		// KOTEK_DEF_CONSOLE_FUNCTION_MAX_LENGTH_NAME
-		char function_name[32]{};
+		char function_name[32];
 		ktk_vector<
 			std::string_view,
 			KOTEK_DEF_CONSOLE_FUNCTION_MAX_ARGUMENT_COUNT>

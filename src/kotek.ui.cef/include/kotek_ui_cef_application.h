@@ -6,8 +6,7 @@
 	#include <include/cef_app.h>
 	#include <include/cef_client.h>
 
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace UI
 	{
 		class ktkCEFApplication : public CefApp, public CefRenderProcessHandler
@@ -26,5 +25,5 @@ namespace Kotek
 			IMPLEMENT_REFCOUNTING(ktkCEFApplication);
 		};
 	} // namespace UI
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 #endif

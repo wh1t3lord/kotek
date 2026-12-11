@@ -122,9 +122,8 @@ class hybrid_queue_impl
 		"you must set Realloc=true if you passed ElementCount==0");
 
 public:
-	using container_type = typename hybrid_queue_container<Type>;
-	using underlying_container_type =
-		typename hybrid_queue_underlying_container<Type>;
+	using container_type = hybrid_queue_container<Type>;
+	using underlying_container_type = hybrid_queue_underlying_container<Type>;
 
 	using value_type = typename container_type::value_type;
 	using size_type = typename container_type::size_type;

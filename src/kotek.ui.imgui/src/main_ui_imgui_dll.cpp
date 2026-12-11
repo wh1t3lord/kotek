@@ -6,7 +6,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_UI
 
-bool InitializeModule_UI_IMGUI(Core::ktkMainManager* p_main_manager)
+bool InitializeModule_UI_IMGUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager->Get_Splash())
 	{
@@ -19,7 +19,7 @@ bool InitializeModule_UI_IMGUI(Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool ShutdownModule_UI_IMGUI(Core::ktkMainManager* p_main_manager)
+bool ShutdownModule_UI_IMGUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 	UI::ktkImguiWrapper* p_imgui_wrapper =
 		dynamic_cast<UI::ktkImguiWrapper*>(p_main_manager->Get_ImguiWrapper());
@@ -33,12 +33,12 @@ bool ShutdownModule_UI_IMGUI(Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool SerializeModule_UI_IMGUI(Core::ktkMainManager* p_main_manager)
+bool SerializeModule_UI_IMGUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 	return true;
 }
 
-bool DeserializeModule_UI_IMGUI(Core::ktkMainManager* p_main_manager)
+bool DeserializeModule_UI_IMGUI(KUN_CORE ktkMainManager* p_main_manager)
 {
 	return true;
 }

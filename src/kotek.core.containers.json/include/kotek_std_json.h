@@ -56,6 +56,12 @@ public:
 		return *this;
 	}
 
+	ktkJson& operator=(kun_ktk json::object&& instance)
+	{
+		this->m_data.json = std::move(instance);
+		return *this;
+	}
+
 	~ktkJson(void) {}
 
 	/// <summary>
@@ -99,7 +105,7 @@ public:
 			return result;
 		}
 
-		const auto& json_value = it->value();
+		const auto& json_value = (*it).value();
 
 		result = kun_ktk json::value_to<ReturnType>(json_value);
 #endif
@@ -119,6 +125,11 @@ public:
 	const kun_ktk json::object& Get_Object(void) const noexcept
 	{
 		return m_data.json;
+	}
+
+	kun_ktk json::storage_ptr Get_Storage(void) const noexcept
+	{
+		return this->m_data.json.storage();
 	}
 
 	// TODO: standartize this thing for any type what the kotek
@@ -321,7 +332,7 @@ public:
 			return result;
 		}
 
-		const auto& json_value = it->value();
+		const auto& json_value = (*it).value();
 
 		result = kun_ktk json::value_to<ReturnType>(json_value);
 #endif
@@ -408,7 +419,8 @@ public:
 		if (this->m_p_json->empty())
 			return status;
 
-		result = kun_ktk json::serialize(*this->m_p_json);
+		const auto serialized = kun_ktk json::serialize(*this->m_p_json);
+		result.assign(serialized.c_str(), serialized.size());
 
 		status = true;
 

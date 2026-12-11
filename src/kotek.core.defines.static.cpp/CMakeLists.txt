@@ -277,13 +277,15 @@ if ("${KOTEK_NAMESPACE_KTK}" STREQUAL "" OR "${KOTEK_NAMESPACE_KTK}" STREQUAL "O
 	if ("${KOTEK_BEGIN_NAMESPACE_KTK}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_KTK "ktk")
 		set(KOTEK_USE_NAMESPACE_KTK "ktk::")
+	else()
+		set(KOTEK_USE_NAMESPACE_KTK "${KOTEK_BEGIN_NAMESPACE_KTK}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_KTK)
 	set(KOTEK_END_NAMESPACE_KTK "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_KTK)
-	set(KOTEK_USE_NAMESPACE_KTK "")
+	set(KOTEK_USE_NAMESPACE_KTK "${KOTEK_BEGIN_NAMESPACE_KTK}::")
 	set(KOTEK_BEGIN_NAMESPACE_KTK "")
 	set(KOTEK_END_NAMESPACE_KTK "")
 endif()
@@ -294,6 +296,8 @@ if ("${KOTEK_NAMESPACE_RENDER}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER}" STREQ
 	if ("${KOTEK_BEGIN_NAMESPACE_RENDER}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_RENDER "Render")
 		set(KOTEK_USE_NAMESPACE_RENDER "Render::")
+	else()
+		set(KOTEK_USE_NAMESPACE_RENDER "${KOTEK_BEGIN_NAMESPACE_RENDER}::")
 	endif()
 
 	string(TOLOWER "${KOTEK_BEGIN_NAMESPACE_RENDER}" lowered_root_namespace)
@@ -303,7 +307,7 @@ if ("${KOTEK_NAMESPACE_RENDER}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER}" STREQ
 	set(KOTEK_END_NAMESPACE_RENDER "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER)
-	set(KOTEK_USE_NAMESPACE_RENDER "")
+	set(KOTEK_USE_NAMESPACE_RENDER "${KOTEK_BEGIN_NAMESPACE_RENDER}::")
 	set(KOTEK_BEGIN_NAMESPACE_RENDER "")
 	set(KOTEK_END_NAMESPACE_RENDER "")
 endif()
@@ -313,13 +317,15 @@ if ("${KOTEK_NAMESPACE_UI}" STREQUAL "" OR "${KOTEK_NAMESPACE_UI}" STREQUAL "ON"
 	if ("${KOTEK_BEGIN_NAMESPACE_UI}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_UI "UI")
 		set(KOTEK_USE_NAMESPACE_UI "UI::")
+	else()
+		set(KOTEK_USE_NAMESPACE_UI "${KOTEK_BEGIN_NAMESPACE_UI}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_UI)
 	set(KOTEK_END_NAMESPACE_UI "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_UI)
-	set(KOTEK_USE_NAMESPACE_UI "")
+	set(KOTEK_USE_NAMESPACE_UI "${KOTEK_BEGIN_NAMESPACE_UI}::")
 	set(KOTEK_BEGIN_NAMESPACE_UI "")
 	set(KOTEK_END_NAMESPACE_UI "")
 endif()
@@ -328,13 +334,15 @@ if ("${KOTEK_NAMESPACE_MATH}" STREQUAL "" OR "${KOTEK_NAMESPACE_MATH}" STREQUAL 
 	if ("${KOTEK_BEGIN_NAMESPACE_MATH}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_MATH "math")
 		set(KOTEK_USE_NAMESPACE_MATH "math::")
+	else()
+		set(KOTEK_USE_NAMESPACE_MATH "${KOTEK_BEGIN_NAMESPACE_MATH}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_MATH)
 	set(KOTEK_END_NAMESPACE_MATH "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_MATH)
-	set(KOTEK_USE_NAMESPACE_MATH "")
+	set(KOTEK_USE_NAMESPACE_MATH "${KOTEK_BEGIN_NAMESPACE_MATH}::")
 	set(KOTEK_BEGIN_NAMESPACE_MATH "")
 	set(KOTEK_END_NAMESPACE_MATH "")
 endif()
@@ -348,15 +356,35 @@ if ("${KOTEK_NAMESPACE_GAME}" STREQUAL "" OR "${KOTEK_NAMESPACE_GAME}" STREQUAL 
 	if ("${KOTEK_BEGIN_NAMESPACE_GAME}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_GAME "Game")
 		set(KOTEK_USE_NAMESPACE_GAME "Game::")
+	else()
+		set(KOTEK_USE_NAMESPACE_GAME "${KOTEK_BEGIN_NAMESPACE_GAME}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_GAME)
 	set(KOTEK_END_NAMESPACE_GAME "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_GAME)
-	set(KOTEK_USE_NAMESPACE_GAME "")
+	set(KOTEK_USE_NAMESPACE_GAME "${KOTEK_BEGIN_NAMESPACE_GAME}::")
 	set(KOTEK_BEGIN_NAMESPACE_GAME "")
 	set(KOTEK_END_NAMESPACE_GAME "")
+endif()
+
+if ("${KOTEK_NAMESPACE_ENGINE}" STREQUAL "" OR "${KOTEK_NAMESPACE_ENGINE}" STREQUAL "ON")
+
+	if ("${KOTEK_BEGIN_NAMESPACE_ENGINE}" STREQUAL "")
+		set(KOTEK_BEGIN_NAMESPACE_ENGINE "Engine")
+		set(KOTEK_USE_NAMESPACE_ENGINE "Engine::")
+	else()
+		set(KOTEK_USE_NAMESPACE_ENGINE "${KOTEK_BEGIN_NAMESPACE_ENGINE}::")
+	endif()
+
+	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ENGINE)
+	set(KOTEK_END_NAMESPACE_ENGINE "}")
+else()
+	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ENGINE)
+	set(KOTEK_USE_NAMESPACE_ENGINE "")
+	set(KOTEK_BEGIN_NAMESPACE_ENGINE "")
+	set(KOTEK_END_NAMESPACE_ENGINE "")
 endif()
 
 if ("${KOTEK_NAMESPACE_ECS}" STREQUAL "" OR "${KOTEK_NAMESPACE_ECS}" STREQUAL "ON")
@@ -364,13 +392,15 @@ if ("${KOTEK_NAMESPACE_ECS}" STREQUAL "" OR "${KOTEK_NAMESPACE_ECS}" STREQUAL "O
 	if ("${KOTEK_BEGIN_NAMESPACE_ECS}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_ECS "ecs")
 		set(KOTEK_USE_NAMESPACE_ECS "ecs::")
+	else()
+		set(KOTEK_USE_NAMESPACE_ECS "${KOTEK_BEGIN_NAMESPACE_ECS}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ECS)
 	set(KOTEK_END_NAMESPACE_ECS "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ECS)
-	set(KOTEK_USE_NAMESPACE_ECS "")
+	set(KOTEK_USE_NAMESPACE_ECS "${KOTEK_BEGIN_NAMESPACE_ECS}::")
 	set(KOTEK_BEGIN_NAMESPACE_ECS "")
 	set(KOTEK_END_NAMESPACE_ECS "")
 endif()
@@ -380,13 +410,15 @@ if ("${KOTEK_NAMESPACE_MT}" STREQUAL "" OR "${KOTEK_NAMESPACE_MT}" STREQUAL "ON"
 	if ("${KOTEK_BEGIN_NAMESPACE_MT}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_MT "mt")
 		set(KOTEK_USE_NAMESPACE_MT "mt::")
+	else()
+		set(KOTEK_USE_NAMESPACE_MT "${KOTEK_BEGIN_NAMESPACE_MT}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_MT)
 	set(KOTEK_END_NAMESPACE_MT "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_MT)
-	set(KOTEK_USE_NAMESPACE_MT "")
+	set(KOTEK_USE_NAMESPACE_MT "${KOTEK_BEGIN_NAMESPACE_MT}::")
 	set(KOTEK_BEGIN_NAMESPACE_MT "")
 	set(KOTEK_END_NAMESPACE_MT "")
 endif()
@@ -396,13 +428,15 @@ if ("${KOTEK_NAMESPACE_ECS_FRONTEND}" STREQUAL "" OR "${KOTEK_NAMESPACE_ECS_FRON
 	if ("${KOTEK_BEGIN_NAMESPACE_ECS_FRONTEND}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_ECS_FRONTEND "frontend")
 		set(KOTEK_USE_NAMESPACE_ECS_FRONTEND "frontend::")
+	else()
+		set(KOTEK_USE_NAMESPACE_ECS_FRONTEND "${KOTEK_BEGIN_NAMESPACE_ECS_FRONTEND}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ECS_FRONTEND)
 	set(KOTEK_END_NAMESPACE_ECS_FRONTEND "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ECS_FRONTEND)
-	set(KOTEK_USE_NAMESPACE_ECS_FRONTEND "")
+	set(KOTEK_USE_NAMESPACE_ECS_FRONTEND "${KOTEK_BEGIN_NAMESPACE_ECS_FRONTEND}::")
 	set(KOTEK_BEGIN_NAMESPACE_ECS_FRONTEND "")
 	set(KOTEK_END_NAMESPACE_ECS_FRONTEND "")
 endif()
@@ -412,13 +446,15 @@ if ("${KOTEK_NAMESPACE_ECS_BACKEND}" STREQUAL "" OR "${KOTEK_NAMESPACE_ECS_BACKE
 	if ("${KOTEK_BEGIN_NAMESPACE_ECS_BACKEND}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_ECS_BACKEND "backend")
 		set(KOTEK_USE_NAMESPACE_ECS_BACKEND "backend::")
+	else()
+		set(KOTEK_USE_NAMESPACE_ECS_BACKEND "${KOTEK_BEGIN_NAMESPACE_ECS_BACKEND}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ECS_BACKEND)
 	set(KOTEK_END_NAMESPACE_ECS_BACKEND "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_ECS_BACKEND)
-	set(KOTEK_USE_NAMESPACE_ECS_BACKEND "")
+	set(KOTEK_USE_NAMESPACE_ECS_BACKEND "${KOTEK_BEGIN_NAMESPACE_ECS_BACKEND}::")
 	set(KOTEK_BEGIN_NAMESPACE_ECS_BACKEND "")
 	set(KOTEK_END_NAMESPACE_ECS_BACKEND "")
 endif()
@@ -428,13 +464,15 @@ if ("${KOTEK_NAMESPACE_FILESYSTEM}" STREQUAL "" OR "${KOTEK_NAMESPACE_FILESYSTEM
 	if ("${KOTEK_BEGIN_NAMESPACE_FILESYSTEM}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_FILESYSTEM "filesystem")
 		set(KOTEK_USE_NAMESPACE_FILESYSTEM "filesystem::")
+	else()
+		set(KOTEK_USE_NAMESPACE_FILESYSTEM "${KOTEK_BEGIN_NAMESPACE_FILESYSTEM}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_FILESYSTEM)
 	set(KOTEK_END_NAMESPACE_FILESYSTEM "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_FILESYSTEM)
-	set(KOTEK_USE_NAMESPACE_FILESYSTEM "")
+	set(KOTEK_USE_NAMESPACE_FILESYSTEM "${KOTEK_BEGIN_NAMESPACE_FILESYSTEM}::")
 	set(KOTEK_BEGIN_NAMESPACE_FILESYSTEM "")
 	set(KOTEK_END_NAMESPACE_FILESYSTEM "")
 endif()
@@ -444,13 +482,15 @@ if ("${KOTEK_NAMESPACE_RENDER_GL}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER_GL}"
 	if ("${KOTEK_BEGIN_NAMESPACE_RENDER_GL}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_RENDER_GL "gl")
 		set(KOTEK_USE_NAMESPACE_RENDER_GL "gl::")
+	else()
+		set(KOTEK_USE_NAMESPACE_RENDER_GL "${KOTEK_BEGIN_NAMESPACE_RENDER_GL}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_GL)
 	set(KOTEK_END_NAMESPACE_RENDER_GL "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_GL)
-	set(KOTEK_USE_NAMESPACE_RENDER_GL "")
+	set(KOTEK_USE_NAMESPACE_RENDER_GL "${KOTEK_BEGIN_NAMESPACE_RENDER_GL}::")
 	set(KOTEK_BEGIN_NAMESPACE_RENDER_GL "")
 	set(KOTEK_END_NAMESPACE_RENDER_GL "")
 endif()
@@ -459,6 +499,8 @@ if ("${KOTEK_NAMESPACE_RENDER_BGFX}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER_BG
 	if ("${KOTEK_BEGIN_NAMESPACE_RENDER_BGFX}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_RENDER_BGFX "bgfx")
 		set(KOTEK_USE_NAMESPACE_RENDER_BGFX "bgfx::")
+	else()
+		set(KOTEK_USE_NAMESPACE_RENDER_BGFX "${KOTEK_BEGIN_NAMESPACE_RENDER_BGFX}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_BGFX)
@@ -474,13 +516,15 @@ if ("${KOTEK_NAMESPACE_RENDER_NRI}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER_NRI
 	if ("${KOTEK_BEGIN_NAMESPACE_RENDER_NRI}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_RENDER_NRI "nri")
 		set(KOTEK_USE_NAMESPACE_RENDER_NRI "nri::")
+	else()
+		set(KOTEK_USE_NAMESPACE_RENDER_NRI "${KOTEK_BEGIN_NAMESPACE_RENDER_NRI}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_NRI)
 	set(KOTEK_END_NAMESPACE_RENDER_NRI "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_NRI)
-	set(KOTEK_USE_NAMESPACE_RENDER_NRI "")
+	set(KOTEK_USE_NAMESPACE_RENDER_NRI "${KOTEK_BEGIN_NAMESPACE_RENDER_NRI}::")
 	set(KOTEK_BEGIN_NAMESPACE_RENDER_NRI "")
 	set(KOTEK_END_NAMESPACE_RENDER_NRI "")
 endif()
@@ -490,13 +534,15 @@ if ("${KOTEK_NAMESPACE_RENDER_VK}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER_VK}"
 	if ("${KOTEK_BEGIN_NAMESPACE_RENDER_VK}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_RENDER_VK "vk")
 		set(KOTEK_USE_NAMESPACE_RENDER_VK "vk::")
+	else()
+		set(KOTEK_USE_NAMESPACE_RENDER_VK "${KOTEK_BEGIN_NAMESPACE_RENDER_VK}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_VK)
 	set(KOTEK_END_NAMESPACE_RENDER_VK "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_VK)
-	set(KOTEK_USE_NAMESPACE_RENDER_VK "")
+	set(KOTEK_USE_NAMESPACE_RENDER_VK "${KOTEK_BEGIN_NAMESPACE_RENDER_VK}::")
 	set(KOTEK_BEGIN_NAMESPACE_RENDER_VK "")
 	set(KOTEK_END_NAMESPACE_RENDER_VK "")
 endif()
@@ -506,13 +552,15 @@ if ("${KOTEK_NAMESPACE_RENDER_DX}" STREQUAL "" OR "${KOTEK_NAMESPACE_RENDER_DX}"
 	if ("${KOTEK_BEGIN_NAMESPACE_RENDER_DX}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_RENDER_DX "dx")
 		set(KOTEK_USE_NAMESPACE_RENDER_DX "dx::")
+	else()
+		set(KOTEK_USE_NAMESPACE_RENDER_DX "${KOTEK_BEGIN_NAMESPACE_RENDER_DX}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_DX)
 	set(KOTEK_END_NAMESPACE_RENDER_DX "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_RENDER_DX)
-	set(KOTEK_USE_NAMESPACE_RENDER_DX "")
+	set(KOTEK_USE_NAMESPACE_RENDER_DX "${KOTEK_BEGIN_NAMESPACE_RENDER_DX}::")
 	set(KOTEK_BEGIN_NAMESPACE_RENDER_DX "")
 	set(KOTEK_END_NAMESPACE_RENDER_DX "")
 endif()
@@ -522,13 +570,15 @@ if ("${KOTEK_NAMESPACE_SOUND}" STREQUAL "" OR "${KOTEK_NAMESPACE_SOUND}" STREQUA
 	if ("${KOTEK_BEGIN_NAMESPACE_SOUND}" STREQUAL "")
 		set(KOTEK_BEGIN_NAMESPACE_SOUND "Sound")
 		set(KOTEK_USE_NAMESPACE_SOUND "Sound::")
+	else()
+		set(KOTEK_USE_NAMESPACE_SOUND "${KOTEK_BEGIN_NAMESPACE_SOUND}::")
 	endif()
 
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_SOUND)
 	set(KOTEK_END_NAMESPACE_SOUND "}")
 else()
 	list(APPEND KOTEK_OUTPUT_FLAGS -DKOTEK_NAMESPACE_SOUND)
-	set(KOTEK_USE_NAMESPACE_SOUND "")
+	set(KOTEK_USE_NAMESPACE_SOUND "${KOTEK_BEGIN_NAMESPACE_SOUND}::")
 	set(KOTEK_BEGIN_NAMESPACE_SOUND "")
 	set(KOTEK_END_NAMESPACE_SOUND "")
 endif()
@@ -925,8 +975,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_core is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_core:: and in comparison kun_kotek kun_core
-			/// Their equivalent is kotek::core::
+			/// KUN_KOTEK KUN_CORE  and in comparison kun_kotek kun_core
+			/// Their equivalent is KUN_KOTEK KUN_CORE 
 			#define kn_core ${KOTEK_BEGIN_NAMESPACE_CORE}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_CORE ${KOTEK_USE_NAMESPACE_CORE}
@@ -946,8 +996,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_ktk is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_ktk:: and in comparison kun_kotek kun_ktk
-			/// Their equivalent is kotek::ktk::
+			/// KUN_KOTEK KUN_KTK  and in comparison kun_kotek kun_ktk
+			/// Their equivalent is KUN_KOTEK KUN_KTK 
 			#define kn_ktk ${KOTEK_BEGIN_NAMESPACE_KTK}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_KTK ${KOTEK_USE_NAMESPACE_KTK}
@@ -955,6 +1005,17 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			#define KN_KTK ${KOTEK_BEGIN_NAMESPACE_KTK}
 			#define KOTEK_BEGIN_NAMESPACE_KTK namespace ${KOTEK_BEGIN_NAMESPACE_KTK} {
 			#define KOTEK_END_NAMESPACE_KTK ${KOTEK_END_NAMESPACE_KTK}
+
+			// json is a nested switchable alias, not a separate top-level
+			// namespace. Keep the same KUN/KN upper/lower contract as KTK so
+			// consumers write KUN_KOTEK KUN_KTK KUN_JSON (or their preferred
+			// style) instead of exposing concrete namespace spellings.
+			#define kun_json json::
+			#define kn_json json
+			#define KUN_JSON json::
+			#define KN_JSON json
+			#define KOTEK_BEGIN_NAMESPACE_JSON namespace json {
+			#define KOTEK_END_NAMESPACE_JSON }
 		#endif
 
 		#ifdef KOTEK_NAMESPACE_RENDER
@@ -965,8 +1026,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_render is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_render:: and in comparison kun_kotek kun_render
-			/// Their equivalent is kotek::render::
+			/// kn_KUN_KOTEK kn_render:: and in comparison kun_kotek kun_render
+			/// Their equivalent is KUN_KOTEK KUN_RENDER 
 			#define kn_render ${KOTEK_BEGIN_NAMESPACE_RENDER}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_RENDER ${KOTEK_USE_NAMESPACE_RENDER}
@@ -986,8 +1047,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_ui is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_ui:: and in comparison kun_kotek kun_ui
-			/// Their equivalent is kotek::ui::
+			/// kn_KUN_KOTEK kn_ui:: and in comparison kun_kotek kun_ui
+			/// Their equivalent is KUN_KOTEK ui::
 			#define kn_ui ${KOTEK_BEGIN_NAMESPACE_UI}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_UI ${KOTEK_USE_NAMESPACE_UI}
@@ -1005,8 +1066,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_math is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_core::kn_math:: and in comparison kun_kotek kun_core kun_math
-			/// Their equivalent is kotek::core::math::
+			/// KUN_KOTEK KUN_CORE kn_math:: and in comparison kun_kotek kun_core kun_math
+			/// Their equivalent is KUN_KOTEK KUN_CORE math::
 			#define kn_math ${KOTEK_BEGIN_NAMESPACE_MATH}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_MATH ${KOTEK_USE_NAMESPACE_MATH}
@@ -1024,8 +1085,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_game is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_game:: and in comparison kun_kotek kun_game
-			/// Their equivalent is kotek::game::
+			/// kn_KUN_KOTEK kn_game:: and in comparison kun_kotek kun_game
+			/// Their equivalent is KUN_KOTEK game::
 			#define kn_game ${KOTEK_BEGIN_NAMESPACE_GAME}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_GAME ${KOTEK_USE_NAMESPACE_GAME}
@@ -1033,6 +1094,16 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			#define KN_GAME ${KOTEK_BEGIN_NAMESPACE_GAME}
 			#define KOTEK_BEGIN_NAMESPACE_GAME namespace ${KOTEK_BEGIN_NAMESPACE_GAME} {
 			#define KOTEK_END_NAMESPACE_GAME ${KOTEK_END_NAMESPACE_GAME}
+		#endif
+
+		#ifdef KOTEK_NAMESPACE_ENGINE
+			#define KOTEK_USE_NAMESPACE_ENGINE ${KOTEK_USE_NAMESPACE_ENGINE}
+			#define kun_engine ${KOTEK_USE_NAMESPACE_ENGINE}
+			#define kn_engine ${KOTEK_BEGIN_NAMESPACE_ENGINE}
+			#define KUN_ENGINE ${KOTEK_USE_NAMESPACE_ENGINE}
+			#define KN_ENGINE ${KOTEK_BEGIN_NAMESPACE_ENGINE}
+			#define KOTEK_BEGIN_NAMESPACE_ENGINE namespace ${KOTEK_BEGIN_NAMESPACE_ENGINE} {
+			#define KOTEK_END_NAMESPACE_ENGINE ${KOTEK_END_NAMESPACE_ENGINE}
 		#endif
 
 		#ifdef KOTEK_NAMESPACE_ECS
@@ -1085,8 +1156,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_render_gl is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_render::kn_render_gl:: and in comparison kun_kotek kun_render kun_render_gl
-			/// Their equivalent is kotek::render::gl::
+			/// kn_KUN_KOTEK kn_render::kn_render_gl:: and in comparison kun_kotek kun_render kun_render_gl
+			/// Their equivalent is KUN_KOTEK KUN_RENDER gl::
 			#define kn_render_gl ${KOTEK_BEGIN_NAMESPACE_RENDER_GL}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_RENDER_GL ${KOTEK_USE_NAMESPACE_RENDER_GL}
@@ -1124,8 +1195,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_render_vk is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_render::kn_render_vk:: and in comparison kun_kotek kun_render kun_render_vk
-			/// Their equivalent is kotek::render::vk::
+			/// kn_KUN_KOTEK kn_render::kn_render_vk:: and in comparison kun_kotek kun_render kun_render_vk
+			/// Their equivalent is KUN_KOTEK KUN_RENDER vk::
 			#define kn_render_vk ${KOTEK_BEGIN_NAMESPACE_RENDER_VK}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_RENDER_VK ${KOTEK_USE_NAMESPACE_RENDER_VK}
@@ -1143,8 +1214,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_render_dx is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_render::kn_render_dx:: and in comparison kun_kotek kun_render kun_render_dx
-			/// Their equivalent is kotek::render::dx::
+			/// kn_KUN_KOTEK kn_render::kn_render_dx:: and in comparison kun_kotek kun_render kun_render_dx
+			/// Their equivalent is KUN_KOTEK KUN_RENDER dx::
 			#define kn_render_dx ${KOTEK_BEGIN_NAMESPACE_RENDER_DX}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_RENDER_DX ${KOTEK_USE_NAMESPACE_RENDER_DX}
@@ -1162,8 +1233,8 @@ if (NOT "${CMAKE_BUILD_TYPE}" STREQUAL "")
 			/// \~english @brief kn stands for kotek_namespace it is reduced version
 			/// you can use it for your 'business' logic when you want to keep feature for renaming namespace through cmake
 			/// the difference between this preprocessor and kun_sound is that in first version you don't need to write :: but in this version you have to write :: so it means when I use this preprocessor it will look like this
-			/// kn_kotek::kn_sound:: and in comparison kun_kotek kun_sound
-			/// Their equivalent is kotek::sound::
+			/// kn_KUN_KOTEK kn_sound:: and in comparison kun_kotek kun_sound
+			/// Their equivalent is KUN_KOTEK sound::
 			#define kn_sound ${KOTEK_BEGIN_NAMESPACE_SOUND}
 			/// \~english @brief just upper case version for users which code style in their codebase for preprocessors is upper case
 			#define KUN_SOUND ${KOTEK_USE_NAMESPACE_SOUND}

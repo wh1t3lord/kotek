@@ -1,8 +1,7 @@
 #include "../include/kotek_ui_game_ui_manager.h"
 
 #ifdef KOTEK_USE_CEF_LIBRARY
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace UI
 	{
 		ktkGameUI_CEF::ktkGameUI_CEF(void) {}
@@ -13,5 +12,5 @@ namespace Kotek
 
 		void ktkGameUI_CEF::Shutdown(void) noexcept {}
 	} // namespace UI
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 #endif

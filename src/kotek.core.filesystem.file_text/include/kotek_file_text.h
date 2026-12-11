@@ -15,7 +15,11 @@ KOTEK_END_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-constexpr const char* kFormatResource_Text = ".json";
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+const char* const kFormatResource_Text = ".json";
+#else
+constexpr char kFormatResource_Text[] = ".json";
+#endif
 
 class ktkResourceViewText;
 
@@ -69,7 +73,7 @@ public:
 
 	/* TODO: implement separated loader and saver classes
 	bool Load(
-	    Core::ktkMainManager& main_manager, const ktk::ustring&
+	    KUN_CORE ktkMainManager& main_manager, const ktk::ustring&
 	path);
 
 	/// <summary>
@@ -82,23 +86,23 @@ public:
 	/// your valid json which serialize by boost library and
 	serialize
 	/// function of that library</param> <returns></returns>
-	bool Save(Core::ktkMainManager& main_manager,
+	bool Save(KUN_CORE ktkMainManager& main_manager,
 	    const ktk::ustring& full_path_to_folder,
 	    const ktk::ustring& full_path_to_file, bool is_format =
 	true);
 
 	// file_name without format!!
 	bool Save(
-	    Core::ktkMainManager& main_manager, const ktk::ustring&
+	    KUN_CORE ktkMainManager& main_manager, const ktk::ustring&
 	path);
 
-	bool Save(Core::ktkFileSystem* p_file_system,
+	bool Save(KUN_CORE ktkFileSystem* p_file_system,
 	    const ktk::ustring& full_path_to_folder,
 	    const ktk::ustring& full_path_to_file, bool is_format =
 	true);
 
 	bool Save(
-	    Core::ktkFileSystem* p_file_system, const ktk::ustring&
+	    KUN_CORE ktkFileSystem* p_file_system, const ktk::ustring&
 	path);
 	*/
 
@@ -110,7 +114,7 @@ public:
 		KOTEK_DEF_RESOURCE_TEXT_KEY_FIELD_NAME_LENGTH>& key_name
 	) const noexcept
 	{
-		return this->m_data.json.Get<ReturnType>(key_name);
+		return this->m_data.json.template Get<ReturnType>(key_name);
 	}
 
 	const ktk::json::object& Get_Object(void) const noexcept
@@ -149,7 +153,7 @@ public:
 		const DataType& data
 	) noexcept
 	{
-		this->m_data.json.Write<DataType>(field_name, data);
+		this->m_data.json.template Write<DataType>(field_name, data);
 	}
 
 	constexpr const char* Get_FileExtensionName(void
@@ -232,7 +236,7 @@ public:
 		KOTEK_ASSERT(p_data, "passed invalid data");
 		KOTEK_ASSERT(size > 0, "must be not zero!");
 
-		if constexpr (!_Realloc)
+		if (!_Realloc)
 		{
 			KOTEK_ASSERT(
 				size <= _ParserBufferSize,
@@ -255,18 +259,18 @@ public:
 
 		ktk::json::storage_ptr* p_storage = nullptr;
 
-		if constexpr (_Realloc)
+		if (_Realloc)
 		{
-			if constexpr (_ParserBufferSize > 0)
+			if (_ParserBufferSize > 0)
 			{
 				p_storage = new (sp_mem
-				) ktk::json::storage_ptr(&this->m_data.resource
+				) ktk::json::storage_ptr(this->m_data.json.Get_Storage()
 				);
 			}
 			else
 			{
 				p_storage = new (sp_mem
-				) ktk::json::storage_ptr(&this->m_data.resource
+				) ktk::json::storage_ptr(this->m_data.json.Get_Storage()
 				);
 			}
 		}
@@ -278,10 +282,10 @@ public:
 				"your template arguments"
 			);
 
-			if constexpr (_ParserBufferSize)
+			if (_ParserBufferSize)
 			{
 				p_storage = new (sp_mem
-				) ktk::json::storage_ptr(&this->m_data.resource
+				) ktk::json::storage_ptr(this->m_data.json.Get_Storage()
 				);
 			}
 		}
@@ -301,6 +305,16 @@ public:
 			KOTEK_MESSAGE(
 				"can't parse file status[{}]", code.message()
 			);
+#if defined(KOTEK_USE_ASSERT_STDERR_ROUTING)
+			fprintf(stderr, "[json] parse failed: %s (code=%d, bytes=%llu)\n",
+#if defined(KOTEK_USE_JSON_LIBRARY_KOTEK_OWN)
+				code.message(),
+#else
+				code.message().c_str(),
+#endif
+				static_cast<int>(code.value()),
+				static_cast<unsigned long long>(size));
+#endif
 		}
 		else
 		{
@@ -312,7 +326,7 @@ public:
 				"json"
 			);
 
-			this->m_data.json = js.as_object();
+			this->m_data.json = std::move(js.as_object());
 			status = true;
 		}
 

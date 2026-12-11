@@ -2169,6 +2169,16 @@ matrixnf_view_t::operator[](math_id_t column_id) const noexcept
 	return this->c(column_id);
 }
 
+float* matrixnf_view_t::data(void) noexcept
+{
+	return this->m_p_values;
+}
+
+const float* matrixnf_view_t::data(void) const noexcept
+{
+	return this->m_p_values;
+}
+
 matrixnf_const_view_t::matrixnf_const_view_t(
 	const float* p_values,
 	math_id_t column_count,

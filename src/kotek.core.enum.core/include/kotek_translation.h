@@ -20,8 +20,8 @@ enum class eEngineFeatureWindow : kun_ktk uint32_t;
 enum class eConsoleCommandIndex;
 enum class eEngineSupportedRenderer;
 enum class eInputType;
-enum eInputControllerType;
-enum eInputControllerMouseData;
+enum eInputControllerType : int;
+enum eInputControllerMouseData : int;
 enum class eInputKeyboardKeys : kun_ktk uint32_t;
 enum class eInputKeyboardKeysNumbers : kun_ktk uint32_t;
 enum class eInputKeyboardKeysFunctionKeys : kun_ktk uint32_t;
@@ -32,8 +32,8 @@ enum class eInputKeyboardKeysApplication : kun_ktk uint16_t;
 enum class eInputKeyboardKeysSystem : kun_ktk uint16_t;
 enum class eInputKeyboardCursorControlKeys : kun_ktk uint16_t;
 enum class eInputMouseKeys : kun_ktk uint16_t;
-enum eInputPlatformBackend;
-enum eInputAllKeys;
+enum eInputPlatformBackend : int;
+enum eInputAllKeys : int;
 
 KOTEK_END_NAMESPACE_CORE
 KOTEK_END_NAMESPACE_KOTEK

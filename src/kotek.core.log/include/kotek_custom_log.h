@@ -28,6 +28,12 @@
 #include <ctime>
 #include <mutex>
 
+#if defined(_MSC_VER) && (_MSC_VER <= 1800)
+	#define KOTEK_CUSTOM_LOG_SNPRINTF _snprintf
+#else
+	#define KOTEK_CUSTOM_LOG_SNPRINTF snprintf
+#endif
+
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 	#ifndef WIN32_LEAN_AND_MEAN
 		#define WIN32_LEAN_AND_MEAN
@@ -52,8 +58,16 @@ public:
 	/// aborting the process — logging must never be a fatal subsystem
 	explicit ktkCustomLogger(const char* p_file_path,
 		bool to_debug_window) noexcept :
-		m_to_debug_window{to_debug_window}
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		m_file_handle(nullptr), m_bytes_written(0),
+#else
+		m_p_file(nullptr),
+#endif
+		m_to_debug_window(to_debug_window)
 	{
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		m_file_path[0] = '\0';
+#endif
 		if (p_file_path)
 		{
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
@@ -156,7 +170,7 @@ private:
 		if (p_value == nullptr)
 			p_value = "(null)";
 
-		const int written = snprintf(p_cursor, remaining, "%s", p_value);
+		const int written = KOTEK_CUSTOM_LOG_SNPRINTF(p_cursor, remaining, "%s", p_value);
 
 		if (written > 0)
 		{
@@ -174,7 +188,7 @@ private:
 	static void append_arg(char*& p_cursor, size_t& remaining,
 		int value) noexcept
 	{
-		const int written = snprintf(p_cursor, remaining, "%d", value);
+		const int written = KOTEK_CUSTOM_LOG_SNPRINTF(p_cursor, remaining, "%d", value);
 
 		if (written > 0)
 		{
@@ -186,7 +200,7 @@ private:
 	static void append_arg(char*& p_cursor, size_t& remaining,
 		unsigned int value) noexcept
 	{
-		const int written = snprintf(p_cursor, remaining, "%u", value);
+		const int written = KOTEK_CUSTOM_LOG_SNPRINTF(p_cursor, remaining, "%u", value);
 
 		if (written > 0)
 		{
@@ -264,7 +278,7 @@ private:
 #endif
 
 		char line[1024];
-		const int line_length = snprintf(line, sizeof(line),
+		const int line_length = KOTEK_CUSTOM_LOG_SNPRINTF(line, sizeof(line),
 			"[%04d-%02d-%02d %02d:%02d:%02d] [%s] %s\n",
 			local_tm.tm_year + 1900, local_tm.tm_mon + 1, local_tm.tm_mday,
 			local_tm.tm_hour, local_tm.tm_min, local_tm.tm_sec, p_level,
@@ -273,7 +287,7 @@ private:
 		if (line_length <= 0)
 			return;
 
-		// snprintf returns the WOULD-BE length on truncation — clamping is
+		// KOTEK_CUSTOM_LOG_SNPRINTF returns the WOULD-BE length on truncation — clamping is
 		// mandatory: using the would-be length as a byte count reads past
 		// the buffer
 		const size_t safe_length = static_cast<size_t>(
@@ -365,13 +379,13 @@ private:
 #endif
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
-	HANDLE m_file_handle = nullptr;
-	char m_file_path[KOTEK_DEF_CUSTOM_LOG_PATH_MAX]{};
-	size_t m_bytes_written = 0;
+	HANDLE m_file_handle;
+	char m_file_path[KOTEK_DEF_CUSTOM_LOG_PATH_MAX];
+	size_t m_bytes_written;
 #else
-	std::FILE* m_p_file = nullptr;
+	std::FILE* m_p_file;
 #endif
-	bool m_to_debug_window = false;
+	bool m_to_debug_window;
 	std::mutex m_write_mutex;
 };
 

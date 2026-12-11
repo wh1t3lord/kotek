@@ -43,7 +43,7 @@ constexpr kun_ktk uint32_t json_key_hash(const char* p_key) noexcept
 constexpr char json_key_char(kun_ktk uint32_t hash,
 	kun_ktk uint8_t character_index) noexcept
 {
-	constexpr char alphabet[] = "abcdefghijklmnopqrstuvwxyz234567";
+	const char alphabet[] = "abcdefghijklmnopqrstuvwxyz234567";
 	return alphabet[(hash >> (character_index * 5u)) & 31u];
 }
 

@@ -32,6 +32,7 @@ endif()
 
 kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_Format SHUTDOWN ShutdownModule_Core_Format
 	"include/kotek_std_alias_format.h"
+	"include/kotek_std_alias_format_legacy.h"
 	"include/kotek_core_format.h"
 	"src/main_core_format_dll.cpp")
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core")

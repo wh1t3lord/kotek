@@ -13,13 +13,13 @@ namespace Rml
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_UI
 
-class ktkGameUI_RMLUI : public Core::ktkIGameUIManager
+class ktkGameUI_RMLUI : public KUN_CORE ktkIGameUIManager
 {
 public:
 	ktkGameUI_RMLUI(void);
 	~ktkGameUI_RMLUI(void);
 
-	void Initialize(Core::ktkIFrameworkConfig* p_config,
+	void Initialize(KUN_CORE ktkIFrameworkConfig* p_config,
 		void* p_os_window_handle, int width, int height) noexcept override;
 	void Shutdown(void) noexcept override;
 

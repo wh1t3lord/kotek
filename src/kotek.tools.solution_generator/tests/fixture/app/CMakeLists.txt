@@ -1,0 +1,7 @@
+if ("${FIXTURE_APP_NAME}" STREQUAL "")
+	set(FIXTURE_APP_NAME fixture.app CACHE INTERNAL "default fixture executable name")
+endif()
+project(${FIXTURE_APP_NAME})
+set(fixture_app_sources main.cpp)
+add_executable(${PROJECT_NAME} ${fixture_app_sources})
+target_link_libraries(${PROJECT_NAME} PRIVATE fixture.core)

@@ -26,7 +26,7 @@ using entity_t = entt::entity;
 constexpr entity_t kInvalidECSEntity = entt::null;
 #elif defined(KOTEK_USE_ECS_BACKEND_PICO)
 using entity_t = ecs_entity_t;
-inline const auto kInvalidECSEntity = ecs_invalid_entity();
+static const auto kInvalidECSEntity = ecs_invalid_entity();
 #endif
 
 KOTEK_END_NAMESPACE_KTK
@@ -58,6 +58,8 @@ KOTEK_END_NAMESPACE_KOTEK
 
 #include <kotek.core.format/include/kotek_core_format.h>
 
+#if !defined(KOTEK_USE_LEGACY_COMPILER) && \
+	(!defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD >= 20))
 #ifdef KOTEK_USE_ECS_BACKEND_PICO
 template <>
 struct std::formatter<kun_kotek kun_ktk entity_t, char>
@@ -77,6 +79,7 @@ struct std::formatter<kun_kotek kun_ktk entity_t, char>
 };
 #elif defined(KOTEK_USE_ECS_BACKEND_ENTT)
 	#error todo: provide impl
+#endif
 #endif
 
 #include <kotek.core.utility/include/kotek_std_utility_variant.h>

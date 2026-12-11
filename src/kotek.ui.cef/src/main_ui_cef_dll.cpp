@@ -4,11 +4,10 @@
 	#include <kotek.core.main_manager/include/kotek_core_main_manager.h>
 #endif
 
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace UI
 	{
-		bool InitializeModule_UI_CEF(Core::ktkMainManager* p_main_manager)
+		bool InitializeModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager)
 		{
 #ifdef KOTEK_USE_CEF_LIBRARY
 			p_main_manager->Set_GameUIEngine(new ktkGameUI_CEF);
@@ -17,7 +16,7 @@ namespace Kotek
 			return true;
 		}
 
-		bool ShutdownModule_UI_CEF(Core::ktkMainManager* p_main_manager)
+		bool ShutdownModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager)
 		{
 #ifdef KOTEK_USE_CEF_LIBRARY
 			ktkGameUI_CEF* p_engine = dynamic_cast<ktkGameUI_CEF*>(p_main_manager->Get_GameUIEngine());
@@ -26,7 +25,7 @@ namespace Kotek
 			return true;
 		}
 
-		bool SerializeModule_UI_CEF(Core::ktkMainManager* p_main_manager)
+		bool SerializeModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager)
 		{
 #ifdef KOTEK_USE_CEF_LIBRARY
 
@@ -35,7 +34,7 @@ namespace Kotek
 			return true;
 		}
 
-		bool DeserializeModule_UI_CEF(Core::ktkMainManager* p_main_manager)
+		bool DeserializeModule_UI_CEF(KUN_CORE ktkMainManager* p_main_manager)
 		{
 #ifdef KOTEK_USE_CEF_LIBRARY
 
@@ -44,4 +43,4 @@ namespace Kotek
 			return true;
 		}
 	} // namespace UI
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK

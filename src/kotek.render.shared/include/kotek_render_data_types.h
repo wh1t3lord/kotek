@@ -6,12 +6,12 @@ KOTEK_BEGIN_NAMESPACE_RENDER
 class ktkRenderStats
 {
 public:
-	ktkRenderStats(Core::eRenderStatistics type);
+	ktkRenderStats(KUN_CORE eRenderStatistics type);
 	ktkRenderStats();
 	~ktkRenderStats();
 
-	Core::eRenderStatistics Get_Type(void) const noexcept;
-	void Set_Type(Core::eRenderStatistics type) noexcept;
+	KUN_CORE eRenderStatistics Get_Type(void) const noexcept;
+	void Set_Type(KUN_CORE eRenderStatistics type) noexcept;
 
 	// bytes
 	ktk::size_t Get_AllocatedMemory(void) const noexcept;
@@ -26,7 +26,7 @@ public:
 	void Set_FreeMemory(ktk::size_t value) noexcept;
 
 private:
-	Core::eRenderStatistics m_type;
+	KUN_CORE eRenderStatistics m_type;
 	ktk::size_t m_allocated_memory;
 	ktk::size_t m_used_memory;
 	ktk::size_t m_free_memory;

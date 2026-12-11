@@ -163,7 +163,7 @@ bool ktkRenderResourceManager::Load_Geometry(
 
 	        break;
 	    }
-	    case Kotek::kun_core
+	    case KUN_KOTEK kun_core
 	eResourceLoadingType::kModelStatic_Box:
 	    {
 	        if (this->m_p_render_manager_geometry)

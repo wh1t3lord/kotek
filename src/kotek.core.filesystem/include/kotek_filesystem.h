@@ -5,6 +5,7 @@
 #include <kotek.core.filesystem.file_text/include/kotek_core_filesystem_file_text.h>
 #include <kotek.core.containers.filesystem/include/kotek_core_containers_filesystem.h>
 #include <kotek.core.containers.multithreading.atomic/include/kotek_core_containers_multithreading_atomic.h>
+#include <thread>
 
 #ifdef KOTEK_USE_FILESYSTEM_TYPE_PACK
 	#include <kotek.core.filesystem.pack/include/kotek_filesystem_pack.h>
@@ -17,64 +18,64 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-constexpr const char* kConfigFileNameSystemInfo =
+static const char* const kConfigFileNameSystemInfo =
 	"sys_info.json";
 
-constexpr const char* kSysInfoFieldName_UserNamespace = "User";
-constexpr const char*
+static const char* const kSysInfoFieldName_UserNamespace = "User";
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace_Callbacks =
 		"Callbacks";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace_Callbacks_Init =
 		"Init";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace_Callbacks_Shutdown =
 		"Shutdown";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace_Callbacks_Update =
 		"Update";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace_Callbacks_Init_Render =
 		"Init_Render";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace_Name =
 		"Name";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_UserNamespace_EngineNamespace = "Engine";
 
-constexpr const char* kUserCallbackName_Initialize =
+static const char* const kUserCallbackName_Initialize =
 	"InitializeModule_Game";
-constexpr const char* kUserCallbackName_Shutdown =
+static const char* const kUserCallbackName_Shutdown =
 	"ShutdownModule_Game";
-constexpr const char* kUserCallbackName_Update =
+static const char* const kUserCallbackName_Update =
 	"UpdateModule_Game";
-constexpr const char* kUserCallbackName_Initialize_Render =
+static const char* const kUserCallbackName_Initialize_Render =
 	"InitializeModule_Render";
 
 /* CORE */
-constexpr const char* kSysInfoFieldName_CoreNamespace = "Core";
+static const char* const kSysInfoFieldName_CoreNamespace = "Core";
 
 /// @brief this defines registered file systems and their
 /// priority in one field!!! this field must be defined and
 /// specified in kConfigFileNameSystemInfo
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemPriorityList =
 		"FS_PriorityList";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemPriorityList_Native =
 		"Native";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemPriorityList_ZLIB =
 		"ZLIB";
 /// @brief \~english the .kpack backend's sys_info.json priority-list
 /// name (B2a) — an explicit ["Pack","Native"] list puts packs FIRST
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemPriorityList_Pack =
 		"Pack";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemFeatures =
 		"FS_Features";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemFeatures_VFMRead =
 		"VFM_READ";
 /// @brief if this is not specifie in
@@ -82,16 +83,16 @@ constexpr const char*
 /// the first entry that was specified in
 /// kSysInfoFieldName_CoreNamespace_FileSystemPriorityList will
 /// be used as main and single FS
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemFeatures_PriorityList =
 		"PRIORITY_LIST";
-constexpr const char*
+static const char* const
 	kSysInfoFieldName_CoreNamespace_FileSystemFeatures_VFMCache =
 		"VFM_CACHE";
 /* CORE */
 
 #ifndef KOTEK_USE_FILESYSTEM_TYPE_NATIVE
-	#error you can't initialize framework because kConfigFileNameSystemInfo is stored on physical disk as standard design of framework 
+	#error native filesystem support is required because kConfigFileNameSystemInfo is stored on physical disk
 #endif
 
 class ktkFileSystem : public ktkIFileSystem
@@ -112,17 +113,15 @@ private:
 			eFileSystemPriorityType::kAuto;
 		eFileSystemStreamingType fs_streaming =
 			eFileSystemStreamingType::kAuto;
-		kun_ktk uint32_t thread_id = decltype(thread_id)(-1);
+		std::thread::id thread_id;
 
 		kun_ktk uint32_t file_id = decltype(file_id)(-1);
 	};
 
 	static_assert(
-		sizeof(file_desc_t::thread_id) ==
+		sizeof(decltype(file_desc_t::thread_id)) ==
 			sizeof(std::thread::id),
-		"must be same size otherwise you need to update "
-		"this field for your std::thread::id "
-		"implementation, but basically it is uint32_t"
+		"stored thread id must match std::thread::id"
 	);
 
 	/// @brief \~english B3 stream slot of the dispatcher-level bounded
@@ -170,12 +169,12 @@ private:
 		kun_ktk uint32_t vfm_mapping_id =
 			decltype(vfm_mapping_id)(-1);
 		FILE* p_file = nullptr;
-		std::thread::id owner_thread_id{};
+		std::thread::id owner_thread_id;
 		/// @brief \~english pack streams re-resolve the entry per step
 		/// (a hash + binary search per 64 KB block — nothing against the
 		/// block's decompress cost) so no mount pointers are held across
 		/// calls; kept on every backend for the failure/diagnostic lines
-		ktk_filesystem_path path{};
+		ktk_filesystem_path path;
 	};
 
 public:

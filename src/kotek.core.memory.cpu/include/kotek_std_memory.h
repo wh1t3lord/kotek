@@ -4,6 +4,7 @@
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 
 #include <cstring>
+#include <atomic>
 
 #ifdef KOTEK_USE_MEMORY_LEAK_DETECTION_CRT
 	#ifdef KOTEK_PLATFORM_WINDOWS
@@ -46,16 +47,21 @@ namespace memory
 
 	struct ktkMemoryAllocationCounter
 	{
-		ktkMemoryAllocationCounter() {}
+		ktkMemoryAllocationCounter()
+			: new_count(0), new_brackets_count(0), delete_count(0),
+			  delete_brackets_count(0), allocation_count(0), current_process(0)
+		{
+			module_name[0] = '\0';
+		}
 		~ktkMemoryAllocationCounter() {}
 
-		std::atomic<int32_t> new_count = 0;
-		std::atomic<int32_t> new_brackets_count = 0;
-		std::atomic<int32_t> delete_count = 0;
-		std::atomic<int32_t> delete_brackets_count = 0;
-		std::atomic<int32_t> allocation_count = 0;
+		std::atomic<int32_t> new_count;
+		std::atomic<int32_t> new_brackets_count;
+		std::atomic<int32_t> delete_count;
+		std::atomic<int32_t> delete_brackets_count;
+		std::atomic<int32_t> allocation_count;
 		size_t current_process;
-		char module_name[512]{};
+		char module_name[512];
 	};
 
 	ktkMemoryAllocationCounter* get_counter();

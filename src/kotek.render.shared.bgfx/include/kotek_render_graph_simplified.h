@@ -19,7 +19,7 @@ KOTEK_BEGIN_NAMESPACE_RENDER
 KOTEK_BEGIN_NAMESPACE_RENDER_BGFX
 
 static_assert(KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT <
-		std::numeric_limits<kun_ktk uint16_t>::max(),
+		65535,
 	"are you sure that you really need a such amount of passes?");
 
 class ktkRenderGraphSimplified : public kun_core ktkIRenderGraph

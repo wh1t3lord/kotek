@@ -127,4 +127,7 @@ if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 	endif()
 else()
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC TBB::tbb)
+	# TBB is an explicit backend, not an implicit dependency of the embedded
+	# configuration. This define is absent from offline static solutions.
+	target_compile_definitions(${PROJECT_NAME} PUBLIC KOTEK_USE_TBB)
 endif()

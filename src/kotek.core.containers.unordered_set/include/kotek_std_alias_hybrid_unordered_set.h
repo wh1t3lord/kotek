@@ -174,7 +174,6 @@ public:
 	using const_pointer = typename container_type::const_pointer;
 	using iterator = typename container_type::iterator;
 	using const_iterator = typename container_type::const_iterator;
-	using allocator_type = typename container_type::allocator_type;
 
 	using node_type = typename container_type::node_type;
 	using insert_return_type = typename container_type::insert_return_type;
@@ -324,7 +323,7 @@ public:
 	template <class InputIt>
 	void insert(InputIt first, InputIt last)
 	{
-		mem.con.insert<InputIt>(first, last);
+		mem.con.template insert<InputIt>(first, last);
 	}
 
 	void insert(_kotek_hus_il_t<value_type> ilist) { mem.con.insert(ilist); }
@@ -493,6 +492,15 @@ public:
 private:
 	struct layout_prealloc_t
 	{
+		void reserve_layout_capacity()
+		{
+			if constexpr (ElementCount > 0)
+			{
+				if (con.bucket_count() < ElementCount)
+					con.reserve(ElementCount);
+			}
+		}
+
 		layout_prealloc_t() :
 			pool{(ElementCount == 0) ? nullptr : buf,
 				(ElementCount == 0) ? 0 : _kotek_hus_Size,
@@ -502,7 +510,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 
@@ -515,7 +523,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 
@@ -531,7 +539,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 
@@ -552,7 +560,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 
@@ -565,7 +573,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 
@@ -578,7 +586,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 
 #ifdef KOTEK_USE_BOOST_LIBRARY
@@ -623,7 +631,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 
@@ -638,7 +646,7 @@ private:
 		{
 			if constexpr (ElementCount > 0)
 			{
-				con.reserve(ElementCount);
+				reserve_layout_capacity();
 			}
 		}
 

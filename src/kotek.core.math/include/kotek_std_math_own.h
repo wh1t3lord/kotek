@@ -32,7 +32,7 @@ struct vec2
 	float x;
 	float y;
 
-	vec2(void) = default;
+	vec2(void) : x(0.0f), y(0.0f) {}
 	constexpr vec2(float x_, float y_) noexcept : x(x_), y(y_) {}
 
 	constexpr const float& operator[](int index) const noexcept
@@ -165,7 +165,7 @@ struct vec3
 	float y;
 	float z;
 
-	vec3(void) = default;
+	vec3(void) : x(0.0f), y(0.0f), z(0.0f) {}
 	constexpr vec3(float x_, float y_, float z_) noexcept :
 		x(x_), y(y_), z(z_)
 	{
@@ -311,7 +311,7 @@ struct vec4
 	float z;
 	float w;
 
-	vec4(void) = default;
+	vec4(void) : x(0.0f), y(0.0f), z(0.0f), w(0.0f) {}
 	constexpr vec4(float x_, float y_, float z_, float w_) noexcept :
 		x(x_), y(y_), z(z_), w(w_)
 	{
@@ -579,18 +579,32 @@ struct mat2x2
 {
 	vec2 m[2];
 
-	mat2x2(void) = default;
+	mat2x2(void)
+	{
+		m[0] = vec2(0.0f, 0.0f);
+		m[1] = vec2(0.0f, 0.0f);
+	}
+#if KOTEK_USE_CPP_STANDARD <= 11
+	constexpr mat2x2(const vec2& column_0, const vec2& column_1) noexcept
+	{
+		m[0] = column_0;
+		m[1] = column_1;
+	}
+	constexpr mat2x2(float c0r0, float c0r1, float c1r0, float c1r1) noexcept
+	{
+		m[0] = vec2(c0r0, c0r1);
+		m[1] = vec2(c1r0, c1r1);
+	}
+#else
 	constexpr mat2x2(const vec2& column_0, const vec2& column_1) noexcept :
 		m{column_0, column_1}
 	{
 	}
-
-	constexpr mat2x2(
-		float c0r0, float c0r1, float c1r0, float c1r1
-	) noexcept :
+	constexpr mat2x2(float c0r0, float c0r1, float c1r0, float c1r1) noexcept :
 		m{vec2(c0r0, c0r1), vec2(c1r0, c1r1)}
 	{
 	}
+#endif
 
 	constexpr const vec2& operator[](int column) const noexcept
 	{
@@ -618,14 +632,16 @@ struct mat2x2
 
 	constexpr mat2x2& operator*=(const mat2x2& data) noexcept
 	{
-		// algebraic product: new column c is (*this) * (data column c)
-		vec2 column_0 =
-			this->m[0] * data.m[0][0] + this->m[1] * data.m[0][1];
-		vec2 column_1 =
-			this->m[0] * data.m[1][0] + this->m[1] * data.m[1][1];
-
-		this->m[0] = column_0;
-		this->m[1] = column_1;
+		// API contract: result.m[c][r] = sum_k left.m[k][r] * right.m[c][k]
+		const mat2x2 left = *this;
+		for (int column = 0; column < 2; ++column)
+		{
+			for (int row = 0; row < 2; ++row)
+			{
+				this->m[column][row] = left.m[0][row] * data.m[column][0] +
+					left.m[1][row] * data.m[column][1];
+			}
+		}
 		return *this;
 	}
 
@@ -712,29 +728,42 @@ struct mat3x3
 {
 	vec3 m[3];
 
-	mat3x3(void) = default;
-	constexpr mat3x3(
-		const vec3& column_0, const vec3& column_1, const vec3& column_2
-	) noexcept :
+	mat3x3(void)
+	{
+		m[0] = vec3(0.0f, 0.0f, 0.0f);
+		m[1] = vec3(0.0f, 0.0f, 0.0f);
+		m[2] = vec3(0.0f, 0.0f, 0.0f);
+	}
+#if KOTEK_USE_CPP_STANDARD <= 11
+	constexpr mat3x3(const vec3& column_0, const vec3& column_1,
+		const vec3& column_2) noexcept
+	{
+		m[0] = column_0;
+		m[1] = column_1;
+		m[2] = column_2;
+	}
+	constexpr mat3x3(float c0r0, float c0r1, float c0r2,
+		float c1r0, float c1r1, float c1r2,
+		float c2r0, float c2r1, float c2r2) noexcept
+	{
+		m[0] = vec3(c0r0, c0r1, c0r2);
+		m[1] = vec3(c1r0, c1r1, c1r2);
+		m[2] = vec3(c2r0, c2r1, c2r2);
+	}
+#else
+	constexpr mat3x3(const vec3& column_0, const vec3& column_1,
+		const vec3& column_2) noexcept :
 		m{column_0, column_1, column_2}
 	{
 	}
-
-	constexpr mat3x3(
-		float c0r0,
-		float c0r1,
-		float c0r2,
-		float c1r0,
-		float c1r1,
-		float c1r2,
-		float c2r0,
-		float c2r1,
-		float c2r2
-	) noexcept :
+	constexpr mat3x3(float c0r0, float c0r1, float c0r2,
+		float c1r0, float c1r1, float c1r2,
+		float c2r0, float c2r1, float c2r2) noexcept :
 		m{vec3(c0r0, c0r1, c0r2), vec3(c1r0, c1r1, c1r2),
 			vec3(c2r0, c2r1, c2r2)}
 	{
 	}
+#endif
 
 	constexpr const vec3& operator[](int column) const noexcept
 	{
@@ -764,17 +793,17 @@ struct mat3x3
 
 	constexpr mat3x3& operator*=(const mat3x3& data) noexcept
 	{
-		// algebraic product: new column c is (*this) * (data column c)
-		vec3 column_0 = this->m[0] * data.m[0][0] +
-			this->m[1] * data.m[0][1] + this->m[2] * data.m[0][2];
-		vec3 column_1 = this->m[0] * data.m[1][0] +
-			this->m[1] * data.m[1][1] + this->m[2] * data.m[1][2];
-		vec3 column_2 = this->m[0] * data.m[2][0] +
-			this->m[1] * data.m[2][1] + this->m[2] * data.m[2][2];
-
-		this->m[0] = column_0;
-		this->m[1] = column_1;
-		this->m[2] = column_2;
+		// API contract: result.m[c][r] = sum_k left.m[k][r] * right.m[c][k]
+		const mat3x3 left = *this;
+		for (int column = 0; column < 3; ++column)
+		{
+			for (int row = 0; row < 3; ++row)
+			{
+				this->m[column][row] = left.m[0][row] * data.m[column][0] +
+					left.m[1][row] * data.m[column][1] +
+					left.m[2][row] * data.m[column][2];
+			}
+		}
 		return *this;
 	}
 
@@ -872,39 +901,49 @@ struct mat4x4
 {
 	vec4 m[4];
 
-	mat4x4(void) = default;
-	constexpr mat4x4(
-		const vec4& column_0,
-		const vec4& column_1,
-		const vec4& column_2,
-		const vec4& column_3
-	) noexcept :
+	mat4x4(void)
+	{
+		m[0] = vec4(0.0f, 0.0f, 0.0f, 0.0f);
+		m[1] = vec4(0.0f, 0.0f, 0.0f, 0.0f);
+		m[2] = vec4(0.0f, 0.0f, 0.0f, 0.0f);
+		m[3] = vec4(0.0f, 0.0f, 0.0f, 0.0f);
+	}
+#if KOTEK_USE_CPP_STANDARD <= 11
+	constexpr mat4x4(const vec4& column_0, const vec4& column_1,
+		const vec4& column_2, const vec4& column_3) noexcept
+	{
+		m[0] = column_0;
+		m[1] = column_1;
+		m[2] = column_2;
+		m[3] = column_3;
+	}
+	constexpr mat4x4(float c0r0, float c0r1, float c0r2, float c0r3,
+		float c1r0, float c1r1, float c1r2, float c1r3,
+		float c2r0, float c2r1, float c2r2, float c2r3,
+		float c3r0, float c3r1, float c3r2, float c3r3) noexcept
+	{
+		m[0] = vec4(c0r0, c0r1, c0r2, c0r3);
+		m[1] = vec4(c1r0, c1r1, c1r2, c1r3);
+		m[2] = vec4(c2r0, c2r1, c2r2, c2r3);
+		m[3] = vec4(c3r0, c3r1, c3r2, c3r3);
+	}
+#else
+	constexpr mat4x4(const vec4& column_0, const vec4& column_1,
+		const vec4& column_2, const vec4& column_3) noexcept :
 		m{column_0, column_1, column_2, column_3}
 	{
 	}
-
-	constexpr mat4x4(
-		float c0r0,
-		float c0r1,
-		float c0r2,
-		float c0r3,
-		float c1r0,
-		float c1r1,
-		float c1r2,
-		float c1r3,
-		float c2r0,
-		float c2r1,
-		float c2r2,
-		float c2r3,
-		float c3r0,
-		float c3r1,
-		float c3r2,
-		float c3r3
-	) noexcept :
-		m{vec4(c0r0, c0r1, c0r2, c0r3), vec4(c1r0, c1r1, c1r2, c1r3),
-			vec4(c2r0, c2r1, c2r2, c2r3), vec4(c3r0, c3r1, c3r2, c3r3)}
+	constexpr mat4x4(float c0r0, float c0r1, float c0r2, float c0r3,
+		float c1r0, float c1r1, float c1r2, float c1r3,
+		float c2r0, float c2r1, float c2r2, float c2r3,
+		float c3r0, float c3r1, float c3r2, float c3r3) noexcept :
+		m{vec4(c0r0, c0r1, c0r2, c0r3),
+			vec4(c1r0, c1r1, c1r2, c1r3),
+			vec4(c2r0, c2r1, c2r2, c2r3),
+			vec4(c3r0, c3r1, c3r2, c3r3)}
 	{
 	}
+#endif
 
 	constexpr const vec4& operator[](int column) const noexcept
 	{
@@ -936,24 +975,18 @@ struct mat4x4
 
 	constexpr mat4x4& operator*=(const mat4x4& data) noexcept
 	{
-		// algebraic product: new column c is (*this) * (data column c)
-		vec4 column_0 = this->m[0] * data.m[0][0] +
-			this->m[1] * data.m[0][1] + this->m[2] * data.m[0][2] +
-			this->m[3] * data.m[0][3];
-		vec4 column_1 = this->m[0] * data.m[1][0] +
-			this->m[1] * data.m[1][1] + this->m[2] * data.m[1][2] +
-			this->m[3] * data.m[1][3];
-		vec4 column_2 = this->m[0] * data.m[2][0] +
-			this->m[1] * data.m[2][1] + this->m[2] * data.m[2][2] +
-			this->m[3] * data.m[2][3];
-		vec4 column_3 = this->m[0] * data.m[3][0] +
-			this->m[1] * data.m[3][1] + this->m[2] * data.m[3][2] +
-			this->m[3] * data.m[3][3];
-
-		this->m[0] = column_0;
-		this->m[1] = column_1;
-		this->m[2] = column_2;
-		this->m[3] = column_3;
+		// API contract: result.m[c][r] = sum_k left.m[k][r] * right.m[c][k]
+		const mat4x4 left = *this;
+		for (int column = 0; column < 4; ++column)
+		{
+			for (int row = 0; row < 4; ++row)
+			{
+				this->m[column][row] = left.m[0][row] * data.m[column][0] +
+					left.m[1][row] * data.m[column][1] +
+					left.m[2][row] * data.m[column][2] +
+					left.m[3][row] * data.m[column][3];
+			}
+		}
 		return *this;
 	}
 

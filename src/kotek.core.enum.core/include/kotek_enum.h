@@ -88,6 +88,7 @@ enum class eFileSystemFeatureType : kun_ktk uint16_t{
 	kJSONPrettyFormatting = 1 << 5
 };
 
+#if defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD >= 20)
 constexpr int _kEndOfEnum_eFileSystemFeatureType =
 	std::countr_zero(
 		static_cast<
@@ -95,6 +96,11 @@ constexpr int _kEndOfEnum_eFileSystemFeatureType =
 			eFileSystemFeatureType::kJSONPrettyFormatting
 		)
 	);
+#else
+// Highest declared flag is 1 << 5 (kJSONPrettyFormatting). Pre-C++20 has no
+// std::countr_zero; keep this value synchronized with the declaration above.
+static const int _kEndOfEnum_eFileSystemFeatureType = 5;
+#endif
 
 enum class eFileSystemStreamingType : kun_ktk uint8_t{
 	kAuto,
@@ -236,7 +242,7 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// ��� ����������� kEngine_Feature_SDK ��������, ����� �� ����
 /// �� ����� ������� �� ������������� ��� ������� �� ����. ���
 /// ����� ������� � �����������. �������, ���� ������� �
-/// Kotek::Core::ktkFrameworkConfig, ��� ���� "��������", ��
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig, ��� ���� "��������", ��
 /// ���� ������ ���:
 /// - ������������ ���������� �������� ������� �������
 /// ���������� ������ �����������;
@@ -255,8 +261,8 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 ///
 ///		// ����� ����� ������ ��� �������
 ///		// ������ �� ���-�� ����������
-/// Kotek::Core::ktkMainManager* (p_main_manager)
-/// Kotek::Core::ktkFrameworkConfig* p_config =
+/// KUN_KOTEK KUN_CORE ktkMainManager* (p_main_manager)
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig* p_config =
 /// p_main_manager->Get_EngineConfig();
 ///
 ///		// ������� �� �� �������� ������, ������ ��� ���������
@@ -271,7 +277,7 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// true �� ��������� �����-�� ������. �� ���� ��� ����������
 /// ����������� ���� �����, ��� �� ��� ���� ����������
 /// ���������� � ��� �� ��� ��������, �� ���� ��������.
-///		p_config->SetFeatureStatus(Kotek::Core::eEngineFeature::kEngine_Feature_SDK,
+///		p_config->SetFeatureStatus(KUN_KOTEK KUN_CORE eEngineFeature::kEngine_Feature_SDK,
 /// true);
 ///
 ///		return true;
@@ -281,7 +287,7 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// // ��� ��� � ���� ��� � �����-�� ��� ����������
 ///
 /// bool ExecuteSomeCode_ButCheckIfSDKFeatureIsEnabled() {
-///		Kotek::Core::ktkIFrameworkConfig* p_config =
+///		KUN_KOTEK KUN_CORE ktkIFrameworkConfig* p_config =
 /// p_main_manager->Get_EngineConfig();
 ///
 ///		if (p_config->IsFeatureEnabled(kEngine_Feature_SDK)) {
@@ -299,15 +305,15 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// @endcode
 ///
 /// @attention ���� �� ������ ������� �������� ����������
-/// ������������ ��� Kotek::Core::ktkFrameworkConfig ����������
+/// ������������ ��� KUN_KOTEK KUN_CORE ktkFrameworkConfig ����������
 /// ���������� �� ���������� ��������� ����
-/// Kotek::Core::ktkWindow::Initialize,
-/// Kotek::Core::ktkFrameworkConfig::GetRenderFeature.
+/// KUN_KOTEK KUN_CORE ktkWindow::Initialize,
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig::GetRenderFeature.
 ///
 ///
-/// @see Kotek::Core::ktkWindow
-/// @see Kotek::Core::ktkFrameworkConfig
-/// @see Kotek::Core::ktkMainManager
+/// @see KUN_KOTEK KUN_CORE ktkWindow
+/// @see KUN_KOTEK KUN_CORE ktkFrameworkConfig
+/// @see KUN_KOTEK KUN_CORE ktkMainManager
 ///
 /// \~english @brief This enumeration is for specifying what
 /// features the engine supports for runtime usage.
@@ -316,7 +322,7 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// enumeration. When you want to tell a user that some feature
 /// is supported by Engine in code (at runtime), you need to
 /// call IsFeatureEnabled method from
-/// Kotek::Core::ktkFrameworkConfig instance in order to get
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig instance in order to get
 /// status of the appropriate feature. Like if you implement
 /// your SDK you put the calling of setting feature with true
 /// status that means this feature is working in Engine right
@@ -324,7 +330,7 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// like status is false. So you need to treat it like a flag
 /// when something was initialized in Engine and at runtime you
 /// want to check it through one place like
-/// Kotek::Core::ktkFrameworkConfig, but it is not a flag to
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig, but it is not a flag to
 /// tell Engine that Engine must enable (call it) because you
 /// passed the flag, no! So it is just writing current features
 /// that called somewhere and they work. Also determing when a
@@ -350,12 +356,12 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 ///		// probably interface is often used, but we make it more
 /// obvious
 /// with ktkFrameworkConfig instance
-///		// and you obtained Kotek::Core::ktkMainManager*
+///		// and you obtained KUN_KOTEK KUN_CORE ktkMainManager*
 ///(p_main_manager) somewhere too!
-/// Kotek::Core::ktkIFrameworkConfig*
+/// KUN_KOTEK KUN_CORE ktkIFrameworkConfig*
 /// p_config = p_main_manager->Get_EngineConfig();
 ///
-///		p_config->SetFeatureStatus(Kotek::Core::eEngineFeature::kEngine_Feature_SDK,
+///		p_config->SetFeatureStatus(KUN_KOTEK KUN_CORE eEngineFeature::kEngine_Feature_SDK,
 /// true);
 ///
 ///		return true;
@@ -365,7 +371,7 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// manager or some window
 ///
 /// bool ExecuteSomeCode_ButCheckIfSDKFeatureIsEnabled() {
-///		Kotek::Core::ktkIFrameworkConfig* p_config =
+///		KUN_KOTEK KUN_CORE ktkIFrameworkConfig* p_config =
 /// p_main_manager->Get_EngineConfig();
 ///
 ///		if (p_config->IsFeatureEnabled(kEngine_Feature_SDK)) {
@@ -381,14 +387,14 @@ enum class eWindowTitleType : kun_ktk enum_base_t{
 /// @endcode
 ///
 /// @attention For observing real examples of usage
-/// Kotek::Core::ktkFrameworkConfig you have to check
-/// Kotek::Core::ktkWindow::Initialize method and
-/// Kotek::Core::ktkFrameworkConfig::GetRenderFeature method
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig you have to check
+/// KUN_KOTEK KUN_CORE ktkWindow::Initialize method and
+/// KUN_KOTEK KUN_CORE ktkFrameworkConfig::GetRenderFeature method
 /// respectively.
 ///
-/// @see Kotek::Core::ktkFrameworkConfig
-/// @see Kotek::Core::ktkMainManager
-/// @see Kotek::Core::ktkWindow
+/// @see KUN_KOTEK KUN_CORE ktkFrameworkConfig
+/// @see KUN_KOTEK KUN_CORE ktkMainManager
+/// @see KUN_KOTEK KUN_CORE ktkWindow
 ///
 /// \~german
 ///
@@ -410,7 +416,7 @@ enum class eEngineFeature : kun_ktk uint32_t{
 	/// return kEngine_Feature_Unknown.
 	///
 	/// For understanding check
-    /// Kotek::Core::ktkFrameworkConfig's
+    /// KUN_KOTEK KUN_CORE ktkFrameworkConfig's
 	/// method
 	/// GetRenderFeature.
 	/// \~russian @brief ������ ���� ��������� � ������������
@@ -425,7 +431,7 @@ enum class eEngineFeature : kun_ktk uint32_t{
 	/// �������.
 	///
 	/// ���������� ������ ������������� ��������� � ������
-	/// GetRenderFeature � Kotek::Core::ktkFrameworkConfig.
+	/// GetRenderFeature � KUN_KOTEK KUN_CORE ktkFrameworkConfig.
 	/// \~german @brief
 	/// \~french @brief
 	kEngine_Feature_None = 0
@@ -551,7 +557,7 @@ enum class eEngineFeatureSDK : kun_ktk uint32_t{
 	/// ��� ����� ��������, ��� ���� �� ����� ��������� ��������
 	/// ��
 	/// ����� ����������� (���� �
-    /// Kotek::Core::ktkFrameworkConfig),
+    /// KUN_KOTEK KUN_CORE ktkFrameworkConfig),
 	/// �� ���
 	/// ��������������� ������� ���� ��������� ��� ����, �����
 	/// ����������������/������� SDK ����������� �� ImGui.
@@ -999,7 +1005,7 @@ enum class eFileSeekDirectionType : kun_ktk enum_base_t{
 	kEndOfEnum
 };
 
-enum eInputControllerType
+enum eInputControllerType : int
 {
 	kControllerKeyboard,
 	kControllerMouse,
@@ -1028,7 +1034,7 @@ enum eInputControllerKeyboardCategory
 	kKeyboardUnknown = kKeyboardTotalAmountOfEnum
 };
 
-enum eInputControllerMouseData
+enum eInputControllerMouseData : int
 {
 	kMousePreviousCoordinateXInPixels,
 	kMousePreviousCoordinateYInPixels,
@@ -1056,7 +1062,7 @@ KOTEK_IMPLEMENTATION_ENUM_FLAG_OPERATORS(
 /// @brief CK = ControllerKeyboard; CM = ControllerMouse; CG =
 /// ControllerGamepad; CJ = ControllerJoystick; CA =
 /// ControllerAny;
-enum eInputAllKeys
+enum eInputAllKeys : int
 {
 	kCK_KEY_A,
 	kCK_KEY_B,
@@ -1338,7 +1344,7 @@ KOTEK_IMPLEMENTATION_ENUM_FLAG_OPERATORS(
 	eInputKeyboardCursorControlKeys, kun_ktk uint16_t
 );
 
-enum eInputPlatformBackend
+enum eInputPlatformBackend : int
 {
 	kPlatformBackend_GLFW3,
 	kPlatformBackend_SDL2,
@@ -1367,7 +1373,7 @@ static_assert(
 	) ==
 		static_cast<kun_ktk uint32_t>(
 			eInputKeyboardKeysNumpad::kKEY_NUMPAD_ENTER
-		) &&
+		),
 	"must be equal otherwise the conflict exists"
 );
 

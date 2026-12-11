@@ -13,7 +13,7 @@ ktkFrameworkConfig::ktkFrameworkConfig(void) :
 	m_engine_feature_flags{eEngineFeature::kEngine_Feature_None
     },
 	m_engine_feature_render_flags{
-		eEngineFeatureRender::kEngine_Feature_Render_None
+		eEngineFeatureRender::  kEngine_Feature_Render_None
 	},
 	m_engine_feature_sdk_flags{
 		eEngineFeatureSDK::kEngine_Feature_SDK_None
@@ -925,7 +925,7 @@ void ktkFrameworkConfig::Parse_CommandLine(void) noexcept
 	for (int i = 0; i < this->m_argc; ++i)
 	{
 		const char* p_argument = this->m_argv[i];
-		constexpr kun_ktk size_t _prefix_length = 15; // "--kotek_frames="
+		const kun_ktk size_t _prefix_length = 15; // "--kotek_frames="
 
 		if (p_argument &&
 			strncmp(p_argument, "--kotek_frames=", _prefix_length) == 0)
@@ -1002,7 +1002,7 @@ void ktkFrameworkConfig::Parse_CommandLine(void) noexcept
 		if (!p_argument)
 			continue;
 
-		constexpr kun_ktk size_t _log_prefix_length = 11; // "--log_file="
+		const kun_ktk size_t _log_prefix_length = 11; // "--log_file="
 
 		if (strncmp(p_argument, "--log_file=", _log_prefix_length) == 0)
 		{
@@ -1011,7 +1011,7 @@ void ktkFrameworkConfig::Parse_CommandLine(void) noexcept
 			continue;
 		}
 
-		constexpr kun_ktk size_t _exec_prefix_length = 7; // "--exec="
+		const kun_ktk size_t _exec_prefix_length = 7; // "--exec="
 
 		if (strncmp(p_argument, "--exec=", _exec_prefix_length) == 0)
 		{

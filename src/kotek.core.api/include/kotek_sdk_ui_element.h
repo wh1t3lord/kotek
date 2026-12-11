@@ -19,7 +19,7 @@ KOTEK_BEGIN_NAMESPACE_CORE
 ///
 /// 1. In game library you create your custom class which overrides this
 /// class (e.g. class Game::kotek_sdk_ui_my_custom_element : public
-/// Core::ktkISDKUIElement ...)
+/// KUN_CORE ktkISDKUIElement ...)
 /// 2. After that you pass in initializeModule_Game your element and
 /// create them by new operator
 ///

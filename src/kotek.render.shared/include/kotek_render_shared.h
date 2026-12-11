@@ -14,7 +14,7 @@ KOTEK_END_NAMESPACE_KOTEK
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
-bool InitializeModule_Render_Shared(Core::ktkMainManager*);
-bool ShutdownModule_Render_Shared(Core::ktkMainManager*);
+bool InitializeModule_Render_Shared(KUN_CORE ktkMainManager*);
+bool ShutdownModule_Render_Shared(KUN_CORE ktkMainManager*);
 KOTEK_END_NAMESPACE_RENDER
 KOTEK_END_NAMESPACE_KOTEK

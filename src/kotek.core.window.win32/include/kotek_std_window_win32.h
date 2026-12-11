@@ -52,7 +52,7 @@ public:
 	void Set_Fullscreen(bool status) noexcept override;
 
 	void RegisterUserMainManager(
-		Core::ktkMainManager* p_manager) noexcept override;
+		KUN_CORE ktkMainManager* p_manager) noexcept override;
 
 	int GetWidth(void) const noexcept override;
 	int GetHeight(void) const noexcept override;

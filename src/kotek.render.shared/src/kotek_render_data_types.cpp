@@ -3,25 +3,25 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
 
-ktkRenderStats::ktkRenderStats(Core::eRenderStatistics type) :
+ktkRenderStats::ktkRenderStats(KUN_CORE eRenderStatistics type) :
 	m_type{type}, m_allocated_memory{}, m_used_memory{}, m_free_memory{}
 {
 }
 
 ktkRenderStats::ktkRenderStats() :
-	m_type{Core::eRenderStatistics::kStat_Unknown}, m_allocated_memory{},
+	m_type{KUN_CORE eRenderStatistics::kStat_Unknown}, m_allocated_memory{},
 	m_used_memory{}, m_free_memory{}
 {
 }
 
 ktkRenderStats::~ktkRenderStats() {}
 
-Core::eRenderStatistics ktkRenderStats::Get_Type(void) const noexcept
+KUN_CORE eRenderStatistics ktkRenderStats::Get_Type(void) const noexcept
 {
 	return this->m_type;
 }
 
-void ktkRenderStats::Set_Type(Core::eRenderStatistics type) noexcept
+void ktkRenderStats::Set_Type(KUN_CORE eRenderStatistics type) noexcept
 {
 	this->m_type = type;
 }

@@ -4,6 +4,8 @@
 
 #include <utf8cpp/utf8.h>
 #include <cstdarg>
+#include <cctype>
+#include <iterator>
 
 #ifdef KOTEK_USE_BOOST_LIBRARY
 	#include <boost/algorithm/string.hpp>
@@ -64,55 +66,65 @@ int sprintf(
 	...
 )
 {
-	#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	va_list args;
 	va_start(args, p_format);
-	int result =
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
+	const int result =
 		::vsprintf_s(p_string, buffer_count, p_format, args);
+#else
+	const int result =
+		::vsnprintf(p_string, buffer_count, p_format, args);
+#endif
 	va_end(args);
 	return result;
-	#else
-		#error provide implementation
-	#endif
 }
 
 u8string convert_utf16_to_utf8(const u16string_view& str)
 {
+#if !defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD < 20)
+	u8string result;
+	utf8::utf16to8(str.begin(), str.end(), std::back_inserter(result));
+	return result;
+#else
 	const auto& temp = utf8::utf16tou8(str);
 	return u8string(temp.begin(), temp.end());
+#endif
 }
 
 u8string convert_utf32_to_utf8(const u32string_view& str)
 {
+#if !defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD < 20)
+	u8string result;
+	utf8::utf32to8(str.begin(), str.end(), std::back_inserter(result));
+	return result;
+#else
 	const auto& temp = utf8::utf32tou8(str);
 	return u8string(temp.begin(), temp.end());
+#endif
 }
 
 u8string convert_wchar_to_utf8(const wstring_view& str)
 {
-	if constexpr (sizeof(wchar_t) == 2)
+	if (sizeof(wchar_t) == 2)
 	{
 		return convert_utf16_to_utf8(
 			reinterpret_cast<const char16_t*>(str.data())
 		);
 	}
+	else if (sizeof(wchar_t) == 4)
+	{
+		return convert_utf32_to_utf8(
+			reinterpret_cast<const char32_t*>(str.data())
+		);
+	}
 	else
 	{
-		if constexpr (sizeof(wchar_t) == 4)
-		{
-			return convert_utf32_to_utf8(
-				reinterpret_cast<const char32_t*>(str.data())
-			);
-		}
-		else
-		{
-			static_assert(
-				sizeof(wchar_t) == 2 || sizeof(wchar_t) == 4,
-				"handle this for your platform!"
-			);
+		static_assert(
+			sizeof(wchar_t) == 2 || sizeof(wchar_t) == 4,
+			"handle this for your platform!"
+		);
 
-			return u8string();
-		}
+		return u8string();
 	}
 }
 

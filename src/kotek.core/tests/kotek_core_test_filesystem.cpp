@@ -8,6 +8,9 @@
 		#include <iostream>
 		#include <chrono>
 		#include <gtest/gtest.h>
+		#if defined(KOTEK_USE_PLATFORM_LINUX)
+			#include <unistd.h>
+		#endif
 	#endif
 #endif
 
@@ -484,7 +487,14 @@ TEST(
 		#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	EXPECT_TRUE(test1.make_preferred().native() == "a\\b\\c");
 		#elif defined(KOTEK_USE_PLATFORM_LINUX)
-			#error implement
+	EXPECT_TRUE(test1.make_preferred().native() == "a/b/c");
+
+	ktk_filesystem_path absolute("/mnt/data/file.gltf");
+	EXPECT_TRUE(absolute.relative_path().native() == "mnt/data/file.gltf");
+	EXPECT_TRUE(absolute.parent_path().native() == "/mnt/data");
+
+	ktk_filesystem_path relative("data/file.gltf");
+	EXPECT_TRUE(relative.parent_path().native() == "data");
 		#elif defined(KOTEK_USE_PLATFORM_MACOS)
 			#error implement
 		#endif
@@ -4862,13 +4872,11 @@ TEST(Filesystem, test_b2a_pack_conventional_folder_mounts_newest_first)
 		kpack_write_file(newer_pack.c_str(), newer_entries, 1)
 	);
 
-	// mark the timestamps explicitly: the older pack is set to the epoch,
-	// the newer keeps its natural just-written mtime
+	// mark the timestamps explicitly: the older pack is set to the earliest
+	// representable file time, the newer keeps its natural just-written mtime
 	std::filesystem::last_write_time(
 		std::filesystem::path(older_pack.c_str()),
-		std::filesystem::file_time_type(
-			std::filesystem::file_time_type::duration::zero()
-		),
+		std::filesystem::file_time_type::min(),
 		ec
 	);
 	ec.clear();
@@ -5297,10 +5305,18 @@ TEST(Filesystem, test_b2b_tool_end_to_end)
 	// build tree (cmake/zircon_kpacker.cmake's nested configure) — the
 	// suite SKIPS when no candidate exists (a kotek-only consumer has no
 	// tool, the in-proc suite above still covers the mutation model)
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	const char* candidate_paths[] = {
+		"build_cli/zircon_tools_kpacker/Debug/zircon_kpacker.exe",
 		"build/zircon_tools_kpacker/Debug/zircon_kpacker.exe",
 		"build-gfxdev/zircon_tools_kpacker/Debug/zircon_kpacker.exe",
 	};
+#else
+	const char* candidate_paths[] = {
+		"build-wsl-clang/zircon_tools_kpacker/zircon_kpacker",
+		"build-wsl-gcc/zircon_tools_kpacker/zircon_kpacker",
+	};
+#endif
 
 	std::filesystem::path tool_path;
 
@@ -5317,10 +5333,12 @@ TEST(Filesystem, test_b2b_tool_end_to_end)
 		}
 	}
 
+	if (!tool_path.empty())
+		tool_path = std::filesystem::absolute(tool_path);
+
 	if (tool_path.empty())
 	{
-		GTEST_SKIP() << "zircon_kpacker.exe not found in the known build "
-		                "trees";
+		GTEST_SKIP() << "zircon_kpacker not found in the known build trees";
 	}
 
 	ktkFrameworkConfig cfg;
@@ -5403,13 +5421,16 @@ TEST(Filesystem, test_b2b_tool_end_to_end)
 		late.write(late_payload, sizeof(late_payload));
 	}
 
-	// the CLI sequence — the whole command is double-quoted for cmd (the
-	// exe path is quoted inside)
+	// the CLI sequence — quote the executable; arguments carry their own quotes
 	const std::string tool = tool_path.make_preferred().string();
 
 	auto run_tool = [&tool](const std::string& arguments) {
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 		const std::string command =
 			"\"\"" + tool + "\" " + arguments + "\"";
+#else
+		const std::string command = "\"" + tool + "\" " + arguments;
+#endif
 		return std::system(command.c_str());
 	};
 
@@ -7114,10 +7135,8 @@ TEST(Filesystem, test_hdd_cached_vs_streamed_shape)
 	#endif
 #endif
 
-void RegisterTests_Filesystem_ForModule_Core()
+void RegisterTests_Filesystem_ForModule_Core(void)
 {
-#ifdef KOTEK_USE_TESTS
-#endif
 }
 
 KOTEK_END_NAMESPACE_CORE KOTEK_END_NAMESPACE_KOTEK

@@ -5,7 +5,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_UI
 
-bool InitializeModule_UI_VideoPlayer_AVIF(Core::ktkMainManager* p_main_manager)
+bool InitializeModule_UI_VideoPlayer_AVIF(KUN_CORE ktkMainManager* p_main_manager)
 {
 	if (p_main_manager)
 	{
@@ -19,15 +19,15 @@ bool InitializeModule_UI_VideoPlayer_AVIF(Core::ktkMainManager* p_main_manager)
 
 	return true;
 }
-bool ShutdownModule_UI_VideoPlayer_AVIF(Core::ktkMainManager* p_main_manager)
+bool ShutdownModule_UI_VideoPlayer_AVIF(KUN_CORE ktkMainManager* p_main_manager)
 {
 	return true;
 }
-bool SerializeModule_UI_VideoPlayer_AVIF(Core::ktkMainManager* p_main_manager)
+bool SerializeModule_UI_VideoPlayer_AVIF(KUN_CORE ktkMainManager* p_main_manager)
 {
 	return true;
 }
-bool DeserializeModule_UI_VideoPlayer_AVIF(Core::ktkMainManager* p_main_manager)
+bool DeserializeModule_UI_VideoPlayer_AVIF(KUN_CORE ktkMainManager* p_main_manager)
 {
 	return true;
 }

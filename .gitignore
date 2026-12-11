@@ -28,6 +28,7 @@ CMakeFiles/
 *.so
 *.a
 *.o
+*.obj
 *.cache
 # exclude doxygen output
 doc/doxygen/html/*
@@ -36,12 +37,22 @@ documentation/*
 !documentation/git/
 !documentation/shared/
 user_data/
+data_user/
+*.log
+report_memleak_*
+plugins/
 !cmake/*.cmake
 !cmake/*.config
 [Nn]uget/
 cmake/**/packages.config
 src/**/kotek_std_preprocessors.h
 kotek_formatter_static_cstring.h
+
+# offline IDE output: solutions/projects are source artifacts, configuration-
+# specific generated headers and IDE state are not
+ide/**/generated/
+ide/**/*.sdf
+ide/**/*.suo
 
 # third-party sources cloned at configure time (NRI, task K11)
 external/

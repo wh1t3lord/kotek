@@ -1,12 +1,12 @@
 #pragma once
 
 /// \file kotek_render_swapchain.h
-/// \~english NRI swap chain (task K11, phase 1: D3D12 on the GLFW window's
-/// HWND). Owns the nri::SwapChain, the per-back-buffer color-attachment
+/// \~english NRI swap chain on the GLFW window's native handle (HWND on
+/// Windows, X11 on Linux). Owns the nri::SwapChain, the per-back-buffer color-attachment
 /// views and the acquire/release semaphore fences; Present() records the
 /// clear-color frame into the device's command list. Module-internal
 /// header — NRI types never leave this module (and they are spelled
-/// ::nri::X because this module's own namespace is Kotek::Render::nri).
+/// ::nri::X because this module's own namespace is KUN_KOTEK KUN_RENDER nri).
 
 #include "kotek_render_nri.h"
 #include "kotek_render_device.h"
@@ -15,17 +15,17 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
 KOTEK_BEGIN_NAMESPACE_RENDER_NRI
 
-class ktkRenderSwapchain : public Core::ktkIRenderSwapchain
+class ktkRenderSwapchain : public KUN_CORE ktkIRenderSwapchain
 {
 public:
 	ktkRenderSwapchain(void);
 	~ktkRenderSwapchain(void);
 
-	void Initialize(Core::ktkIRenderDevice* p_render_device) override;
+	void Initialize(KUN_CORE ktkIRenderDevice* p_render_device) override;
 
-	void Shutdown(Core::ktkIRenderDevice* p_render_device) override;
+	void Shutdown(KUN_CORE ktkIRenderDevice* p_render_device) override;
 
-	void Resize(Core::ktkIRenderDevice* p_render_device, int width,
+	void Resize(KUN_CORE ktkIRenderDevice* p_render_device, int width,
 		int height, bool vsync) override;
 
 	/// \~english presents one clear-color frame: acquire back buffer ->
@@ -35,8 +35,8 @@ public:
 	/// fence (KOTEK_DEF_RENDER_NRI_QUEUED_FRAMES). Equivalent to
 	/// Present_With_Passes with a single built-in clear pass (both record
 	/// through the same ktkRenderFramePassContext).
-	void Present(Core::ktkMainManager* p_main_manager,
-		Core::ktkIRenderDevice* p_render_device) override;
+	void Present(KUN_CORE ktkMainManager* p_main_manager,
+		KUN_CORE ktkIRenderDevice* p_render_device) override;
 
 	/// \~english pass-driven present (task K11 phase 2 / zircon Z5 P4):
 	/// the same frame discipline as Present (Begin_Frame -> record ->
@@ -45,9 +45,9 @@ public:
 	/// stack-lived ktkRenderFramePassContext — the hook point where the
 	/// registered frame passes run. nullptr/0 passes falls back to the
 	/// built-in clear frame (== Present, the interface contract).
-	void Present_With_Passes(Core::ktkMainManager* p_main_manager,
-		Core::ktkIRenderDevice* p_render_device,
-		Core::ktkIRenderFramePass* const* pp_passes,
+	void Present_With_Passes(KUN_CORE ktkMainManager* p_main_manager,
+		KUN_CORE ktkIRenderDevice* p_render_device,
+		KUN_CORE ktkIRenderFramePass* const* pp_passes,
 		kun_ktk uint32_t pass_count) override;
 
 private:

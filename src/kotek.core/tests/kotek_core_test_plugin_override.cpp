@@ -15,7 +15,11 @@
 	#include <sstream>
 	#include <string>
 
-	#include <process.h> // _getpid (temp-dir uniqueness across processes)
+	#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+		#include <process.h> // _getpid (temp-dir uniqueness across processes)
+	#else
+		#include <unistd.h> // getpid
+	#endif
 	#include <chrono>   // steady_clock (per-invocation uniqueness, no statics)
 
 #endif
@@ -44,6 +48,15 @@ KOTEK_BEGIN_NAMESPACE_CORE
 
 namespace
 {
+	unsigned current_process_id()
+	{
+	#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+		return static_cast<unsigned>(::_getpid());
+	#else
+		return static_cast<unsigned>(::getpid());
+	#endif
+	}
+
 	// the module name of the test double, registered into the generated
 	// module registry by its CMakeLists (folder/target name is the source
 	// of truth)
@@ -77,7 +90,7 @@ namespace
 
 // the built-in implementation the KOTEK_INVOKE_MODULE fallback path calls
 // when no override is registered — it must live in the very namespace the
-// macro qualifies (::Kotek::Core::<symbol>), like every real module entry
+// macro qualifies (::KUN_KOTEK KUN_CORE <symbol>), like every real module entry
 bool InitializeModule_Core_Tests_Plugin(
 	ktkMainManager*)
 {
@@ -115,7 +128,7 @@ namespace
 			// process can hold its copy locked across boots — a pid +
 			// timestamp in the path makes a collision impossible
 			const std::string unique_dir =
-				std::to_string(static_cast<unsigned>(::_getpid())) + "_" +
+				std::to_string(current_process_id()) + "_" +
 				std::to_string(
 					std::chrono::steady_clock::now()
 						.time_since_epoch()

@@ -6,6 +6,8 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
+void RegisterTests_FilesystemStatic_ForModule_Core(void);
+
 bool RegisterCommands(ktkMainManager* p_manager) noexcept
 {
 	if (p_manager->Get_Splash())
@@ -24,15 +26,25 @@ void RegisterAllTests(void)
 	// PLUGIN mode (no link edges between plugin dlls)
 #if defined(KOTEK_USE_TESTS) && !defined(KOTEK_USE_LINKAGE_PLUGIN)
 	RegisterTests_String_ForModule_Containers_String();
+	// Both TUs need a referenced registrar: the large modern suite and the
+	// portable static-path suite otherwise dead-strip independently.
+#if !defined(KOTEK_USE_LEGACY_TEST_HARNESS)
 	RegisterTests_Filesystem_ForModule_Core();
+#endif
+	RegisterTests_FilesystemStatic_ForModule_Core();
 	RegisterTests_Math_ForModule_Core();
 	RegisterTests_Translation_ForModule_Enum_Core();
+#if !defined(KOTEK_USE_LEGACY_TEST_HARNESS)
 	RegisterTests_Json_ForModule_Core();
 	RegisterTests_JsonOwn_ForModule_Core();
+#endif
+#if !defined(KOTEK_USE_LEGACY_COMPILER)
 	RegisterTests_JsonKeyCodec_ForModule_Core();
 	RegisterTests_String_ForModule_Core();
+#endif
 	RegisterTests_Input_ForModule_Core();
 	RegisterTests_InputWinApi_ForModule_Core();
+#if !defined(KOTEK_USE_LEGACY_TEST_HARNESS)
 	RegisterTests_Utility_ForModule_Core();
 	RegisterTests_Container_Vector_Core();
 	RegisterTests_Container_Unordered_Set_Core();
@@ -40,6 +52,7 @@ void RegisterAllTests(void)
 	RegisterTests_MathBackends_ForModule_Core();
 	RegisterTests_Containers_Hybrid_ForModule_Core();
 	RegisterTests_RenderNRI_ForModule_Core();
+#endif
 #endif
 }
 

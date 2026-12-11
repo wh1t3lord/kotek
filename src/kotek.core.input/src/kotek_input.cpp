@@ -1,13 +1,13 @@
 #include "../include/kotek_input.h"
 
-#include <kotek.core.defines_dependent.assert\include\kotek_core_defines_dependent_assert.h>
+#include <kotek.core.defines_dependent.assert/include/kotek_core_defines_dependent_assert.h>
 
-#include <kotek.core.memory.cpu\include\kotek_core_memory_cpu.h>
+#include <kotek.core.memory.cpu/include/kotek_core_memory_cpu.h>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-constexpr unsigned char _kTickCantBeHigher = 3;
+const unsigned char _kTickCantBeHigher = 3;
 
 ktkInput::ktkInput(void) :
 	m_need_to_updated_released_keys{}, m_controller_mouse_key_pressed{},
@@ -729,19 +729,20 @@ bool ktkInput::Get_SupportedControllers(
 				if (pDevices[i].dwType == RIM_TYPEKEYBOARD)
 				{
 					p_controllers[eInputControllerType::kControllerKeyboard] =
-						unsigned char(1);
+						static_cast<unsigned char>(1);
 				}
 				else if (pDevices[i].dwType == RIM_TYPEMOUSE)
 				{
 					p_controllers[eInputControllerType::kControllerMouse] =
-						unsigned char(1);
+						static_cast<unsigned char>(1);
 				}
 			}
 		}
 	}
 
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	p_controllers[eInputControllerType::kControllerKeyboard] = 1;
+	p_controllers[eInputControllerType::kControllerMouse] = 1;
 #elif defined(KOTEK_USE_PLATFORM_MACOS)
 	#error not implemented
 #else
@@ -750,7 +751,7 @@ bool ktkInput::Get_SupportedControllers(
 
 	kun_kotek kun_ktk memory::memcpy(p_array, p_controllers, length_of_array);
 
-	return false;
+	return true;
 }
 
 const char* ktkInput::Get_PlatformBackendName(void) const
@@ -1736,7 +1737,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfPressed(
 	case eInputControllerType::kControllerKeyboard:
 	{
 		// only kCK = Controller keyboard keys only
-		constexpr unsigned char keys[] = {eInputAllKeys::kCK_KEY_A,
+		const unsigned char keys[] = {eInputAllKeys::kCK_KEY_A,
 			eInputAllKeys::kCK_KEY_B, eInputAllKeys::kCK_KEY_C,
 			eInputAllKeys::kCK_KEY_D, eInputAllKeys::kCK_KEY_E,
 			eInputAllKeys::kCK_KEY_F, eInputAllKeys::kCK_KEY_G,
@@ -1798,7 +1799,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfPressed(
 			eInputAllKeys::kCK_KEY_ARROW_RIGHT,
 			eInputAllKeys::kCK_KEY_ARROW_DOWN};
 
-		constexpr auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
+		const auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
 
 		result = true;
 
@@ -1842,7 +1843,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfPressed(
 		unsigned char keys[] = {eInputAllKeys::kCM_KEY_LEFT,
 			eInputAllKeys::kCM_KEY_RIGHT, eInputAllKeys::kCM_KEY_MIDDLE};
 
-		constexpr auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
+		const auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
 
 		size_t current_length = strlen(p_buffer);
 
@@ -1970,7 +1971,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfHolding(
 			eInputAllKeys::kCK_KEY_ARROW_RIGHT,
 			eInputAllKeys::kCK_KEY_ARROW_DOWN};
 
-		constexpr auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
+		const auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
 
 		result = true;
 
@@ -2013,7 +2014,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfHolding(
 		unsigned char keys[] = {eInputAllKeys::kCM_KEY_LEFT,
 			eInputAllKeys::kCM_KEY_RIGHT, eInputAllKeys::kCM_KEY_MIDDLE};
 
-		constexpr auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
+		const auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
 
 		size_t current_length = strlen(p_buffer);
 
@@ -2141,7 +2142,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfReleased(
 			eInputAllKeys::kCK_KEY_ARROW_RIGHT,
 			eInputAllKeys::kCK_KEY_ARROW_DOWN};
 
-		constexpr auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
+		const auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
 
 		result = true;
 
@@ -2184,7 +2185,7 @@ bool ktkInput::WriteKeyAsStringToBuffer_IfReleased(
 		unsigned char keys[] = {eInputAllKeys::kCM_KEY_LEFT,
 			eInputAllKeys::kCM_KEY_RIGHT, eInputAllKeys::kCM_KEY_MIDDLE};
 
-		constexpr auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
+		const auto _kArrayLength = sizeof(keys) / sizeof(keys[0]);
 
 		size_t current_length = strlen(p_buffer);
 
@@ -2296,9 +2297,12 @@ void ktkInput::Update_Controller(void* p_args, eInputPlatformBackend backend,
 	}
 }
 
-constexpr unsigned char _kGLFWActionPress = 1;
-constexpr unsigned char _kGLFWActionRelease = 0;
-constexpr unsigned char _kGLFWActionRepeat = 2;
+enum : unsigned char
+{
+	_kGLFWActionRelease = 0,
+	_kGLFWActionPress = 1,
+	_kGLFWActionRepeat = 2
+};
 
 void ktkInput::Update_Keyboard(void* p_raw_args, eInputPlatformBackend backend)
 {
@@ -2573,12 +2577,12 @@ void ktkInput::Update_Keyboard(void* p_raw_args, eInputPlatformBackend backend)
 			static_assert(
 				std::is_same<std::remove_reference<decltype(this
 									 ->m_controller_key_ticks[0])>::type,
-					unsigned char>::value &&
+					unsigned char>::value,
 				"did you change type? If yes fix the below line and this "
 				"assert "
 				"after");
 
-			constexpr auto _kMaxTickAmount =
+			const auto _kMaxTickAmount =
 				std::numeric_limits<std::remove_reference<
 					decltype(this->m_controller_key_ticks[0])>::type>::max();
 
@@ -2879,12 +2883,12 @@ void ktkInput::Update_Mouse(void* p_raw_args, eInputPlatformBackend backend)
 			static_assert(
 				std::is_same<std::remove_reference<decltype(this
 									 ->m_controller_key_ticks[0])>::type,
-					unsigned char>::value &&
+					unsigned char>::value,
 				"did you change type? If yes fix the below line and this "
 				"assert "
 				"after");
 
-			constexpr auto _kMaxTickAmount =
+			const auto _kMaxTickAmount =
 				std::numeric_limits<std::remove_reference<
 					decltype(this->m_controller_key_ticks[0])>::type>::max();
 

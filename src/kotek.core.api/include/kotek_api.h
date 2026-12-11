@@ -13,6 +13,8 @@
 #include <kotek.core.containers.io/include/kotek_core_containers_io.h>
 #include <kotek.core.ecs/include/kotek_core_ecs.h>
 
+#include <utility>
+
 // TODO: add ifdef for
 // appropriate things if gl3 we
 // need to check if gl3 is
@@ -47,8 +49,7 @@ KOTEK_END_NAMESPACE_CORE
 
 // TODO: replace namespace to
 // preprocessor
-namespace Engine
-{
+KOTEK_BEGIN_NAMESPACE_ENGINE
 	class ktkWindow;
 }
 
@@ -88,7 +89,7 @@ class ktkIRenderDevice
 public:
 	virtual ~ktkIRenderDevice(void) {}
 
-	virtual void Initialize(Core::ktkMainManager* main_manager
+	virtual void Initialize(KUN_CORE ktkMainManager* main_manager
 	) = 0;
 	virtual void Shutdown(void) = 0;
 	virtual void Resize(
@@ -118,9 +119,9 @@ using ktkRenderGeometryBufferHandle = kun_ktk uint32_t;
 using ktkRenderGeometryPipelineHandle = kun_ktk uint32_t;
 
 /// \~english the invalid-handle sentinel (never a live handle)
-inline constexpr ktkRenderGeometryBufferHandle
+static const ktkRenderGeometryBufferHandle
 	kInvalidRenderGeometryBufferHandle = 0xFFFFFFFFu;
-inline constexpr ktkRenderGeometryPipelineHandle
+static const ktkRenderGeometryPipelineHandle
 	kInvalidRenderGeometryPipelineHandle = 0xFFFFFFFFu;
 
 /// \~english what a created buffer will be bound as (bit set — a buffer may
@@ -191,9 +192,9 @@ enum class eRenderGeometryDepthCompareOp : kun_ktk uint8_t
 
 using ktkRenderGeometryTextureHandle = kun_ktk uint32_t;
 using ktkRenderGeometryTextureViewHandle = kun_ktk uint32_t;
-inline constexpr ktkRenderGeometryTextureHandle
+static const ktkRenderGeometryTextureHandle
 	kInvalidRenderGeometryTextureHandle = 0xFFFFFFFFu;
-inline constexpr ktkRenderGeometryTextureViewHandle
+static const ktkRenderGeometryTextureViewHandle
 	kInvalidRenderGeometryTextureViewHandle = 0xFFFFFFFFu;
 
 enum class eRenderGeometryTextureViewType : kun_ktk uint8_t
@@ -214,19 +215,18 @@ enum class eRenderGeometryTextureBarrierLayout : kun_ktk uint8_t
 
 struct ktkRenderGeometryTextureDesc
 {
-	kun_ktk uint32_t m_width{};
-	kun_ktk uint32_t m_height{};
-	eRenderGeometryColorFormat m_color_format{};
-	eRenderGeometryDepthFormat m_depth_format{eRenderGeometryDepthFormat::kNone};
+	kun_ktk uint32_t m_width = 0;
+	kun_ktk uint32_t m_height = 0;
+	eRenderGeometryColorFormat m_color_format = eRenderGeometryColorFormat::kRGBA8Unorm;
+	eRenderGeometryDepthFormat m_depth_format = eRenderGeometryDepthFormat::kNone;
 };
 
 struct ktkRenderGeometryTextureViewDesc
 {
-	ktkRenderGeometryTextureHandle m_texture{
-		kInvalidRenderGeometryTextureHandle};
-	eRenderGeometryTextureViewType m_type{};
-	eRenderGeometryColorFormat m_color_format{};
-	eRenderGeometryDepthFormat m_depth_format{eRenderGeometryDepthFormat::kNone};
+	ktkRenderGeometryTextureHandle m_texture = kInvalidRenderGeometryTextureHandle;
+	eRenderGeometryTextureViewType m_type = eRenderGeometryTextureViewType::kShaderResource;
+	eRenderGeometryColorFormat m_color_format = eRenderGeometryColorFormat::kRGBA8Unorm;
+	eRenderGeometryDepthFormat m_depth_format = eRenderGeometryDepthFormat::kNone;
 };
 
 /// \~english the buffer barrier vocabulary of the compute path (task K11
@@ -257,11 +257,11 @@ enum class eRenderGeometryBarrierStage : kun_ktk uint8_t
 /// it needs during creation)
 struct ktkRenderGeometryShaderDesc
 {
-	const void* m_p_bytecode{};
-	kun_ktk uint32_t m_size_bytes{};
+	const void* m_p_bytecode = nullptr;
+	kun_ktk uint32_t m_size_bytes = 0;
 	/// \~english the entry point symbol (e.g. "vs_main"); nullptr = the
 	/// backend's default entry name
-	const char* m_p_entry_point{};
+	const char* m_p_entry_point = nullptr;
 };
 
 /// \~english one vertex attribute of the (single, interleaved) vertex
@@ -269,11 +269,11 @@ struct ktkRenderGeometryShaderDesc
 struct ktkRenderGeometryVertexAttributeDesc
 {
 	/// \~english the shader input semantic ("POSITION", "NORMAL", ...)
-	const char* m_p_semantic_name{};
-	kun_ktk uint32_t m_semantic_index{};
-	eRenderGeometryVertexFormat m_format{};
+	const char* m_p_semantic_name = nullptr;
+	kun_ktk uint32_t m_semantic_index = 0;
+	eRenderGeometryVertexFormat m_format = eRenderGeometryVertexFormat::kFloat3;
 	/// \~english the byte offset inside the vertex stride
-	kun_ktk uint32_t m_offset_bytes{};
+	kun_ktk uint32_t m_offset_bytes = 0;
 };
 
 /// \~english the graphics pipeline description of the v1 draw: one
@@ -283,28 +283,27 @@ struct ktkRenderGeometryVertexAttributeDesc
 /// expressible here.
 struct ktkRenderGeometryPipelineDesc
 {
-	ktkRenderGeometryShaderDesc m_vertex_shader{};
-	ktkRenderGeometryShaderDesc m_pixel_shader{};
-	const ktkRenderGeometryVertexAttributeDesc* m_p_attributes{};
-	kun_ktk uint32_t m_attribute_count{};
+	ktkRenderGeometryShaderDesc m_vertex_shader;
+	ktkRenderGeometryShaderDesc m_pixel_shader;
+	const ktkRenderGeometryVertexAttributeDesc* m_p_attributes = nullptr;
+	kun_ktk uint32_t m_attribute_count = 0;
 	/// \~english the interleaved vertex stride in bytes
-	kun_ktk uint32_t m_vertex_stride_bytes{};
-	eRenderGeometryColorFormat m_color_format{};
-	eRenderGeometryDepthFormat m_depth_format{eRenderGeometryDepthFormat::kNone};
-	eRenderGeometryDepthCompareOp m_depth_compare{
-		eRenderGeometryDepthCompareOp::kLess};
-	bool m_depth_write{true};
+	kun_ktk uint32_t m_vertex_stride_bytes = 0;
+	eRenderGeometryColorFormat m_color_format = eRenderGeometryColorFormat::kRGBA8Unorm;
+	eRenderGeometryDepthFormat m_depth_format = eRenderGeometryDepthFormat::kNone;
+	eRenderGeometryDepthCompareOp m_depth_compare = eRenderGeometryDepthCompareOp::kLess;
+	bool m_depth_write = true;
 	/// \~english the number of READ-ONLY texture SRV bindings (t0..t(N-1),
 	/// <= the backend's named capacity; 0 preserves the old no-SRV contract)
-	kun_ktk uint32_t m_shader_resource_count{};
+	kun_ktk uint32_t m_shader_resource_count = 0;
 	/// \~english READ-ONLY structured-buffer SRVs whose t registers FOLLOW
 	/// the textures (tN..t(N+M-1)); one nonzero stride per binding
-	kun_ktk uint32_t m_structured_buffer_count{};
-	const kun_ktk uint32_t* m_p_structured_buffer_strides{};
+	kun_ktk uint32_t m_structured_buffer_count = 0;
+	const kun_ktk uint32_t* m_p_structured_buffer_strides = nullptr;
 	/// \~english the size of the push-constant (root-constant) block visible
 	/// to BOTH stages at register(b0) — 0 = no push constants. A multiple of
 	/// 4, <= 256 bytes (the D3D12 root-constant discipline)
-	kun_ktk uint32_t m_push_constant_bytes{};
+	kun_ktk uint32_t m_push_constant_bytes = 0;
 };
 
 /// \~english the compute pipeline description (task K11 phase 4 / zircon
@@ -317,18 +316,18 @@ struct ktkRenderGeometryPipelineDesc
 /// Nothing backend-specific is expressible here.
 struct ktkRenderGeometryComputePipelineDesc
 {
-	ktkRenderGeometryShaderDesc m_compute_shader{};
+	ktkRenderGeometryShaderDesc m_compute_shader;
 	/// \~english the number of storage buffer bindings the kernel declares
 	/// (u0..u(N-1)); <= the backend's named capacity
-	kun_ktk uint32_t m_storage_buffer_count{};
+	kun_ktk uint32_t m_storage_buffer_count = 0;
 	/// \~english bit N set: binding N is READ-ONLY (the ByteAddressBuffer /
 	/// SRV form — legal on host-uploaded memory); bit clear: read-write
 	/// (RWByteAddressBuffer / UAV — GPU-local memory only, the D3D12
 	/// upload-heap UAV rule)
-	kun_ktk uint32_t m_read_only_storage_mask{};
+	kun_ktk uint32_t m_read_only_storage_mask = 0;
 	/// \~english the push-constant size in bytes, 0 = none; a multiple of 4,
 	/// <= 256 (the D3D12 root-constant discipline)
-	kun_ktk uint32_t m_push_constant_bytes{};
+	kun_ktk uint32_t m_push_constant_bytes = 0;
 };
 
 /// \~english the device-level geometry manager (task K11 phase 3 / zircon
@@ -801,7 +800,7 @@ public:
 
 // todo: probably should delete
 // in order to avoid duplication
-constexpr ktkFileHandleType kFileSystemInvalidFileHandleType =
+const ktkFileHandleType kFileSystemInvalidFileHandleType =
 	ktkFileHandleType(-1);
 
 class ktkIFileSystem
@@ -1090,8 +1089,8 @@ kun_ktk uint16_t simultaneously_opened_files_count
 	) = 0;
 };
 
-enum eInputControllerType;
-enum eInputAllKeys;
+enum eInputControllerType : int;
+enum eInputAllKeys : int;
 
 class ktkIInput
 {
@@ -1271,7 +1270,7 @@ public:
 using console_user_callback_enum_translation_t =
 	std::function<int(std::string_view)>;
 
-// the aliases live in Kotek::ktk (like in the original kotek_console.h),
+// the aliases live in KUN_KOTEK ktk (like in the original kotek_console.h),
 // so the Core namespace must be closed and reopened around them
 KOTEK_END_NAMESPACE_CORE
 
@@ -1313,8 +1312,19 @@ using console_command_base_t = ktk_vector<
 	KOTEK_DEF_CONSOLE_FUNCTION_MAX_ARGUMENT_COUNT>;
 
 using console_command_args_t = const console_command_base_t&;
-using console_command_signature_function_t =
-	bool(console_command_args_t);
+using console_command_signature_function_t = bool(const console_command_base_t&);
+
+// C++11-safe construction for bounded vectors whose legacy configuration has
+// no initializer-list constructor. Every argument keeps its exact variant type.
+template <typename... Args>
+console_command_base_t make_console_command_args(Args&&... args)
+{
+	console_command_base_t result;
+	const int expand[] = {0,
+		(result.emplace_back(std::forward<Args>(args)), 0)...};
+	(void)expand;
+	return result;
+}
 
 KOTEK_END_NAMESPACE_KTK
 
@@ -1621,7 +1631,7 @@ public:
 	virtual ktk::ustring GetComponentName(void
 	) const noexcept = 0;
 	virtual void DrawImGui(
-		Kotek::Core::ktkMainManager* main_manager,
+		KUN_KOTEK KUN_CORE ktkMainManager* main_manager,
 		ktk::uint32_t entity_id
 	) noexcept = 0;
 };

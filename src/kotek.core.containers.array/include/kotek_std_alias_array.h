@@ -76,7 +76,7 @@ KOTEK_END_NAMESPACE_KOTEK
 
 #ifdef KOTEK_USE_LIBRARY_TYPE_EMB
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk static_array<bool, 1>, ktk_array<bool, 1>>,
+	std::is_same<kun_kotek kun_ktk static_array<bool, 1>, ktk_array<bool, 1>>::value,
 	"If library type was defined as EMB (aka static) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with static_ postfix it means that "
@@ -84,7 +84,7 @@ static_assert(
 	"container is expected as static_array implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_DYN)
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk array<bool, 1>, ktk_array<bool, 1>>,
+	std::is_same<kun_kotek kun_ktk array<bool, 1>, ktk_array<bool, 1>>::value,
 	"If library type was defined as DYN (aka dynamic) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE WITHOUT static_ postfix and hybrid_ "
@@ -93,7 +93,7 @@ static_assert(
 	"container is expected as array implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_HYB)
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk hybrid_array<bool, 1>, ktk_array<bool, 1>>,
+	std::is_same<kun_kotek kun_ktk hybrid_array<bool, 1>, ktk_array<bool, 1>>::value,
 	"If library type was defined as HYB (aka hybrid) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with hybrid_ postfix it means that "

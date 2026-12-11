@@ -19,7 +19,7 @@ ktkGameUI_RMLUI::~ktkGameUI_RMLUI(void)
 #endif
 }
 
-void ktkGameUI_RMLUI::Initialize(Core::ktkIFrameworkConfig* p_config,
+void ktkGameUI_RMLUI::Initialize(KUN_CORE ktkIFrameworkConfig* p_config,
 	void* p_os_window_handle, int width, int height) noexcept
 {
 #ifdef KOTEK_USE_RMLUI_LIBRARY
@@ -32,13 +32,13 @@ void ktkGameUI_RMLUI::Initialize(Core::ktkIFrameworkConfig* p_config,
 
 		switch (feature)
 		{
-		case Core::eEngineFeatureRenderer::
+		case KUN_CORE eEngineFeatureRenderer::
 			kEngine_Feature_Renderer_OpenGL_SpecifiedByUser:
 		{
 			if ((p_config->GetRendererVersionEnum() >=
-						Core::eEngineSupportedRenderer::kOpenGL_3_0 &&
+						KUN_CORE eEngineSupportedRenderer::kOpenGL_3_0 &&
 					p_config->GetRendererVersionEnum() <=
-						Core::eEngineSupportedRenderer::kOpenGL_Latest))
+						KUN_CORE eEngineSupportedRenderer::kOpenGL_Latest))
 			{
 				break;
 			}
@@ -49,14 +49,14 @@ void ktkGameUI_RMLUI::Initialize(Core::ktkIFrameworkConfig* p_config,
 
 			break;
 		}
-		case Core::eEngineFeatureRenderer::
+		case KUN_CORE eEngineFeatureRenderer::
 			kEngine_Feature_Renderer_OpenGLES_SpecifiedByUser:
 
 		{
 			if ((p_config->GetRendererVersionEnum() >=
-						Core::eEngineSupportedRenderer::kOpenGLES_3_0 &&
+						KUN_CORE eEngineSupportedRenderer::kOpenGLES_3_0 &&
 					p_config->GetRendererVersionEnum() <=
-						Core::eEngineSupportedRenderer::kOpenGLES_Latest))
+						KUN_CORE eEngineSupportedRenderer::kOpenGLES_Latest))
 			{
 				break;
 			}
@@ -66,14 +66,14 @@ void ktkGameUI_RMLUI::Initialize(Core::ktkIFrameworkConfig* p_config,
 			}
 			break;
 		}
-		case Core::eEngineFeatureRenderer::
+		case KUN_CORE eEngineFeatureRenderer::
 			kEngine_Feature_Renderer_OpenGL_Latest:
 		{
 			break;
 		}
-		case Core::eEngineFeatureRenderer::
+		case KUN_CORE eEngineFeatureRenderer::
 			kEngine_Feature_Renderer_DirectX_Latest:
-		case Core::eEngineFeatureRenderer::
+		case KUN_CORE eEngineFeatureRenderer::
 			kEngine_Feature_Renderer_DirectX_SpecifiedByUser:
 		{
 			// the NRI backend lives in the DirectX slot (task K11): the

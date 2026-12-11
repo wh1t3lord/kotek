@@ -2,9 +2,11 @@
 
 #include <kotek.core.containers.deque/include/kotek_core_containers_deque.h>
 
-#include "kotek_std_alias_hybrid_queue.h"
+#if defined(KOTEK_USE_STD_LIBRARY_HYBRID_CONTAINERS)
+	#include "kotek_std_alias_hybrid_queue.h"
+#endif
 
-#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+#if defined(KOTEK_USE_STD_LIBRARY_DYNAMIC_CONTAINERS) && defined(KOTEK_USE_NOT_CUSTOM_LIBRARY)
 	#include <queue>
 #else
 #endif
@@ -17,7 +19,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
-#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+#if defined(KOTEK_USE_STD_LIBRARY_DYNAMIC_CONTAINERS) && defined(KOTEK_USE_NOT_CUSTOM_LIBRARY)
 template <typename Type, unsigned char NotInUseArgument = 0>
 using queue = std::queue<Type, deque<Type>>;
 #else
@@ -31,8 +33,10 @@ using static_queue = etl::queue<Type, Size>;
 
 KOTEK_END_NAMESPACE_KTK
 
+#if defined(KOTEK_USE_STD_LIBRARY_DYNAMIC_CONTAINERS)
 template <typename Type, unsigned char NotInUseArgument = 0>
 using queue_t = KUN_KOTEK KUN_KTK queue<Type, NotInUseArgument>;
+#endif
 
 template <typename Type, size_t Size>
 using static_queue_t = KUN_KOTEK KUN_KTK static_queue<Type, Size>;
@@ -62,7 +66,7 @@ KOTEK_END_NAMESPACE_KOTEK
 
 #ifdef KOTEK_USE_LIBRARY_TYPE_EMB
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk static_queue<bool, 1>, ktk_queue<bool, 1>>,
+	std::is_same<kun_kotek kun_ktk static_queue<bool, 1>, ktk_queue<bool, 1>>::value,
 	"If library type was defined as EMB (aka static) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with static_ prefix it means that "
@@ -70,7 +74,7 @@ static_assert(
 	"container is expected as static_queue implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_DYN)
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk queue<bool, 1>, ktk_queue<bool, 1>>,
+	std::is_same<kun_kotek kun_ktk queue<bool, 1>, ktk_queue<bool, 1>>::value,
 	"If library type was defined as DYN (aka dynamic) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE WITHOUT static_ prefix and hybrid_ "
@@ -79,7 +83,7 @@ static_assert(
 	"container is expected as queue implementation");
 #elif defined(KOTEK_USE_LIBRARY_TYPE_HYB)
 static_assert(
-	std::is_same_v<kun_kotek kun_ktk hybrid_queue<bool, 1>, ktk_queue<bool, 1>>,
+	std::is_same<kun_kotek kun_ktk hybrid_queue<bool, 1>, ktk_queue<bool, 1>>::value,
 	"If library type was defined as HYB (aka hybrid) it means that all "
 	"containers that "
 	"kotek framework provides to use ARE with hybrid_ prefix it means that "

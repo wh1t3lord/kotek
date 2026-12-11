@@ -62,6 +62,7 @@ if ("${KOTEK_TESTS}" STREQUAL "ON" AND "${KOTEK_TESTS_RUNTIME}" STREQUAL "ON" AN
 	message("[${PROJECT_NAME}]: adding tests for runtime in project ${PROJECT_NAME}")
 	set(to_include_tests 
 		"tests/kotek_core_test_filesystem.cpp"
+		"tests/kotek_core_test_filesystem_static.cpp"
 		"tests/kotek_core_test_json.cpp"
 		"tests/kotek_core_test_json_own.cpp"
 		"tests/kotek_core_test_json_key_codec.cpp"

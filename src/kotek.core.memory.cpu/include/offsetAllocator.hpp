@@ -1,6 +1,8 @@
 // (C) Sebastian Aaltonen 2023
 // MIT License (see file: LICENSE)
 
+#pragma once
+
 //#define USE_16_BIT_OFFSETS
 
 namespace OffsetAllocator
@@ -17,15 +19,15 @@ namespace OffsetAllocator
     typedef uint32 NodeIndex;
 #endif
 
-    static constexpr uint32 NUM_TOP_BINS = 32;
-    static constexpr uint32 BINS_PER_LEAF = 8;
-    static constexpr uint32 TOP_BINS_INDEX_SHIFT = 3;
-    static constexpr uint32 LEAF_BINS_INDEX_MASK = 0x7;
-    static constexpr uint32 NUM_LEAF_BINS = NUM_TOP_BINS * BINS_PER_LEAF;
+    static const uint32 NUM_TOP_BINS = 32;
+    static const uint32 BINS_PER_LEAF = 8;
+    static const uint32 TOP_BINS_INDEX_SHIFT = 3;
+    static const uint32 LEAF_BINS_INDEX_MASK = 0x7;
+    static const uint32 NUM_LEAF_BINS = NUM_TOP_BINS * BINS_PER_LEAF;
 
     struct Allocation
     {
-        static constexpr uint32 NO_SPACE = 0xffffffff;
+        static const uint32 NO_SPACE = 0xffffffff;
         
         uint32 offset = NO_SPACE;
         NodeIndex metadata = NO_SPACE; // internal: node index
@@ -69,7 +71,7 @@ namespace OffsetAllocator
 
         struct Node
         {
-            static constexpr NodeIndex unused = 0xffffffff;
+            static const NodeIndex unused = 0xffffffff;
             
             uint32 dataOffset = 0;
             uint32 dataSize = 0;

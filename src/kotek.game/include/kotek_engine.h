@@ -1,21 +1,17 @@
 #pragma once
 
-namespace Kotek
-{
-	namespace Core
-	{
+KOTEK_BEGIN_NAMESPACE_KOTEK
+	KOTEK_BEGIN_NAMESPACE_CORE
 		class ktkMainManager;
 	}
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 
-namespace Kotek
-{
-	namespace Engine
-	{
-		bool InitializeEngine(Core::ktkMainManager* main_manager);
-		bool ExecuteEngine(Core::ktkMainManager* main_manager);
-		bool ShutdownEngine(Core::ktkMainManager* main_manager);
+KOTEK_BEGIN_NAMESPACE_KOTEK
+	KOTEK_BEGIN_NAMESPACE_ENGINE
+		bool InitializeEngine(KUN_CORE ktkMainManager* main_manager);
+		bool ExecuteEngine(KUN_CORE ktkMainManager* main_manager);
+		bool ShutdownEngine(KUN_CORE ktkMainManager* main_manager);
 		bool serializeEngine(void);
 		bool deserializeEngine(void);
-	} // namespace Engine
-} // namespace Kotek
+	KOTEK_END_NAMESPACE_ENGINE
+KOTEK_END_NAMESPACE_KOTEK

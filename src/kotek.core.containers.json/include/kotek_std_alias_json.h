@@ -41,7 +41,8 @@ KOTEK_BEGIN_NAMESPACE_KTK
 #elif defined(KOTEK_USE_BOOST_LIBRARY) || \
 	defined(KOTEK_USE_STD_LIBRARY)
 
-// TODO: replace this with KN_JSON
+// The public spelling is generated as KUN_JSON/KN_JSON (and lowercase
+// variants); the alias itself remains backend-specific.
 namespace json = boost::json;
 
 #else
@@ -49,7 +50,6 @@ namespace json = boost::json;
 
 KOTEK_END_NAMESPACE_KTK
 
-// TODO: provide KN_JSON thing
 namespace json = KUN_KOTEK KUN_KTK json;
 
 KOTEK_END_NAMESPACE_KOTEK

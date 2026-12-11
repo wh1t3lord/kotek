@@ -1,14 +1,14 @@
 #pragma once
 
 /// \file kotek_render_device.h
-/// \~english NRI render device (task K11, phase 1: D3D12). Wraps
+/// \~english NRI render device (D3D12 on Windows, Vulkan on Linux). Wraps
 /// nri::Device, its core/swap-chain interfaces, the graphics queue and the
-/// single command allocator/list of the milestone. Module-internal header:
+/// single command allocator/list. Module-internal header:
 /// NRI types must never leak into interfaces or other modules (the
 /// module-boundary rule — every NRI object is created and destroyed only
 /// inside kotek.render.nri).
 ///
-/// NOTE: this module lives in namespace Kotek::Render::nri which collides
+/// NOTE: this module lives in namespace KUN_KOTEK KUN_RENDER nri which collides
 /// with the global ::nri of the NRI library — every NVIDIA type is spelled
 /// ::nri::X on purpose (the same discipline the bgfx module uses for
 /// ::bgfx::X).
@@ -27,17 +27,17 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
 KOTEK_BEGIN_NAMESPACE_RENDER_NRI
 
-class ktkRenderDevice : public Core::ktkIRenderDevice
+class ktkRenderDevice : public KUN_CORE ktkIRenderDevice
 {
 public:
 	ktkRenderDevice(void);
 	~ktkRenderDevice(void);
 
-	void Initialize(Core::ktkMainManager* main_manager) override;
+	void Initialize(KUN_CORE ktkMainManager* main_manager) override;
 	void Shutdown(void) override;
-	void Resize(Core::ktkIRenderSwapchain* p_raw_swapchain,
-		Core::ktkIRenderer* p_raw_renderer,
-		Core::ktkIRenderResourceManager* p_raw_resource_manager, int width,
+	void Resize(KUN_CORE ktkIRenderSwapchain* p_raw_swapchain,
+		KUN_CORE ktkIRenderer* p_raw_renderer,
+		KUN_CORE ktkIRenderResourceManager* p_raw_resource_manager, int width,
 		int height) override;
 	int GetWidth(void) const noexcept override;
 	int GetHeight(void) const noexcept override;
@@ -46,12 +46,14 @@ public:
 	void SetWidth(int width) noexcept;
 	void SetHeight(int height) noexcept;
 
-	/// \~english false when nriCreateDevice failed (no D3D12 adapter,
+	/// \~english false when nriCreateDevice failed (no compatible adapter,
 	/// sdk mismatch...) — the module entry reports init failure then
 	/// instead of running on a null device
 	bool Is_Created(void) const noexcept;
 
 	void* Get_HWND(void) const noexcept;
+	void* Get_X11Display(void) const noexcept;
+	uint64_t Get_X11Window(void) const noexcept;
 	bool Is_VSyncEnabled(void) const noexcept;
 	::nri::Device* Get_Device(void) const noexcept;
 	const ::nri::CoreInterface& Get_CoreInterface(void) const noexcept;
@@ -79,6 +81,8 @@ private:
 	::nri::CommandBuffer* m_p_command_buffer{};
 	::nri::Fence* m_p_frame_fence{};
 	void* m_p_hwnd{};
+	void* m_p_x11_display{};
+	uint64_t m_x11_window{};
 	int m_width;
 	int m_height;
 	bool m_vsync_enabled{true};

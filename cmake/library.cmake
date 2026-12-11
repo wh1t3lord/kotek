@@ -189,7 +189,8 @@ endfunction()
 # kotek_target_precompile_headers(<target> <visibility> <header...>)
 # PCH is unusable for implicitly-linked dlls (see the sentinel note in
 # kotek_add_library), so for them the header is merely force-included with
-# /FI: identical include semantics, no cmake_pch.obj, no sentinel symbol.
+# /FI (MSVC) or -include (GCC/Clang): identical include semantics, no
+# cmake_pch.obj, no sentinel symbol.
 # PLUGIN-mode plugin dlls keep the real PCH (their export surface is the
 # generated minimal .def, the sentinel never reaches it).
 function(kotek_target_precompile_headers target_name visibility)
@@ -205,7 +206,13 @@ function(kotek_target_precompile_headers target_name visibility)
 		if ("${_kotek_pch}" STREQUAL "")
 			message(FATAL_ERROR "[kotek]: cannot extract PCH header from '${ARGV2}'")
 		endif()
-		target_compile_options(${target_name} ${visibility} "/FI${_kotek_pch}")
+		if (MSVC)
+			target_compile_options(${target_name} ${visibility} "/FI${_kotek_pch}")
+		else()
+			# Join the option and path: separate -include arguments are de-duplicated
+			# against zircon's config guard on GCC and leave the PCH as a stray input.
+			target_compile_options(${target_name} ${visibility} "-include${_kotek_pch}")
+		endif()
 	else()
 		target_precompile_headers(${target_name} ${visibility} ${ARGN})
 	endif()
@@ -247,6 +254,11 @@ function(kotek_add_library target_name)
 
 	kotek_resolve_linkage(_kotek_linkage "${target_name}")
 	add_library(${target_name} ${_kotek_linkage} ${KOTEK_LIB_UNPARSED_ARGUMENTS})
+
+	if ("${_kotek_linkage}" STREQUAL "SHARED")
+		target_sources(${target_name} PRIVATE
+			"${CMAKE_CURRENT_FUNCTION_LIST_DIR}/module_runtime.cpp")
+	endif()
 
 	_kotek_is_plugin_destined("${target_name}" _is_plugin_destined_early)
 
@@ -406,7 +418,12 @@ function(kotek_finalize_plugin_links)
 					if (_is_plugin_item)
 						set(_skip TRUE)
 					endif()
-					if ("${_item}" MATCHES "::" AND NOT TARGET ${_item})
+					# CMake records cross-directory link lookup scopes as internal
+					# '::@(<directory-id>)' ... '::@' marker pairs. They are not
+					# link items and must not be forwarded or diagnosed as packages.
+					if ("${_item}" STREQUAL "::@" OR "${_item}" MATCHES "^::@\\(")
+						set(_skip TRUE)
+					elseif ("${_item}" MATCHES "::" AND NOT TARGET ${_item})
 						get_property(_reported GLOBAL PROPERTY KOTEK_PLUGIN_FIXUP_REPORTED)
 						if (NOT "${_consumer}|${_item}" IN_LIST _reported)
 							set_property(GLOBAL APPEND PROPERTY KOTEK_PLUGIN_FIXUP_REPORTED "${_consumer}|${_item}")

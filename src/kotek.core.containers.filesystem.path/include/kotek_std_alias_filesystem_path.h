@@ -5,6 +5,15 @@
 #include <kotek.core.containers.string/include/kotek_core_containers_string.h>
 #include <kotek.core.os/include/kotek_core_os.h>
 
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	#include <dirent.h>
+	#include <cerrno>
+	#include <cstring>
+	#include <sys/stat.h>
+	#include <sys/types.h>
+	#include <unistd.h>
+#endif
+
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
 	#include <filesystem>
 #else
@@ -54,9 +63,9 @@ public:
 	using string_type = static_cstring<Size>;
 	using value_type = tchar;
 
-	static constexpr value_type preferred_separator =
+	static const value_type preferred_separator =
 		KOTEK_DEF_OS_PATH_SEPARATOR;
-	static constexpr auto npos = static_cstring<Size>::npos;
+	static const size_t npos = static_cstring<Size>::npos;
 
 public:
 	/// @brief implementation of iterator (not the whole
@@ -76,7 +85,7 @@ public:
 		using pointer = const static_path<Size>*;
 		using reference = const static_path<Size>&;
 		using base_iterator =
-			static_path<Size>::string_type::const_iterator;
+			typename static_path<Size>::string_type::const_iterator;
 
 		path_iterator() = default;
 
@@ -123,8 +132,7 @@ public:
 			this->m_iter = this->increment(this->m_iter);
 			while (this->m_iter != this->m_last &&
 			       this->m_iter != this->m_root &&
-			       (*this->m_iter == '\\' ||
-			        *this->m_iter == '/') &&
+			       this->is_separator(*this->m_iter) &&
 			       (this->m_iter + 1) != this->m_last)
 			{
 				++this->m_iter;
@@ -135,7 +143,7 @@ public:
 			return *this;
 		}
 
-		path_iterator operator++(int i)
+		path_iterator operator++(int)
 		{
 			path_iterator i{*this};
 			++(*this);
@@ -149,7 +157,7 @@ public:
 			return *this;
 		}
 
-		path_iterator operator--(int i)
+		path_iterator operator--(int)
 		{
 			auto i = *this;
 			--(*this);
@@ -173,8 +181,57 @@ public:
 		friend class static_path<Size>;
 
 	private:
+		static bool is_separator(char symbol)
+		{
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
+			return symbol == '/' || symbol == '\\';
+#else
+			return symbol == '/';
+#endif
+		}
+
 		base_iterator increment(const base_iterator& pos) const
 		{
+#ifdef KOTEK_USE_PLATFORM_LINUX
+			base_iterator posix_i = pos;
+			const bool from_start =
+				posix_i == this->m_first || posix_i == this->m_prefix;
+
+			if (posix_i != this->m_last)
+			{
+				if (from_start && posix_i == this->m_first &&
+				    this->m_prefix > this->m_first)
+				{
+					posix_i = this->m_prefix;
+				}
+				else
+				{
+					const auto extracted_symbol = *posix_i++;
+					if (extracted_symbol == '/')
+					{
+						if (posix_i != this->m_last && *posix_i == '/')
+						{
+							if (from_start &&
+							    !(posix_i + 1 != this->m_last && *(posix_i + 1) == '/'))
+							{
+								posix_i = std::find(++posix_i, this->m_last, '/');
+							}
+							else
+							{
+								while (posix_i != this->m_last && *posix_i == '/')
+									++posix_i;
+							}
+						}
+					}
+					else
+					{
+						posix_i = std::find(posix_i, this->m_last, '/');
+					}
+				}
+			}
+
+			return posix_i;
+#endif
 			base_iterator i = pos;
 
 			bool fromStart =
@@ -187,9 +244,10 @@ public:
 				{
 					i = this->m_prefix;
 				}
-				else if (auto extracted_symbol = *i++;
-				         (extracted_symbol == '/' ||
-				          extracted_symbol == '\\'))
+				else if ([&]() {
+					const auto extracted_symbol = *i++;
+					return extracted_symbol == '/' || extracted_symbol == '\\';
+				}())
 				{
 					if (i != this->m_last &&
 					    (*i == '/' || *i == '\\'))
@@ -274,8 +332,7 @@ public:
 						i++;
 					}
 		#else
-					auto cur_forward =
-						std::find(
+					i = std::find(
 							std::reverse_iterator<
 								base_iterator>(i),
 							std::reverse_iterator<
@@ -283,20 +340,6 @@ public:
 							'/'
 						)
 							.base();
-					auto cur_backward =
-						std::find(
-							std::reverse_iterator<
-								base_iterator>(i),
-							std::reverse_iterator<
-								base_iterator>(this->m_first),
-							'\\'
-						)
-							.base();
-
-					i = cur_forward;
-
-					if (cur_forward > cur_backward)
-						i = cur_backward;
 		#endif
 					// Now we have to check if this is a network
 					// name
@@ -319,8 +362,7 @@ public:
 			if ((this->m_iter == this->m_last) ||
 			    (this->m_iter != this->m_first &&
 			     this->m_iter != this->m_last &&
-			     ((*this->m_iter == '/' || *this->m_iter == '\\'
-			      ) &&
+			     (this->is_separator(*this->m_iter) &&
 			      this->m_iter != this->m_root)) &&
 			        (this->m_iter + 1 == this->m_last))
 			{
@@ -359,6 +401,7 @@ public:
 	static_path(const static_u16string_view& str);
 	static_path(const static_u32string_view& str);
 	static_path(const cstring& str);
+	static_path(const string_type& source);
 	static_path(char symbol);
 
 	template <class InputIteratorType>
@@ -380,7 +423,9 @@ public:
 	);
 	static_path<Size>&
 	operator=(const static_u8string_view& view);
+#if !defined(KOTEK_USE_LEGACY_COMPILER)
 	static_path<Size>& operator=(const std::string_view& view);
+#endif
 
 	static_path<Size>& assign(string_type&& source);
 	static_path<Size>& assign(const static_path<Size>& path);
@@ -1242,7 +1287,46 @@ inline file_status status_from_INFO(
 	return file_status(ft, prms);
 }
 
-		#endif // KOTEK_PLATFORM_WINDOWS
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+
+inline std::error_code make_system_error(int err = 0)
+{
+	return std::error_code(err ? err : errno, std::generic_category());
+}
+
+inline file_status status_from_INFO(
+	const static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>&,
+	const struct stat* info,
+	std::error_code&,
+	uintmax_t* sz = nullptr,
+	time_t* lwt = nullptr
+)
+{
+	eFileType ft = eFileType::kUnknown;
+	if (S_ISREG(info->st_mode))
+		ft = eFileType::kRegular;
+	else if (S_ISDIR(info->st_mode))
+		ft = eFileType::kDirectory;
+	else if (S_ISLNK(info->st_mode))
+		ft = eFileType::kSymLink;
+	else if (S_ISBLK(info->st_mode))
+		ft = eFileType::kBlock;
+	else if (S_ISCHR(info->st_mode))
+		ft = eFileType::kCharacter;
+	else if (S_ISFIFO(info->st_mode))
+		ft = eFileType::kFifo;
+	else if (S_ISSOCK(info->st_mode))
+		ft = eFileType::kSocket;
+
+	if (sz)
+		*sz = static_cast<uintmax_t>(info->st_size);
+	if (lwt)
+		*lwt = info->st_mtime;
+	return file_status(
+		ft, static_cast<perms>(info->st_mode & 07777));
+}
+
+#endif // KOTEK_USE_PLATFORM_WINDOWS
 
 inline static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>
 resolveSymlink(
@@ -1342,30 +1426,20 @@ resolveSymlink(
 		}
 	}
 	return result;
-		#else
-	size_t bufferSize = 256;
-	while (true)
+		#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	char buffer[KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH] = {};
+	const ssize_t rc = ::readlink(p.c_str(), buffer, sizeof(buffer) - 1);
+	if (rc < 0)
 	{
-		std::vector<char> buffer(
-			bufferSize, static_cast<char>(0)
-		);
-		auto rc =
-			::readlink(p.c_str(), buffer.data(), buffer.size());
-		if (rc < 0)
-		{
-			ec = detail::make_system_error();
-			return path();
-		}
-		else if (rc < static_cast<int>(bufferSize))
-		{
-			return path(std::string(
-				buffer.data(),
-				static_cast<std::string::size_type>(rc)
-			));
-		}
-		bufferSize *= 2;
+		ec = make_system_error();
+		return static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>();
 	}
-	return path();
+	if (static_cast<size_t>(rc) >= sizeof(buffer) - 1)
+	{
+		ec = make_system_error(ENAMETOOLONG);
+		return static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>();
+	}
+	return static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>(buffer);
 		#endif
 }
 
@@ -1448,8 +1522,38 @@ inline file_status status_ex(
 		*nhl = 0;
 	}
 	return status_from_INFO(p, &attr, ec, sz, lwt);
-		#else
-			#error todo: implement
+		#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	if (recurse_count > 16)
+	{
+		ec = make_system_error(ELOOP);
+		return file_status(eFileType::kUnknown);
+	}
+
+	struct stat info;
+	if (::stat(p.c_str(), &info) != 0)
+	{
+		ec = make_system_error();
+	}
+	else
+	{
+		if (sls)
+		{
+			struct stat link_info;
+			if (::lstat(p.c_str(), &link_info) != 0)
+				ec = make_system_error();
+			else
+				*sls = status_from_INFO(p, &link_info, ec);
+		}
+		if (!ec)
+		{
+			if (nhl)
+				*nhl = static_cast<uintmax_t>(info.st_nlink);
+			return status_from_INFO(p, &info, ec, sz, lwt);
+		}
+	}
+	if (is_not_found_error(ec))
+		return file_status(eFileType::kNotFound);
+	return file_status(eFileType::kNone);
 		#endif
 }
 
@@ -1484,8 +1588,19 @@ inline file_status symlink_status_ex(
 		return file_status(eFileType::kNotFound);
 	}
 	return ec ? file_status(eFileType::kNone) : fs;
-		#else
-			#error todo: implement
+		#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ec.clear();
+	struct stat info;
+	if (::lstat(p.c_str(), &info) != 0)
+	{
+		ec = make_system_error();
+		if (is_not_found_error(ec))
+			return file_status(eFileType::kNotFound);
+		return file_status(eFileType::kNone);
+	}
+	if (nhl)
+		*nhl = static_cast<uintmax_t>(info.st_nlink);
+	return status_from_INFO(p, &info, ec, sz, lwt);
 		#endif
 }
 
@@ -1524,8 +1639,19 @@ inline uintmax_t file_size(
 	return static_cast<uintmax_t>(attr.nFileSizeHigh)
 		<< (sizeof(attr.nFileSizeHigh) * 8) |
 		attr.nFileSizeLow;
-		#else
-			#error todo: implement
+		#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	struct stat info;
+	if (::stat(p.c_str(), &info) != 0)
+	{
+		ec = make_system_error();
+		return static_cast<uintmax_t>(-1);
+	}
+	if (!S_ISREG(info.st_mode))
+	{
+		ec = make_system_error(EINVAL);
+		return static_cast<uintmax_t>(-1);
+	}
+	return static_cast<uintmax_t>(info.st_size);
 		#endif
 }
 
@@ -1576,8 +1702,14 @@ inline uintmax_t hard_link_count(
 		}
 	}
 	return result;
-		#else
-			#error todo: implement
+		#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	struct stat info;
+	if (::stat(p.c_str(), &info) != 0)
+	{
+		ec = make_system_error();
+		return static_cast<uintmax_t>(-1);
+	}
+	return static_cast<uintmax_t>(info.st_nlink);
 		#endif
 }
 
@@ -1659,7 +1791,16 @@ public:
 
 	{
 	}
-	directory_entry(directory_entry&&) noexcept = default;
+	directory_entry(directory_entry&& de) noexcept :
+		_status{de._status},
+		_symlink_status{de._symlink_status},
+		_file_size{de._file_size},
+		#ifndef KOTEK_USE_PLATFORM_WINDOWS
+		_hard_link_count{de._hard_link_count},
+		#endif
+		_last_write_time{de._last_write_time}, _path{de._path}
+	{
+	}
 	explicit directory_entry(
 		const static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>& p
 	);
@@ -1667,8 +1808,21 @@ public:
 
 	directory_entry&
 	operator=(const directory_entry&) = default;
-	directory_entry&
-	operator=(directory_entry&&) noexcept = default;
+	directory_entry& operator=(directory_entry&& de) noexcept
+	{
+		if (this != &de)
+		{
+			_status = de._status;
+			_symlink_status = de._symlink_status;
+			_file_size = de._file_size;
+			#ifndef KOTEK_USE_PLATFORM_WINDOWS
+			_hard_link_count = de._hard_link_count;
+			#endif
+			_last_write_time = de._last_write_time;
+			_path = de._path;
+		}
+		return *this;
+	}
 
 	void assign(
 		const static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>& p
@@ -1771,7 +1925,7 @@ inline void directory_entry::refresh()
 		&_last_write_time
 	);
 		#else
-	_status = detail::status_ex(
+	_status = status_ex(
 		_path,
 		ec,
 		&_symlink_status,
@@ -1968,12 +2122,12 @@ public:
 	class proxy
 	{
 	public:
-		const directory_entry& operator*() const& noexcept
+		const directory_entry& operator*() const noexcept
 		{
 			return _dir_entry;
 		}
 
-		directory_entry operator*() && noexcept
+		directory_entry operator*() noexcept
 		{
 			return std::move(_dir_entry);
 		}
@@ -2177,8 +2331,109 @@ private:
 		directory_entry _dir_entry;
 		std::error_code _ec;
 	};
-		#else
-			#error todo: implement
+		#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	class impl
+	{
+	public:
+		impl(
+			const static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>& p,
+			directory_options options
+		) :
+			_base(p), _options(options), _dirHandle(nullptr)
+		{
+			if (!_base.empty())
+			{
+				_dirHandle = ::opendir(_base.c_str());
+				if (_dirHandle)
+				{
+					increment(_ec);
+				}
+				else
+				{
+					const int error = errno;
+					_base.clear();
+					if (error != EACCES ||
+					    (options & directory_options::skip_permission_denied) ==
+					        directory_options::none)
+					{
+						_ec = make_system_error(error);
+					}
+				}
+			}
+		}
+		impl(const impl& other) = delete;
+		~impl()
+		{
+			if (_dirHandle)
+			{
+				::closedir(_dirHandle);
+				_dirHandle = nullptr;
+			}
+		}
+		void increment(std::error_code& ec)
+		{
+			ec.clear();
+			if (!_dirHandle)
+			{
+				ec = _ec;
+				return;
+			}
+
+			while (true)
+			{
+				errno = 0;
+				dirent* p_entry = ::readdir(_dirHandle);
+				if (!p_entry)
+				{
+					if (errno)
+						_ec = ec = make_system_error();
+					::closedir(_dirHandle);
+					_dirHandle = nullptr;
+					_dir_entry._path.clear();
+					break;
+				}
+				if (strcmp(p_entry->d_name, ".") == 0 ||
+				    strcmp(p_entry->d_name, "..") == 0)
+				{
+					continue;
+				}
+				_dir_entry._path = _base / p_entry->d_name;
+				copyToDirEntry(ec);
+				break;
+			}
+		}
+		void copyToDirEntry(std::error_code& ec)
+		{
+			_dir_entry._status = status_ex(
+				_dir_entry._path,
+				ec,
+				&_dir_entry._symlink_status,
+				&_dir_entry._file_size,
+				&_dir_entry._hard_link_count,
+				&_dir_entry._last_write_time
+			);
+			if (ec)
+			{
+				if (_dir_entry._status.type() != eFileType::kNone &&
+				    _dir_entry._symlink_status.type() != eFileType::kNone)
+				{
+					ec.clear();
+				}
+				else
+				{
+					_dir_entry._file_size = static_cast<uintmax_t>(-1);
+					_dir_entry._hard_link_count = static_cast<uintmax_t>(-1);
+					_dir_entry._last_write_time = 0;
+				}
+			}
+		}
+
+		static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH> _base;
+		directory_options _options;
+		DIR* _dirHandle;
+		directory_entry _dir_entry;
+		std::error_code _ec;
+	};
 		#endif
 	std::shared_ptr<impl> _impl;
 };
@@ -2327,7 +2582,11 @@ inline directory_iterator end(const directory_iterator& iter
 	#error todo: implement
 #endif // KOTEK_USE_NOT_CUSTOM_LIBRARY
 
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+using path = static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>;
+#else
 using path = std::filesystem::path;
+#endif
 
 // a path is a bounded value type (KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH), so the
 // hybrid flavor is the preallocated static_path — it never allocates
@@ -2379,10 +2638,10 @@ KOTEK_END_NAMESPACE_KOTEK
 
 #ifdef KOTEK_USE_LIBRARY_TYPE_EMB
 static_assert(
-	std::is_same_v<
+	std::is_same<
 		kun_kotek kun_ktk kun_filesystem
 			static_path<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH>,
-		ktk_filesystem_path>,
+		ktk_filesystem_path>::value,
 	"If library type was defined as EMB (aka static) it means "
 	"that all "
 	"containers that "
@@ -2393,9 +2652,9 @@ static_assert(
 );
 #elif defined(KOTEK_USE_LIBRARY_TYPE_DYN)
 static_assert(
-	std::is_same_v<
+	std::is_same<
 		kun_kotek kun_ktk kun_filesystem path,
-		ktk_filesystem_path>,
+		ktk_filesystem_path>::value,
 	"If library type was defined as DYN (aka dynamic) it means "
 	"that all "
 	"containers that "
@@ -2407,9 +2666,9 @@ static_assert(
 );
 #elif defined(KOTEK_USE_LIBRARY_TYPE_HYB)
 static_assert(
-	std::is_same_v<
+	std::is_same<
 		kun_kotek kun_ktk kun_filesystem hybrid_path,
-		ktk_filesystem_path>,
+		ktk_filesystem_path>::value,
 	"If library type was defined as HYB (aka hybrid) it means "
 	"that all "
 	"containers that "
@@ -2425,6 +2684,12 @@ static_assert(
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 KOTEK_BEGIN_NAMESPACE_FILESYSTEM
+
+// The in-class declaration initializes this constant; this out-of-class
+// definition is required on ELF linkers (Windows COMDAT folding tolerated it).
+template <size_t Size>
+const typename static_path<Size>::value_type
+	static_path<Size>::preferred_separator;
 
 template <size_t Size>
 inline static_path<Size>::static_path()
@@ -2522,13 +2787,19 @@ inline static_path<Size>::static_path(
 
 template <size_t Size>
 inline static_path<Size>::static_path(static_path<Size>&& path
-) : m_buffer{etl::move(path.m_buffer)}
+) : m_buffer{std::move(path.m_buffer)}
 {
 }
 
 template <size_t Size>
 inline static_path<Size>::static_path(const cstring& str) :
 	m_buffer{str.c_str()}
+{
+}
+
+template <size_t Size>
+inline static_path<Size>::static_path(const string_type& source) :
+	m_buffer{source}
 {
 }
 
@@ -2595,12 +2866,14 @@ static_path<Size>::operator=(const static_u8string_view& view)
 	);
 }
 
+#if !defined(KOTEK_USE_LEGACY_COMPILER)
 template <size_t Size>
 inline static_path<Size>&
 static_path<Size>::operator=(const std::string_view& view)
 {
 	return this->operator=(view.data());
 }
+#endif
 
 template <size_t Size>
 inline static_path<Size>&
@@ -3309,14 +3582,14 @@ inline void static_path<Size>::swap(static_path<Size>& other
 }
 
 template <size_t Size>
-inline const static_path<Size>::value_type*
+inline const typename static_path<Size>::value_type*
 static_path<Size>::c_str() const noexcept
 {
 	return this->m_buffer.c_str();
 }
 
 template <size_t Size>
-inline const static_path<Size>::string_type&
+inline const typename static_path<Size>::string_type&
 static_path<Size>::native() const noexcept
 {
 	return this->m_buffer;
@@ -3582,6 +3855,11 @@ template <size_t Size>
 inline static_path<Size>
 static_path<Size>::root_directory() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	if (!this->m_buffer.empty() && this->m_buffer[0] == '/')
+		return "/";
+	return static_path<Size>();
+#endif
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 	if (this->m_buffer.empty() == false)
 	{
@@ -3741,6 +4019,12 @@ static_path<Size>::relative_path() const
 		}
 	}
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
+	if (this->m_buffer.empty() == false && this->m_buffer[0] == '/')
+	{
+		return this->m_buffer.substr(1).c_str();
+	}
+
+	return this->m_buffer.c_str();
 #elif defined(KOTEK_USE_PLATFORM_MACOS)
 #endif
 
@@ -3750,6 +4034,17 @@ static_path<Size>::relative_path() const
 template <size_t Size>
 inline static_path<Size> static_path<Size>::parent_path() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	if (this->m_buffer.empty())
+		return static_path<Size>();
+
+	const auto index = this->m_buffer.rfind('/');
+	if (index == npos)
+		return static_path<Size>();
+	if (index == 0)
+		return "/";
+	return this->m_buffer.substr(0, index).c_str();
+#endif
 	if (this->has_relative_path() == false)
 		return *this;
 	else
@@ -3824,6 +4119,15 @@ inline static_path<Size> static_path<Size>::parent_path() const
 template <size_t Size>
 inline static_path<Size> static_path<Size>::filename() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	if (this->m_buffer.empty() || this->m_buffer.back() == '/')
+		return static_path<Size>();
+
+	const auto index = this->m_buffer.rfind('/');
+	if (index == npos)
+		return this->m_buffer.c_str();
+	return this->m_buffer.substr(index + 1).c_str();
+#endif
 	if (this->m_buffer.empty() == false)
 	{
 		auto index_forward = this->m_buffer.rfind('/');
@@ -3879,8 +4183,18 @@ inline static_path<Size> static_path<Size>::filename() const
 template <size_t Size>
 inline static_path<Size> static_path<Size>::stem() const
 {
-	assert(false && "todo");
-	return static_path<Size>();
+	const auto name = this->filename();
+	const auto& text = name.native();
+
+	if (text.empty())
+		return static_path<Size>();
+	if (text == "." || text == "..")
+		return name;
+
+	const auto index = text.rfind('.');
+	if (index == npos || index == 0)
+		return name;
+	return text.substr(0, index).c_str();
 }
 
 template <size_t Size>
@@ -3956,6 +4270,9 @@ inline bool static_path<Size>::empty() const noexcept
 template <size_t Size>
 inline bool static_path<Size>::has_root_path() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	return this->has_root_directory();
+#endif
 	bool result{};
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
@@ -4085,7 +4402,7 @@ inline bool static_path<Size>::has_root_directory() const
 		result = true;
 	}
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	result = !this->m_buffer.empty() && this->m_buffer[0] == '/';
 #elif defined(KOTEK_USE_PLATFORM_MACOS)
 	#error not implemented
 #endif
@@ -4108,6 +4425,9 @@ inline bool static_path<Size>::has_parent_path() const
 template <size_t Size>
 inline bool static_path<Size>::has_filename() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	return !this->filename().empty();
+#endif
 	bool result{};
 
 	auto index_forward_slash = this->m_buffer.rfind('/');
@@ -4172,6 +4492,9 @@ inline bool static_path<Size>::has_filename() const
 template <size_t Size>
 inline bool static_path<Size>::has_stem() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	return !this->stem().empty();
+#endif
 	bool result{};
 
 	if (this->m_buffer.empty() == false)
@@ -4344,6 +4667,9 @@ inline bool static_path<Size>::has_extension() const
 template <size_t Size>
 inline bool static_path<Size>::is_absolute() const
 {
+#ifdef KOTEK_USE_PLATFORM_LINUX
+	return this->has_root_directory();
+#endif
 	bool result{};
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
@@ -4394,6 +4720,8 @@ KOTEK_END_NAMESPACE_FILESYSTEM
 KOTEK_END_NAMESPACE_KTK
 KOTEK_END_NAMESPACE_KOTEK
 
+#if !defined(KOTEK_USE_LEGACY_COMPILER) && \
+	(!defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD >= 20))
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 	#include <format>
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
@@ -4427,6 +4755,22 @@ struct std::formatter<ktk_filesystem_path, char>
 		);
 	}
 };
+
+template <size_t Size>
+struct std::formatter<KUN_KOTEK KUN_KTK KUN_FILESYSTEM static_path<Size>, char>
+{
+	template <typename ParseContext>
+	constexpr inline auto parse(ParseContext& ctx)
+	{
+		return ctx.begin();
+	}
+
+	inline auto format(KUN_KOTEK KUN_KTK KUN_FILESYSTEM static_path<Size> const& value, auto& ctx) const
+	{
+		const auto text = value.string();
+		return std::format_to(ctx.out(), "{}", text.c_str());
+	}
+};
 	#endif
 
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
@@ -4445,11 +4789,33 @@ struct fmt::formatter<kun_kotek kun_ktk filesystem::path, char>
 		FormatContext& ctx
 	)
 	{
-		return fmt::format_to(
-			ctx.out(),
-			u8"{}",
-			kun_kotek kun_ktk ustring(str.u8string().c_str())
-		);
+		const auto text = str.string();
+		return fmt::format_to(ctx.out(), "{}", text);
 	}
 };
+
+template <size_t Size>
+struct fmt::formatter<KUN_KOTEK KUN_KTK KUN_FILESYSTEM static_path<Size>, char>
+{
+	template <typename ParseContext>
+	constexpr auto parse(ParseContext& ctx) { return ctx.begin(); }
+
+	template <typename FormatContext>
+	auto format(KUN_KOTEK KUN_KTK KUN_FILESYSTEM static_path<Size> const& value,
+		FormatContext& ctx) const
+	{
+		const auto text = value.string();
+		return fmt::format_to(ctx.out(), "{}",
+			std::basic_string_view<char>(text.data(), text.size()));
+	}
+};
+#endif
+#endif // KOTEK_USE_LEGACY_COMPILER
+
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+// Preserve the standard call spelling while using the bounded kotek path API.
+namespace std
+{
+	namespace filesystem = KUN_KOTEK KUN_KTK KN_FILESYSTEM;
+}
 #endif

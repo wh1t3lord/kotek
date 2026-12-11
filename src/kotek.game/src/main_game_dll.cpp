@@ -1,31 +1,32 @@
+#include "../include/kotek_engine.h"
 #include "../include/kotek_callbacks.h"
 #include <kotek.core.main_manager/include/kotek_plugin_invoke.h>
-#include "../include/kotek_engine.h"
 #include "../include/kotek_game.h"
 #include "../include/kotek_window_splash.h"
 #include <kotek.render/include/kotek_render.h>
 
 #ifdef KOTEK_DEBUG
+	#if defined(KOTEK_USE_LEGACY_TEST_HARNESS)
+		#define KOTEK_LEGACY_TEST_SENTINELS
+	#endif
 	#include <gtest/gtest.h>
 #endif
 
 #ifdef KOTEK_USE_DEVELOPMENT_TYPE_SHARED
-using ktkUserCallbackInitialize =
-	bool(kun_kotek kun_core ktkMainManager*);
-using ktkUserCallbackShutdown =
-	bool(kun_kotek kun_core ktkMainManager*);
-using ktkUserCallbackUpdate =
-	void(kun_kotek kun_core ktkMainManager*);
-using ktkUserCallbackInitializeRender =
-	bool(kun_kotek kun_core ktkMainManager*);
+// VS2013 rejects these function types in alias-declarations; typedef is the
+// same public type and keeps the shared-library callback surface unchanged.
+typedef bool ktkUserCallbackInitialize(kun_kotek kun_core ktkMainManager*);
+typedef bool ktkUserCallbackShutdown(kun_kotek kun_core ktkMainManager*);
+typedef void ktkUserCallbackUpdate(kun_kotek kun_core ktkMainManager*);
+typedef bool ktkUserCallbackInitializeRender(kun_kotek kun_core ktkMainManager*);
 
-Kotek::ktk::function<ktkUserCallbackInitialize>
+KUN_KOTEK KUN_KTK function<ktkUserCallbackInitialize>
 	p_user_callback_initialize_game_library;
-Kotek::ktk::function<ktkUserCallbackShutdown>
+KUN_KOTEK KUN_KTK function<ktkUserCallbackShutdown>
 	p_user_callback_shutdown_game_library;
-Kotek::ktk::function<ktkUserCallbackUpdate>
+KUN_KOTEK KUN_KTK function<ktkUserCallbackUpdate>
 	p_user_callback_update_game_library;
-Kotek::ktk::function<ktkUserCallbackInitializeRender>
+KUN_KOTEK KUN_KTK function<ktkUserCallbackInitializeRender>
 	p_user_callback_initialize_render_from_game_library;
 #endif
 
@@ -37,14 +38,14 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 
 namespace Game
 {
-	bool registerCommands(Core::ktkMainManager* p_main_manager
+	bool registerCommands(KUN_CORE ktkMainManager* p_main_manager
 	) noexcept
 	{
 		return true;
 	}
 
 	bool
-	InitializeModule_Game(Core::ktkMainManager* p_main_manager)
+	InitializeModule_Game(KUN_CORE ktkMainManager* p_main_manager)
 	{
 		if (p_main_manager->Get_Splash())
 		{
@@ -60,7 +61,7 @@ namespace Game
 		        ktk_filesystem_path path_to_system_json;
 		        //
 		   p_main_manager->GetFileSystem()->GetFolderByEnum(
-		        //		Core::eFolderIndex::kFolderIndex_Root);
+		        //		KUN_CORE eFolderIndex::kFolderIndex_Root);
 
 		        p_main_manager->GetFileSystem()->Make_Path(
 		            path_to_system_json,
@@ -69,9 +70,9 @@ namespace Game
 
 		        path_to_system_json /= "sys_info.json";
 
-		        Core::ktkFileText file;
+		        KUN_CORE ktkFileText file;
 
-		        Core::ktkResourceLoaderFile_Text
+		        KUN_CORE ktkResourceLoaderFile_Text
 		   resource_loader_text( p_main_manager
 		        );
 
@@ -89,25 +90,25 @@ namespace Game
 
 		        const auto& field_initialize_callback_name =
 		            file.Get<ktk::ustring>(
-		                Core::kSysInfoFieldName_InitializeCallback
+		                KUN_CORE kSysInfoFieldName_InitializeCallback
 		            );
 		        const auto& field_shutdown_callback_name =
 		            file.Get<ktk::ustring>(
-		                Core::kSysInfoFieldName_ShutdownCallback
+		                KUN_CORE kSysInfoFieldName_ShutdownCallback
 		            );
 		        const auto& field_update_callback_name =
 		            file.Get<ktk::ustring>(
-		                Core::kSysInfoFieldName_UpdateCallback
+		                KUN_CORE kSysInfoFieldName_UpdateCallback
 		            );
 
 		        const auto& field_library_name =
 		   file.Get<ktk::ustring>(
-		            Core::kSysInfoFieldName_UserLibraryName
+		            KUN_CORE kSysInfoFieldName_UserLibraryName
 		        );
 		        const auto&
 		   field_initialize_render_callback_name =
 		            file.Get<ktk::ustring>(
-		                Core::
+		                KUN_CORE
 		                    kSysInfoFieldName_InitializeCallback_Render
 		            );*/
 
@@ -301,7 +302,7 @@ namespace Game
 	}
 
 	bool
-	ShutdownModule_Game(Core::ktkMainManager* p_main_manager)
+	ShutdownModule_Game(KUN_CORE ktkMainManager* p_main_manager)
 	{
 #ifdef KOTEK_USE_DEVELOPMENT_TYPE_SHARED
 		if (p_user_callback_shutdown_game_library)
@@ -321,10 +322,9 @@ namespace Game
 	}
 } // namespace Game
 
-namespace Engine
-{
+KOTEK_BEGIN_NAMESPACE_ENGINE
 	void
-	ValidateMainManager(Core::ktkMainManager* p_main_manager
+	ValidateMainManager(KUN_CORE ktkMainManager* p_main_manager
 	) noexcept
 	{
 		// TODO: keep in updated form
@@ -545,8 +545,12 @@ namespace Engine
 		KOTEK_MESSAGE(
 			"Compiled with: Visual Studio 2026 version 18.6"
 		);
+	#elif (_MSC_VER == 1952)
+		KOTEK_MESSAGE(
+			"Compiled with: Visual Studio 2026 version 18.7"
+		);
 	#else
-		#error update this preprocessor and add new _MSC_VER
+		KOTEK_MESSAGE("Compiled with an unrecognized MSVC toolset ({})", _MSC_VER);
 	#endif
 
 #endif
@@ -554,7 +558,7 @@ namespace Engine
 
 	void PrintBoostVersion() {}
 
-	bool Serialize_Engine(Core::ktkMainManager* p_main_manager)
+	bool Serialize_Engine(KUN_CORE ktkMainManager* p_main_manager)
 	{
 		// TODO: remember status from every calling you can't
 		// return hardcoded true result...
@@ -563,7 +567,7 @@ namespace Engine
 		return true;
 	}
 
-	bool Deserialize_Engine(Core::ktkMainManager* p_manager)
+	bool Deserialize_Engine(KUN_CORE ktkMainManager* p_manager)
 	{
 		if (p_manager->Get_Splash())
 		{
@@ -613,7 +617,7 @@ namespace Engine
 		return result;
 	}
 
-	bool InitializeEngine(Core::ktkMainManager* p_main_manager)
+	bool InitializeEngine(KUN_CORE ktkMainManager* p_main_manager)
 	{
 		if (!p_main_manager)
 			return false;
@@ -723,18 +727,29 @@ namespace Engine
 		KOTEK_MESSAGE("[UNIT TESTING]");
 		int argc =
 			p_main_manager->Get_EngineConfig()->GetARGC();
+	#if !defined(KOTEK_USE_LEGACY_TEST_HARNESS)
 		testing::FLAGS_gtest_catch_exceptions = true;
 	#ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
 		testing::FLAGS_gtest_break_on_failure = false;
+		testing::FLAGS_gtest_throw_on_failure = false;
 	#else
 		testing::FLAGS_gtest_break_on_failure = true;
+		testing::FLAGS_gtest_throw_on_failure = true;
 	#endif
 		testing::FLAGS_gtest_print_time = true;
-		testing::FLAGS_gtest_throw_on_failure = true;
+	#endif
 		testing::InitGoogleTest(
 			&argc, p_main_manager->Get_EngineConfig()->GetARGV()
 		);
 
+	#if defined(KOTEK_USE_DEVELOPMENT_TYPE_STATIC) && \
+		!defined(KOTEK_USE_LEGACY_TEST_HARNESS)
+		// Both registries share one static executable. The zircon runner has
+		// already run its suites; run only framework suites here. An explicit
+		// user filter is preserved.
+		if (testing::GTEST_FLAG(filter) == "Zircon_*")
+			testing::GTEST_FLAG(filter) = "-Zircon_*";
+	#endif
 		auto status = RUN_ALL_TESTS();
 		KOTEK_ASSERT(status == 0, "unit tests failed!");
 		KOTEK_MESSAGE("[UNIT TESTING]");
@@ -794,6 +809,6 @@ namespace Engine
 	{
 		return true;
 	}
-} // namespace Engine
+KOTEK_END_NAMESPACE_ENGINE
 
 KOTEK_END_NAMESPACE_KOTEK

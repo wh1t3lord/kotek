@@ -2,6 +2,9 @@
 #include <kotek.core.main_manager/include/kotek_plugin_invoke.h>
 #include <kotek.core.main_manager/include/kotek_core_main_manager.h>
 #include <kotek.core.api/include/kotek_api_no_std.h>
+#if defined(KOTEK_USE_RENDER_SOKOL)
+	#include <kotek.render.sokol/include/kotek_render_sokol.h>
+#endif
 
 #ifdef KOTEK_USE_RENDER_BGFX
 	#include <kotek.render.bgfx/include/kotek_render_bgfx.h>
@@ -14,8 +17,11 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
 
-bool InitializeModule_Render(Core::ktkMainManager* main_manager)
+bool InitializeModule_Render(KUN_CORE ktkMainManager* main_manager)
 {
+#if defined(KOTEK_USE_RENDER_SOKOL)
+	return InitializeModule_Render_SOKOL(main_manager);
+#else
 	// TODO: сделать выбор рендера
 
 	KOTEK_INVOKE_MODULE(INIT, RENDER, InitializeModule_Render_Shared, main_manager);
@@ -36,7 +42,7 @@ bool InitializeModule_Render(Core::ktkMainManager* main_manager)
 	{
 		auto version_dx = p_engine_config->GetRendererVersionFromCommandLine();
 		KOTEK_MESSAGE("you pass command for initializing {}",
-			Kotek::Core::helper::Translate_EngineSupportedRenderer(version_dx));
+			KUN_KOTEK KUN_CORE helper::Translate_EngineSupportedRenderer(version_dx));
 
 		// the DirectX slot is where the NRI backend lives (D3D12 today,
 		// task K11; version sanity stays on the user — any dx version maps
@@ -59,27 +65,27 @@ bool InitializeModule_Render(Core::ktkMainManager* main_manager)
 	{
 		// TODO: finish for all renderers
 		bool is_gl =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGL_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGL_SpecifiedByUser);
 
 		bool is_vk =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_Vulkan_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_Vulkan_SpecifiedByUser);
 
 		bool is_dx =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_DirectX_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_DirectX_SpecifiedByUser);
 
 		bool is_gles =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGLES_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGLES_SpecifiedByUser);
 
 		if (is_gl || is_vk)
@@ -133,19 +139,19 @@ bool InitializeModule_Render(Core::ktkMainManager* main_manager)
 
 			switch (renderer)
 			{
-			case Core::eEngineFeatureRenderer::
+			case KUN_CORE eEngineFeatureRenderer::
 				kEngine_Feature_Renderer_OpenGLES_SpecifiedByUser:
 			{
 				KOTEK_ASSERT(false, "not implemented");
 				break;
 			}
-			case Core::eEngineFeatureRenderer::
+			case KUN_CORE eEngineFeatureRenderer::
 				kEngine_Feature_Renderer_Software:
-			case Core::eEngineFeatureRenderer::
+			case KUN_CORE eEngineFeatureRenderer::
 				kEngine_Feature_Renderer_Vulkan_SpecifiedByUser:
-			case Core::eEngineFeatureRenderer::
+			case KUN_CORE eEngineFeatureRenderer::
 				kEngine_Feature_Renderer_OpenGL_SpecifiedByUser:
-			case Core::eEngineFeatureRenderer::
+			case KUN_CORE eEngineFeatureRenderer::
 				kEngine_Feature_Renderer_DirectX_SpecifiedByUser:
 			{
 				// software/vk/gl backends were removed (2026-07-22); directx
@@ -170,10 +176,14 @@ bool InitializeModule_Render(Core::ktkMainManager* main_manager)
 		"render module {} is initialized", p_engine_config->GetRenderName());
 
 	return status;
+#endif
 }
 
-bool ShutdownModule_Render(Core::ktkMainManager* main_manager)
+bool ShutdownModule_Render(KUN_CORE ktkMainManager* main_manager)
 {
+#if defined(KOTEK_USE_RENDER_SOKOL)
+	return ShutdownModule_Render_SOKOL(main_manager);
+#else
 	auto* p_engine_config = main_manager->Get_EngineConfig();
 
 	// TODO: provide an overriding for every instance what implemented here
@@ -207,27 +217,27 @@ bool ShutdownModule_Render(Core::ktkMainManager* main_manager)
 	{
 		// TODO: finish for all renderers
 		bool is_gl =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGL_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGL_SpecifiedByUser);
 
 		bool is_vk =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_Vulkan_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_Vulkan_SpecifiedByUser);
 
 		bool is_dx =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_DirectX_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_DirectX_SpecifiedByUser);
 
 		bool is_gles =
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGLES_Latest) ||
-			p_engine_config->IsFeatureEnabled(Core::eEngineFeatureRenderer::
+			p_engine_config->IsFeatureEnabled(KUN_CORE eEngineFeatureRenderer::
 					kEngine_Feature_Renderer_OpenGLES_SpecifiedByUser);
 
 		if (is_gl || is_vk)
@@ -272,6 +282,7 @@ bool ShutdownModule_Render(Core::ktkMainManager* main_manager)
 		p_engine_config->GetRenderName());
 
 	return status;
+#endif
 }
 
 KOTEK_END_NAMESPACE_RENDER

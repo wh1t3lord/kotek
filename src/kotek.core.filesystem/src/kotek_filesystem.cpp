@@ -26,7 +26,11 @@ void ktkFileSystem::Validate_Folder(
 		);
 	}
 }
-using sys_info_t = ktkResourceText<1024, 4096, false>;
+// A 267-byte sys_info document requires 4177+ bytes of own-JSON DOM
+// storage (values carry their inline fallback and object/array storage).
+#define KOTEK_DEF_FILESYSTEM_SYS_INFO_JSON_MEMORY_SIZE 8192
+using sys_info_t = ktkResourceText<1024,
+	KOTEK_DEF_FILESYSTEM_SYS_INFO_JSON_MEMORY_SIZE, false>;
 using sys_info_small_t = ktkResourceText<1024, 2048, false>;
 
 void ktkFileSystem::Initialize_FrameworkConfig()
@@ -1805,7 +1809,7 @@ ktkFileHandleType ktkFileSystem::Begin_Stream(
 	{
 		attempt_count = this->m_p_config->Get_FS_PriorityListSize();
 
-		constexpr kun_ktk uint8_t attempts_capacity =
+		const kun_ktk uint8_t attempts_capacity =
 			sizeof(attempts) / sizeof(attempts[0]);
 
 		// a corrupt/over-long list is a logic error: clamp loud, never
@@ -2931,8 +2935,11 @@ void ktkFileSystem::Create_DefaultFrameworkConfig()
 		// core
 		{
 			sys_info_t core_content;
+			// The OWN json array body alone requests 264 bytes on x64. Keep one
+			// measured, named capacity for both small default-config arrays.
+			enum : uint16_t { default_config_array_resource_size = 512 };
 			{
-				unsigned char pl_mem[256];
+				unsigned char pl_mem[default_config_array_resource_size];
 				ktk::json::static_resource pl{pl_mem};
 
 				ktk::json::array fs_priority_list(&pl);
@@ -2951,11 +2958,7 @@ void ktkFileSystem::Create_DefaultFrameworkConfig()
 			}
 
 			{
-				// todo: provide own wrapper with
-				// template argument that will define
-				// dynamic or static initialization of
-				// json related fundamental types
-				unsigned char f_mem[256];
+				unsigned char f_mem[default_config_array_resource_size];
 				ktk::json::static_resource feat{f_mem};
 
 				ktk::json::array fs_features(&feat);
@@ -5416,7 +5419,7 @@ bool ktkFileSystem::Create_Directory(
 
 void ktkFileSystem::Create_Directory(
 	const ktk_filesystem_path& path,
-	Core::eFolderVisibilityType type
+	KUN_CORE eFolderVisibilityType type
 )
 {
 	KOTEK_ASSERT(

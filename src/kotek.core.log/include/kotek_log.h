@@ -48,8 +48,8 @@ private:
 };
 KOTEK_END_NAMESPACE_CORE
 
-constexpr const char* kLoggerMainName = "all";
-constexpr const char* kLoggerMsvcOutputWindowName = "tracer";
+const char* const kLoggerMainName = "all";
+const char* const kLoggerMsvcOutputWindowName = "tracer";
 
 #ifdef KOTEK_USE_LOG_LIBRARY_SPDLOG
 spdlog::logger* Get_LoggerMain();
@@ -57,8 +57,8 @@ spdlog::logger* Get_LoggerMsvcOutput();
 void Set_LoggerMain(void* p_logger);
 void Set_LoggerMsvcOutput(void* p_logger);
 #elif defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
-Core::ktkCustomLogger* Get_LoggerMain();
-Core::ktkCustomLogger* Get_LoggerMsvcOutput();
+KUN_CORE ktkCustomLogger* Get_LoggerMain();
+KUN_CORE ktkCustomLogger* Get_LoggerMsvcOutput();
 void Set_LoggerMain(void* p_logger);
 void Set_LoggerMsvcOutput(void* p_logger);
 #endif

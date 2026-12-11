@@ -912,7 +912,7 @@ void vector1f::set(float x) noexcept
 math_id_t vector1f::size_of(void) noexcept
 {
 	static_assert(
-		sizeof(float[1]) == sizeof(m_base) &&
+		sizeof(float[1]) == sizeof(m_base),
 		"we gurantee that base type is float[1] by size"
 	);
 	return sizeof(float[1]);

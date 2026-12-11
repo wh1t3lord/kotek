@@ -235,7 +235,11 @@ void ktkImguiWrapper::ImGui_ImplOpenGL3_DestroyDeviceObjects()
 
 void ktkImguiWrapper::ImGui_ImplVulkan_Shutdown()
 {
+#ifdef KOTEK_USE_VULKAN
 	::ImGui_ImplVulkan_Shutdown();
+#else
+	// The interface remains available in builds without a Vulkan backend.
+#endif
 }
 
 ImFontConfig ktkImguiWrapper::ImFontConfig_Create(void)

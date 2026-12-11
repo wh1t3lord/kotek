@@ -2,6 +2,13 @@
 #include <cmath>
 #include <utility>
 
+#if defined(KOTEK_PLATFORM_LINUX)
+	#include <cstring>
+	#include <pthread.h>
+	#include <sys/syscall.h>
+	#include <unistd.h>
+#endif
+
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
@@ -48,8 +55,10 @@ void set_thread_name(const char* p_name)
 {
 #ifdef KOTEK_PLATFORM_WINDOWS
 	__set_thread_name(GetCurrentThreadId(), p_name);
+#elif defined(KOTEK_PLATFORM_LINUX)
+	__set_thread_name(static_cast<unsigned int>(::syscall(SYS_gettid)), p_name);
 #else
-	#error provide implementation for linux and mac
+	#error provide implementation for mac
 #endif
 }
 
@@ -57,7 +66,7 @@ void __set_thread_name(unsigned int id, const char* p_name)
 {
 #ifdef KOTEK_PLATFORM_WINDOWS
 
-	constexpr DWORD _kVC_EXCEPTION = 0x406D1388;
+	const DWORD _kVC_EXCEPTION = 0x406D1388;
 
 	#pragma pack(push, 8)
 	typedef struct tagTHREADNAME_INFO
@@ -87,8 +96,16 @@ void __set_thread_name(unsigned int id, const char* p_name)
 	}
 	#endif
 
+#elif defined(KOTEK_PLATFORM_LINUX)
+	if (!p_name || id != static_cast<unsigned int>(::syscall(SYS_gettid)))
+		return;
+
+	char name[16] = {};
+	const auto length = std::strlen(p_name);
+	std::memcpy(name, p_name, length < 15 ? length : 15);
+	(void)::pthread_setname_np(::pthread_self(), name);
 #else
-	#error provide implementation for linux and mac
+	#error provide implementation for mac
 #endif
 }
 

@@ -24,11 +24,18 @@ ktkWindow::ktkWindow(const ktk::ustring& title_name) :
 		reinterpret_cast<const char*>(title_name.c_str()));
 }
 
-ktkWindow::~ktkWindow(void) 
+ktkWindow::~ktkWindow(void)
 {
 	if (this->m_p_os_data)
 	{
-		delete this->m_p_os_data;
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		delete static_cast<ktkWin32OSData*>(this->m_p_os_data);
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+		delete static_cast<ktkLinuxOSData*>(this->m_p_os_data);
+#else
+	#error unknown platform
+#endif
+		this->m_p_os_data = nullptr;
 	}
 }
 
@@ -590,7 +597,14 @@ void ktkWindow::Initialize(kun_core eEngineSupportedRenderer version, kun_core e
 
 	KOTEK_ASSERT(p_casted_impl->hInstance, "must be defined!");
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	this->m_p_os_data = new ktkLinuxOSData();
+	ktkLinuxOSData* p_casted_impl =
+		static_cast<ktkLinuxOSData*>(this->m_p_os_data);
+	p_casted_impl->p_display = glfwGetX11Display();
+	p_casted_impl->window = glfwGetX11Window(this->m_p_window);
+
+	KOTEK_ASSERT(p_casted_impl->p_display, "X11 display must exist!");
+	KOTEK_ASSERT(p_casted_impl->window, "X11 window must exist!");
 #else
 	#error unknown platform
 #endif
@@ -684,9 +698,9 @@ ktk::cstring ktkWindow::GetTitle(void) const noexcept
 {
 	ktk::cstring result;
 
-	for (const auto& [id, string] : this->m_titles)
+	for (auto it = this->m_titles.begin(); it != this->m_titles.end(); ++it)
 	{
-		result += string;
+		result += it->second;
 		result += " ";
 	}
 
@@ -697,7 +711,7 @@ ktk::cstring ktkWindow::GetTitle(void) const noexcept
 
 void ktkWindow::Set_InputType(ktk::enum_base_t type) noexcept
 {
-	Kotek::kun_core eInputType input = static_cast<Kotek::kun_core eInputType>(type);
+	KUN_KOTEK kun_core eInputType input = static_cast<KUN_KOTEK kun_core eInputType>(type);
 
 	switch (input)
 	{

@@ -6,20 +6,20 @@ KOTEK_BEGIN_NAMESPACE_RENDER_BGFX
 ktkRenderSwapchain::ktkRenderSwapchain(void) {}
 ktkRenderSwapchain::~ktkRenderSwapchain(void) {}
 
-void ktkRenderSwapchain::Initialize(Core::ktkIRenderDevice* p_render_device) {}
+void ktkRenderSwapchain::Initialize(KUN_CORE ktkIRenderDevice* p_render_device) {}
 
-void ktkRenderSwapchain::Shutdown(Core::ktkIRenderDevice* p_render_device) {}
+void ktkRenderSwapchain::Shutdown(KUN_CORE ktkIRenderDevice* p_render_device) {}
 
 void ktkRenderSwapchain::Resize(
-	Core::ktkIRenderDevice* p_render_device, int width, int height,
+	KUN_CORE ktkIRenderDevice* p_render_device, int width, int height,
 	bool vsync)
 {
 	::bgfx::reset(static_cast<uint32_t>(width), static_cast<uint32_t>(height),
 		vsync ? BGFX_RESET_VSYNC : 0);
 }
 
-void ktkRenderSwapchain::Present(Core::ktkMainManager* p_main_manager,
-	Core::ktkIRenderDevice* p_render_device)
+void ktkRenderSwapchain::Present(KUN_CORE ktkMainManager* p_main_manager,
+	KUN_CORE ktkIRenderDevice* p_render_device)
 {
 	::bgfx::frame();
 }

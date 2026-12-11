@@ -83,7 +83,7 @@ bool ktkConsole::Parse_ConsoleCommandAsString(
 			while (!funcName.empty() && is_ws(funcName.back()))
 				funcName.remove_suffix(1);
 
-			constexpr size_t _kFunctionNameLengthString =
+			const size_t _kFunctionNameLengthString =
 				sizeof(result.function_name) / sizeof(result.function_name[0]);
 
 			if (funcName.size() >= _kFunctionNameLengthString)

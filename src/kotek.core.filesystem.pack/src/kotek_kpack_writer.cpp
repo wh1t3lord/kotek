@@ -11,8 +11,11 @@ KOTEK_BEGIN_NAMESPACE_CORE
 
 namespace
 {
-	constexpr kun_ktk size_t k_kpack_header_size = 20;
-	constexpr kun_ktk size_t k_kpack_entry_record_size = 45;
+	enum
+	{
+		k_kpack_header_size = 20,
+		k_kpack_entry_record_size = 45
+	};
 
 	void kpack_encode_u32(kun_ktk uint8_t* p, kun_ktk uint32_t v) noexcept
 	{
@@ -312,7 +315,7 @@ bool kpack_write_file(
 			kpack_write_entry_state_t& state = p_states[i];
 
 			// align the entry's data span to 4 KB
-			const kun_ktk int64_t position = _ftelli64(p_file);
+			const kun_ktk int64_t position = kpack_tell_file(p_file);
 
 			if (position < 0)
 			{
@@ -465,7 +468,7 @@ bool kpack_write_file(
 
 		// patch the tables in place
 		{
-			if (_fseeki64(p_file, k_kpack_header_size, SEEK_SET) != 0)
+			if (kpack_seek_file(p_file, k_kpack_header_size, SEEK_SET) != 0)
 			{
 				KOTEK_MESSAGE_ERROR(
 					"kpack writer: failed to seek back for the entry "
@@ -512,7 +515,7 @@ bool kpack_write_file(
 				if (state.block_count == 0)
 					continue;
 
-				if (_fseeki64(
+				if (kpack_seek_file(
 						p_file,
 						static_cast<kun_ktk int64_t>(
 							state.block_table_offset

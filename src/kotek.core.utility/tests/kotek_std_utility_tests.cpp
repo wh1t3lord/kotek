@@ -1,8 +1,12 @@
 ﻿#include "../include/kotek_core_utility.h"
 #include <kotek.core.defines.static.tests/include/kotek_core_defines_static_tests.h>
 #include <kotek.core.defines_dependent.text/include/kotek_core_defines_dependent_text.h>
-#include <kotek.core.defines_dependent.message\include\kotek_core_defines_dependent_message.h>
+#include <kotek.core.defines_dependent.message/include/kotek_core_defines_dependent_message.h>
 #include <gtest/gtest.h>
+
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	#include <pthread.h>
+#endif
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
@@ -22,13 +26,24 @@ bool noexceptFunc() noexcept
 	return true;
 }
 
-TEST(Utility, thread_naming) 
+TEST(Utility, thread_naming)
 {
-	std::thread kek([] {
-		kun_ktk set_thread_name("kek");	
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	char name[16] = {};
+	int status = 0;
+#endif
+	std::thread kek([&] {
+		kun_ktk set_thread_name("kek");
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+		status = ::pthread_getname_np(::pthread_self(), name, sizeof(name));
+#endif
 	});
 
 	kek.join();
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	EXPECT_EQ(status, 0);
+	EXPECT_STREQ(name, "kek");
+#endif
 }
 
 TEST(Utility, function_traits)

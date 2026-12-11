@@ -10,9 +10,9 @@ namespace
 {
 	/// \~english the seam usage bits -> NRI buffer usage bits
 	::nri::BufferUsageBits map_buffer_usage(
-		Core::eRenderGeometryBufferUsage usage) noexcept
+		KUN_CORE eRenderGeometryBufferUsage usage) noexcept
 	{
-		using eUsage = Core::eRenderGeometryBufferUsage;
+		using eUsage = KUN_CORE eRenderGeometryBufferUsage;
 
 		::nri::BufferUsageBits result = ::nri::BufferUsageBits::NONE;
 
@@ -44,9 +44,9 @@ namespace
 	/// invalid there), upload heap otherwise (the B3b Upload_Buffer
 	/// contract)
 	::nri::MemoryLocation select_memory_location(
-		Core::eRenderGeometryBufferUsage usage) noexcept
+		KUN_CORE eRenderGeometryBufferUsage usage) noexcept
 	{
-		using eUsage = Core::eRenderGeometryBufferUsage;
+		using eUsage = KUN_CORE eRenderGeometryBufferUsage;
 
 		if ((usage & eUsage::kReadback) == eUsage::kReadback)
 			return ::nri::MemoryLocation::HOST_READBACK;
@@ -59,15 +59,15 @@ namespace
 
 	/// \~english the seam vertex formats -> NRI formats (v1 set)
 	::nri::Format map_vertex_format(
-		Core::eRenderGeometryVertexFormat format) noexcept
+		KUN_CORE eRenderGeometryVertexFormat format) noexcept
 	{
 		switch (format)
 		{
-		case Core::eRenderGeometryVertexFormat::kFloat3:
+		case KUN_CORE eRenderGeometryVertexFormat::kFloat3:
 			return ::nri::Format::RGB32_SFLOAT;
-		case Core::eRenderGeometryVertexFormat::kFloat4:
+		case KUN_CORE eRenderGeometryVertexFormat::kFloat4:
 			return ::nri::Format::RGBA32_SFLOAT;
-		case Core::eRenderGeometryVertexFormat::kUint1:
+		case KUN_CORE eRenderGeometryVertexFormat::kUint1:
 			return ::nri::Format::R32_UINT;
 		default:
 			break;
@@ -81,13 +81,13 @@ namespace
 
 	/// \~english the seam color formats -> NRI formats (v1 set)
 	::nri::Format map_color_format(
-		Core::eRenderGeometryColorFormat format) noexcept
+		KUN_CORE eRenderGeometryColorFormat format) noexcept
 	{
 		switch (format)
 		{
-		case Core::eRenderGeometryColorFormat::kRGBA8Unorm:
+		case KUN_CORE eRenderGeometryColorFormat::kRGBA8Unorm:
 			return ::nri::Format::RGBA8_UNORM;
-		case Core::eRenderGeometryColorFormat::kR32Uint:
+		case KUN_CORE eRenderGeometryColorFormat::kR32Uint:
 			return ::nri::Format::R32_UINT;
 		default:
 			break;
@@ -100,13 +100,13 @@ namespace
 	}
 
 	::nri::Format map_depth_format(
-		Core::eRenderGeometryDepthFormat format) noexcept
+		KUN_CORE eRenderGeometryDepthFormat format) noexcept
 	{
 		switch (format)
 		{
-		case Core::eRenderGeometryDepthFormat::kD32Float:
+		case KUN_CORE eRenderGeometryDepthFormat::kD32Float:
 			return ::nri::Format::D32_SFLOAT;
-		case Core::eRenderGeometryDepthFormat::kNone:
+		case KUN_CORE eRenderGeometryDepthFormat::kNone:
 			return ::nri::Format::UNKNOWN;
 		default:
 			break;
@@ -128,7 +128,7 @@ ktkRenderGeometryManager::~ktkRenderGeometryManager(void)
 }
 
 void ktkRenderGeometryManager::Initialize(
-	Core::ktkIRenderDevice* p_render_device)
+	KUN_CORE ktkIRenderDevice* p_render_device)
 {
 	this->m_p_device =
 		dynamic_cast<ktkRenderDevice*>(p_render_device);
@@ -270,9 +270,9 @@ void ktkRenderGeometryManager::Shutdown(void)
 	this->m_p_device = nullptr;
 }
 
-Core::ktkRenderGeometryBufferHandle
+KUN_CORE ktkRenderGeometryBufferHandle
 	ktkRenderGeometryManager::Create_Buffer(kun_ktk uint64_t size_bytes,
-		Core::eRenderGeometryBufferUsage usage)
+		KUN_CORE eRenderGeometryBufferUsage usage)
 {
 	if (this->m_p_device == nullptr || size_bytes == 0)
 	{
@@ -280,7 +280,7 @@ Core::ktkRenderGeometryBufferHandle
 			"[nri] geometry Create_Buffer: no device or a zero size — "
 			"invalid handle returned");
 
-		return Core::kInvalidRenderGeometryBufferHandle;
+		return KUN_CORE kInvalidRenderGeometryBufferHandle;
 	}
 
 	const ::nri::CoreInterface& core =
@@ -302,7 +302,7 @@ Core::ktkRenderGeometryBufferHandle
 			"[nri] geometry Create_Buffer({} B) failed, result={}",
 			size_bytes, static_cast<int>(result));
 
-		return Core::kInvalidRenderGeometryBufferHandle;
+		return KUN_CORE kInvalidRenderGeometryBufferHandle;
 	}
 
 	// HOST_UPLOAD: the synchronous Upload_Buffer contract (a Map/memcpy
@@ -328,7 +328,7 @@ Core::ktkRenderGeometryBufferHandle
 
 		core.DestroyBuffer(p_buffer);
 
-		return Core::kInvalidRenderGeometryBufferHandle;
+		return KUN_CORE kInvalidRenderGeometryBufferHandle;
 	}
 
 	::nri::BindBufferMemoryDesc bind_desc{};
@@ -347,7 +347,7 @@ Core::ktkRenderGeometryBufferHandle
 		core.FreeMemory(p_memory);
 		core.DestroyBuffer(p_buffer);
 
-		return Core::kInvalidRenderGeometryBufferHandle;
+		return KUN_CORE kInvalidRenderGeometryBufferHandle;
 	}
 
 	const kun_ktk uint32_t handle =
@@ -363,7 +363,7 @@ Core::ktkRenderGeometryBufferHandle
 		core.FreeMemory(p_memory);
 		core.DestroyBuffer(p_buffer);
 
-		return Core::kInvalidRenderGeometryBufferHandle;
+		return KUN_CORE kInvalidRenderGeometryBufferHandle;
 	}
 
 	// the memory-location side table (Upload_Buffer / Read_Buffer guard
@@ -375,15 +375,15 @@ Core::ktkRenderGeometryBufferHandle
 	return handle;
 }
 
-Core::ktkRenderGeometryTextureHandle
+KUN_CORE ktkRenderGeometryTextureHandle
 ktkRenderGeometryManager::Create_Texture(
-	const Core::ktkRenderGeometryTextureDesc& desc)
+	const KUN_CORE ktkRenderGeometryTextureDesc& desc)
 {
 	if (this->m_p_device == nullptr || desc.m_width == 0 || desc.m_height == 0)
-		return Core::kInvalidRenderGeometryTextureHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureHandle;
 
 	const bool is_depth =
-		desc.m_depth_format != Core::eRenderGeometryDepthFormat::kNone;
+		desc.m_depth_format != KUN_CORE eRenderGeometryDepthFormat::kNone;
 	::nri::TextureDesc texture_desc{};
 	texture_desc.type = ::nri::TextureType::TEXTURE_2D;
 	texture_desc.usage = is_depth
@@ -404,7 +404,7 @@ ktkRenderGeometryManager::Create_Texture(
 	{
 		KOTEK_MESSAGE_ERROR("[nri] geometry Create_Texture failed, result={}",
 			static_cast<int>(result));
-		return Core::kInvalidRenderGeometryTextureHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureHandle;
 	}
 
 	::nri::MemoryDesc memory_desc{};
@@ -421,7 +421,7 @@ ktkRenderGeometryManager::Create_Texture(
 	if (result != ::nri::Result::SUCCESS || p_memory == nullptr)
 	{
 		core.DestroyTexture(p_texture);
-		return Core::kInvalidRenderGeometryTextureHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureHandle;
 	}
 
 	::nri::BindTextureMemoryDesc bind_desc{};
@@ -434,7 +434,7 @@ ktkRenderGeometryManager::Create_Texture(
 	{
 		core.FreeMemory(p_memory);
 		core.DestroyTexture(p_texture);
-		return Core::kInvalidRenderGeometryTextureHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureHandle;
 	}
 
 	const kun_ktk uint32_t handle =
@@ -444,14 +444,14 @@ ktkRenderGeometryManager::Create_Texture(
 	{
 		core.FreeMemory(p_memory);
 		core.DestroyTexture(p_texture);
-		return Core::kInvalidRenderGeometryTextureHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureHandle;
 	}
 
 	return handle;
 }
 
 void ktkRenderGeometryManager::Destroy_Texture(
-	Core::ktkRenderGeometryTextureHandle handle)
+	KUN_CORE ktkRenderGeometryTextureHandle handle)
 {
 	ktkRenderGeometrySlot* p_slot = this->m_textures.resolve(handle);
 
@@ -472,17 +472,17 @@ void ktkRenderGeometryManager::Destroy_Texture(
 	this->m_textures.free(handle);
 }
 
-Core::ktkRenderGeometryTextureViewHandle
+KUN_CORE ktkRenderGeometryTextureViewHandle
 ktkRenderGeometryManager::Create_Texture_View(
-	const Core::ktkRenderGeometryTextureViewDesc& desc)
+	const KUN_CORE ktkRenderGeometryTextureViewDesc& desc)
 {
 	if (this->m_p_device == nullptr)
-		return Core::kInvalidRenderGeometryTextureViewHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureViewHandle;
 
 	::nri::Texture* p_texture = this->Get_NRI_Texture(desc.m_texture);
 
 	if (!p_texture)
-		return Core::kInvalidRenderGeometryTextureViewHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureViewHandle;
 
 	::nri::TextureViewDesc view_desc{};
 	view_desc.texture = p_texture;
@@ -491,20 +491,20 @@ ktkRenderGeometryManager::Create_Texture_View(
 
 	switch (desc.m_type)
 	{
-	case Core::eRenderGeometryTextureViewType::kShaderResource:
+	case KUN_CORE eRenderGeometryTextureViewType::kShaderResource:
 		view_desc.type = ::nri::TextureView::TEXTURE;
 		view_desc.format = map_color_format(desc.m_color_format);
 		break;
-	case Core::eRenderGeometryTextureViewType::kRenderTarget:
+	case KUN_CORE eRenderGeometryTextureViewType::kRenderTarget:
 		view_desc.type = ::nri::TextureView::COLOR_ATTACHMENT;
 		view_desc.format = map_color_format(desc.m_color_format);
 		break;
-	case Core::eRenderGeometryTextureViewType::kDepthStencil:
+	case KUN_CORE eRenderGeometryTextureViewType::kDepthStencil:
 		view_desc.type = ::nri::TextureView::DEPTH_STENCIL_ATTACHMENT;
 		view_desc.format = map_depth_format(desc.m_depth_format);
 		break;
 	default:
-		return Core::kInvalidRenderGeometryTextureViewHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureViewHandle;
 	}
 
 	const ::nri::CoreInterface& core = this->m_p_device->Get_CoreInterface();
@@ -513,13 +513,13 @@ ktkRenderGeometryManager::Create_Texture_View(
 		core.CreateTextureView(view_desc, p_view);
 
 	if (result != ::nri::Result::SUCCESS || p_view == nullptr)
-		return Core::kInvalidRenderGeometryTextureViewHandle;
+		return KUN_CORE kInvalidRenderGeometryTextureViewHandle;
 
 	return this->m_texture_views.allocate(p_view, nullptr, 0);
 }
 
 void ktkRenderGeometryManager::Destroy_Texture_View(
-	Core::ktkRenderGeometryTextureViewHandle handle)
+	KUN_CORE ktkRenderGeometryTextureViewHandle handle)
 {
 	ktkRenderGeometrySlot* p_slot = this->m_texture_views.resolve(handle);
 
@@ -536,7 +536,7 @@ void ktkRenderGeometryManager::Destroy_Texture_View(
 }
 
 void ktkRenderGeometryManager::Destroy_Buffer(
-	Core::ktkRenderGeometryBufferHandle handle)
+	KUN_CORE ktkRenderGeometryBufferHandle handle)
 {
 	ktkRenderGeometrySlot* p_slot = this->m_buffers.resolve(handle);
 
@@ -570,7 +570,7 @@ void ktkRenderGeometryManager::Destroy_Buffer(
 }
 
 bool ktkRenderGeometryManager::Upload_Buffer(
-	Core::ktkRenderGeometryBufferHandle handle,
+	KUN_CORE ktkRenderGeometryBufferHandle handle,
 	kun_ktk uint64_t offset_bytes, const void* p_bytes,
 	kun_ktk uint64_t size_bytes)
 {
@@ -631,9 +631,9 @@ bool ktkRenderGeometryManager::Upload_Buffer(
 	return true;
 }
 
-Core::ktkRenderGeometryPipelineHandle
+KUN_CORE ktkRenderGeometryPipelineHandle
 	ktkRenderGeometryManager::Create_Pipeline(
-		const Core::ktkRenderGeometryPipelineDesc& desc)
+		const KUN_CORE ktkRenderGeometryPipelineDesc& desc)
 {
 	if (this->m_p_device == nullptr || desc.m_p_attributes == nullptr ||
 		desc.m_attribute_count == 0 ||
@@ -647,7 +647,7 @@ Core::ktkRenderGeometryPipelineHandle
 			"[nri] geometry Create_Pipeline: invalid description — "
 			"invalid handle returned");
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	const kun_ktk uint32_t total_binding_count =
@@ -658,14 +658,14 @@ Core::ktkRenderGeometryPipelineHandle
 		KOTEK_MESSAGE_ERROR(
 			"[nri] geometry Create_Pipeline: {} total SRV bindings exceed the capacity",
 			total_binding_count);
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 	if (desc.m_structured_buffer_count &&
 		desc.m_p_structured_buffer_strides == nullptr)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[nri] geometry Create_Pipeline: structured bindings need their strides");
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 	for (kun_ktk uint32_t binding = 0;
 		 binding < desc.m_structured_buffer_count; ++binding)
@@ -675,7 +675,7 @@ Core::ktkRenderGeometryPipelineHandle
 			KOTEK_MESSAGE_ERROR(
 				"[nri] geometry Create_Pipeline: structured binding {} has a zero stride",
 				binding);
-			return Core::kInvalidRenderGeometryPipelineHandle;
+			return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 	}
 
@@ -687,7 +687,7 @@ Core::ktkRenderGeometryPipelineHandle
 			"must be a multiple of 4 and <= 256 — invalid handle "
 			"returned", desc.m_push_constant_bytes);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	const ::nri::CoreInterface& core =
@@ -754,7 +754,7 @@ Core::ktkRenderGeometryPipelineHandle
 			"[nri] geometry CreatePipelineLayout failed, result={}",
 			static_cast<int>(result));
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	// the vertex input: the caller's attributes over the single
@@ -765,7 +765,7 @@ Core::ktkRenderGeometryPipelineHandle
 	for (kun_ktk uint32_t index = 0; index < desc.m_attribute_count;
 		 ++index)
 	{
-		const Core::ktkRenderGeometryVertexAttributeDesc& source =
+		const KUN_CORE ktkRenderGeometryVertexAttributeDesc& source =
 			desc.m_p_attributes[index];
 
 		attributes[index].d3d.semanticName = source.m_p_semantic_name;
@@ -807,10 +807,10 @@ Core::ktkRenderGeometryPipelineHandle
 	output_merger.colorNum = 1;
 	output_merger.depthStencilFormat = map_depth_format(desc.m_depth_format);
 	const bool has_depth =
-		desc.m_depth_format != Core::eRenderGeometryDepthFormat::kNone;
+		desc.m_depth_format != KUN_CORE eRenderGeometryDepthFormat::kNone;
 	output_merger.depth.compareOp = !has_depth
 		? ::nri::CompareOp::NONE
-		: (desc.m_depth_compare == Core::eRenderGeometryDepthCompareOp::kEqual
+		: (desc.m_depth_compare == KUN_CORE eRenderGeometryDepthCompareOp::kEqual
 				? ::nri::CompareOp::EQUAL
 				: ::nri::CompareOp::LESS);
 	output_merger.depth.write = has_depth && desc.m_depth_write;
@@ -856,7 +856,7 @@ Core::ktkRenderGeometryPipelineHandle
 
 		core.DestroyPipelineLayout(p_layout);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	const kun_ktk uint32_t handle = this->m_pipelines.allocate(
@@ -872,7 +872,7 @@ Core::ktkRenderGeometryPipelineHandle
 		core.DestroyPipeline(p_pipeline);
 		core.DestroyPipelineLayout(p_layout);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	if (total_binding_count)
@@ -901,7 +901,7 @@ Core::ktkRenderGeometryPipelineHandle
 				this->m_pipelines.free(handle);
 				core.DestroyPipeline(p_pipeline);
 				core.DestroyPipelineLayout(p_layout);
-				return Core::kInvalidRenderGeometryPipelineHandle;
+				return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 			}
 		}
 
@@ -927,7 +927,7 @@ Core::ktkRenderGeometryPipelineHandle
 			this->m_pipelines.free(handle);
 			core.DestroyPipeline(p_pipeline);
 			core.DestroyPipelineLayout(p_layout);
-			return Core::kInvalidRenderGeometryPipelineHandle;
+			return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 	}
 
@@ -935,7 +935,7 @@ Core::ktkRenderGeometryPipelineHandle
 }
 
 void ktkRenderGeometryManager::Destroy_Pipeline(
-	Core::ktkRenderGeometryPipelineHandle handle)
+	KUN_CORE ktkRenderGeometryPipelineHandle handle)
 {
 	ktkRenderGeometrySlot* p_slot = this->m_pipelines.resolve(handle);
 
@@ -1011,9 +1011,9 @@ void ktkRenderGeometryManager::Destroy_Pipeline(
 	this->m_pipelines.free(handle);
 }
 
-Core::ktkRenderGeometryPipelineHandle
+KUN_CORE ktkRenderGeometryPipelineHandle
 	ktkRenderGeometryManager::Create_Compute_Pipeline(
-		const Core::ktkRenderGeometryComputePipelineDesc& desc)
+		const KUN_CORE ktkRenderGeometryComputePipelineDesc& desc)
 {
 	if (this->m_p_device == nullptr ||
 		desc.m_compute_shader.m_p_bytecode == nullptr ||
@@ -1026,7 +1026,7 @@ Core::ktkRenderGeometryPipelineHandle
 			"(device/shape/bindings {}) — invalid handle returned",
 			desc.m_storage_buffer_count);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	if ((desc.m_push_constant_bytes % 4u) != 0u ||
@@ -1037,7 +1037,7 @@ Core::ktkRenderGeometryPipelineHandle
 			"{} must be a multiple of 4 and <= 256 — invalid handle "
 			"returned", desc.m_push_constant_bytes);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	const ::nri::CoreInterface& core =
@@ -1075,7 +1075,7 @@ Core::ktkRenderGeometryPipelineHandle
 				"[nri] geometry CreateDescriptorPool failed, result={}",
 				static_cast<int>(result));
 
-			return Core::kInvalidRenderGeometryPipelineHandle;
+			return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 		}
 	}
 
@@ -1141,7 +1141,7 @@ Core::ktkRenderGeometryPipelineHandle
 			"[nri] geometry CreatePipelineLayout (compute) failed, "
 			"result={}", static_cast<int>(result));
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	::nri::ShaderDesc shader{};
@@ -1168,7 +1168,7 @@ Core::ktkRenderGeometryPipelineHandle
 
 		core.DestroyPipelineLayout(p_layout);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	const kun_ktk uint32_t handle = this->m_pipelines.allocate(
@@ -1184,7 +1184,7 @@ Core::ktkRenderGeometryPipelineHandle
 		core.DestroyPipeline(p_pipeline);
 		core.DestroyPipelineLayout(p_layout);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	// the pipeline's descriptor set from the manager pool
@@ -1208,14 +1208,14 @@ Core::ktkRenderGeometryPipelineHandle
 		core.DestroyPipeline(p_pipeline);
 		core.DestroyPipelineLayout(p_layout);
 
-		return Core::kInvalidRenderGeometryPipelineHandle;
+		return KUN_CORE kInvalidRenderGeometryPipelineHandle;
 	}
 
 	return handle;
 }
 
 bool ktkRenderGeometryManager::Read_Buffer(
-	Core::ktkRenderGeometryBufferHandle handle,
+	KUN_CORE ktkRenderGeometryBufferHandle handle,
 	kun_ktk uint64_t offset_bytes, void* p_destination,
 	kun_ktk uint64_t size_bytes)
 {
@@ -1276,7 +1276,7 @@ bool ktkRenderGeometryManager::Read_Buffer(
 }
 
 ::nri::Buffer* ktkRenderGeometryManager::Get_NRI_Buffer(
-	Core::ktkRenderGeometryBufferHandle handle) noexcept
+	KUN_CORE ktkRenderGeometryBufferHandle handle) noexcept
 {
 	ktkRenderGeometrySlot* p_slot = this->m_buffers.resolve(handle);
 
@@ -1285,21 +1285,21 @@ bool ktkRenderGeometryManager::Read_Buffer(
 }
 
 ::nri::Texture* ktkRenderGeometryManager::Get_NRI_Texture(
-	Core::ktkRenderGeometryTextureHandle handle) noexcept
+	KUN_CORE ktkRenderGeometryTextureHandle handle) noexcept
 {
 	ktkRenderGeometrySlot* p_slot = this->m_textures.resolve(handle);
 	return p_slot ? static_cast<::nri::Texture*>(p_slot->m_p_object) : nullptr;
 }
 
 ::nri::Descriptor* ktkRenderGeometryManager::Get_NRI_Texture_View(
-	Core::ktkRenderGeometryTextureViewHandle handle) noexcept
+	KUN_CORE ktkRenderGeometryTextureViewHandle handle) noexcept
 {
 	ktkRenderGeometrySlot* p_slot = this->m_texture_views.resolve(handle);
 	return p_slot ? static_cast<::nri::Descriptor*>(p_slot->m_p_object) : nullptr;
 }
 
 ::nri::Pipeline* ktkRenderGeometryManager::Get_NRI_Pipeline(
-	Core::ktkRenderGeometryPipelineHandle handle) noexcept
+	KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept
 {
 	ktkRenderGeometrySlot* p_slot = this->m_pipelines.resolve(handle);
 
@@ -1308,7 +1308,7 @@ bool ktkRenderGeometryManager::Read_Buffer(
 }
 
 ::nri::PipelineLayout* ktkRenderGeometryManager::Get_NRI_Pipeline_Layout(
-	Core::ktkRenderGeometryPipelineHandle handle) noexcept
+	KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept
 {
 	ktkRenderGeometrySlot* p_slot = this->m_pipelines.resolve(handle);
 
@@ -1319,7 +1319,7 @@ bool ktkRenderGeometryManager::Read_Buffer(
 
 kun_ktk uint32_t
 	ktkRenderGeometryManager::Get_Pipeline_Push_Constant_Bytes(
-		Core::ktkRenderGeometryPipelineHandle handle) const noexcept
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept
 {
 	const ktkRenderGeometrySlot* p_slot =
 		this->m_pipelines.resolve(handle);
@@ -1329,7 +1329,7 @@ kun_ktk uint32_t
 }
 
 bool ktkRenderGeometryManager::Is_Buffer_Range_Valid(
-	Core::ktkRenderGeometryBufferHandle handle,
+	KUN_CORE ktkRenderGeometryBufferHandle handle,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes) const noexcept
 {
 	return this->m_buffers.is_range_valid(handle, offset_bytes, size_bytes);
@@ -1337,7 +1337,7 @@ bool ktkRenderGeometryManager::Is_Buffer_Range_Valid(
 
 ::nri::DescriptorSet*
 	ktkRenderGeometryManager::Get_NRI_Compute_Descriptor_Set(
-		Core::ktkRenderGeometryPipelineHandle handle) noexcept
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept
 {
 	if (this->Is_Compute_Pipeline(handle) == false)
 		return nullptr;
@@ -1354,7 +1354,7 @@ bool ktkRenderGeometryManager::Is_Buffer_Range_Valid(
 
 ::nri::DescriptorSet*
 ktkRenderGeometryManager::Get_NRI_Graphics_Descriptor_Set(
-	Core::ktkRenderGeometryPipelineHandle handle) noexcept
+	KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept
 {
 	if (this->m_pipelines.resolve(handle) == nullptr)
 		return nullptr;
@@ -1364,9 +1364,9 @@ ktkRenderGeometryManager::Get_NRI_Graphics_Descriptor_Set(
 }
 
 bool ktkRenderGeometryManager::Update_Graphics_Binding(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryTextureViewHandle view) noexcept
+	KUN_CORE ktkRenderGeometryTextureViewHandle view) noexcept
 {
 	if (binding_index >= KOTEK_DEF_RENDER_NRI_GEOMETRY_MAX_GRAPHICS_BINDINGS ||
 		this->m_pipelines.resolve(pipeline) == nullptr)
@@ -1379,9 +1379,9 @@ bool ktkRenderGeometryManager::Update_Graphics_Binding(
 }
 
 bool ktkRenderGeometryManager::Update_Graphics_Structured_Binding(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 	kun_ktk uint32_t structure_stride,
 	kun_ktk uint32_t& out_range_index) noexcept
@@ -1409,7 +1409,7 @@ bool ktkRenderGeometryManager::Update_Graphics_Structured_Binding(
 }
 
 bool ktkRenderGeometryManager::Is_Graphics_Binding_Complete(
-	Core::ktkRenderGeometryPipelineHandle handle) const noexcept
+	KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept
 {
 	if (this->m_pipelines.resolve(handle) == nullptr)
 		return false;
@@ -1422,7 +1422,7 @@ bool ktkRenderGeometryManager::Is_Graphics_Binding_Complete(
 }
 
 void ktkRenderGeometryManager::Set_Graphics_Binding_View(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index, void* p_view) noexcept
 {
 	if (binding_index >= KOTEK_DEF_RENDER_NRI_GEOMETRY_MAX_GRAPHICS_BINDINGS ||
@@ -1436,7 +1436,7 @@ void ktkRenderGeometryManager::Set_Graphics_Binding_View(
 }
 
 void* ktkRenderGeometryManager::Get_Graphics_Binding_View(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index) const noexcept
 {
 	if (binding_index >= KOTEK_DEF_RENDER_NRI_GEOMETRY_MAX_GRAPHICS_BINDINGS ||
@@ -1450,7 +1450,7 @@ void* ktkRenderGeometryManager::Get_Graphics_Binding_View(
 }
 
 bool ktkRenderGeometryManager::Is_Compute_Pipeline(
-	Core::ktkRenderGeometryPipelineHandle handle) const noexcept
+	KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept
 {
 	if (this->m_pipelines.resolve(handle) == nullptr)
 		return false;
@@ -1460,8 +1460,8 @@ bool ktkRenderGeometryManager::Is_Compute_Pipeline(
 }
 
 bool ktkRenderGeometryManager::Update_Compute_Binding(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
-	kun_ktk uint32_t binding_index, Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
+	kun_ktk uint32_t binding_index, KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 	kun_ktk uint32_t structure_stride) noexcept
 {
@@ -1477,7 +1477,7 @@ bool ktkRenderGeometryManager::Update_Compute_Binding(
 }
 
 bool ktkRenderGeometryManager::Is_Compute_Binding_Complete(
-	Core::ktkRenderGeometryPipelineHandle handle) const noexcept
+	KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept
 {
 	if (this->m_pipelines.resolve(handle) == nullptr)
 		return false;
@@ -1490,7 +1490,7 @@ bool ktkRenderGeometryManager::Is_Compute_Binding_Complete(
 }
 
 void ktkRenderGeometryManager::Set_Compute_Binding_View(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index, void* p_view) noexcept
 {
 	if (binding_index >= k_max_compute_bindings ||
@@ -1504,7 +1504,7 @@ void ktkRenderGeometryManager::Set_Compute_Binding_View(
 }
 
 void* ktkRenderGeometryManager::Get_Compute_Binding_View(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index) const noexcept
 {
 	if (binding_index >= k_max_compute_bindings ||
@@ -1518,7 +1518,7 @@ void* ktkRenderGeometryManager::Get_Compute_Binding_View(
 }
 
 bool ktkRenderGeometryManager::Is_Compute_Binding_Read_Only(
-	Core::ktkRenderGeometryPipelineHandle pipeline,
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 	kun_ktk uint32_t binding_index) const noexcept
 {
 	if (binding_index >= k_max_compute_bindings ||

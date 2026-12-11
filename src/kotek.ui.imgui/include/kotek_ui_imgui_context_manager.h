@@ -39,8 +39,8 @@ public:
 	void Shutdown(void) override;
 
 private:
-	static constexpr kun_ktk size_t _kMaxContexts = 16;
-	static constexpr kun_ktk size_t _kMaxNameLength = 64;
+	static const kun_ktk size_t _kMaxContexts = 16;
+	static const kun_ktk size_t _kMaxNameLength = 64;
 
 	struct context_entry_t
 	{

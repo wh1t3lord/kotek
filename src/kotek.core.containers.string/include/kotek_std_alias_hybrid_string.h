@@ -117,7 +117,7 @@ public:
 
 	template <class StringViewLike,
 		typename = std::enable_if_t<
-			!is_hybrid_string_v<std::decay_t<StringViewLike>> &&
+			!_kotek_hstr_is_hybrid_string_v<std::decay_t<StringViewLike>> &&
 			std::is_convertible_v<const StringViewLike&, container_view_type>>>
 	hybrid_string(const StringViewLike& t, size_type pos, size_type count) :
 		mem{t, pos, count}
@@ -127,10 +127,10 @@ public:
 	// hybrid_string(const hybrid_string& other);
 	// hybrid_string(hybrid_string&& other) noexcept;
 
-	template <typename TypeOther, std::size_t Size, bool Realloc,
-		typename = std::enable_if_t<(ElementCount >= Size || Realloc == true) &&
+	template <typename TypeOther, std::size_t Size, bool ReallocOther,
+		typename = std::enable_if_t<(ElementCount >= Size || ReallocOther == true) &&
 			std::is_same_v<Type, TypeOther>>>
-	hybrid_string(hybrid_string<TypeOther, Size, Realloc>&& other) noexcept :
+	hybrid_string(hybrid_string<TypeOther, Size, ReallocOther>&& other) noexcept :
 		mem{other}
 	{
 	}
@@ -141,10 +141,10 @@ public:
 
 	// Deleted constructor for invalid sizes
 
-	template <typename TypeOther, std::size_t Size, bool Realloc,
-		typename = std::enable_if_t<(ElementCount >= Size || Realloc == true) &&
+	template <typename TypeOther, std::size_t Size, bool ReallocOther,
+		typename = std::enable_if_t<(ElementCount >= Size || ReallocOther == true) &&
 			std::is_same_v<Type, TypeOther>>>
-	hybrid_string(const hybrid_string<TypeOther, Size, Realloc>& other) :
+	hybrid_string(const hybrid_string<TypeOther, Size, ReallocOther>& other) :
 		mem{other}
 	{
 	}
@@ -230,7 +230,7 @@ public:
 	template <class StringViewLike>
 	size_type find(const StringViewLike& t, size_type pos = 0) const noexcept
 	{
-		return mem.con.find<StringViewLike>(t, pos);
+		return mem.con.template find<StringViewLike>(t, pos);
 	}
 
 	size_type rfind(
@@ -264,7 +264,7 @@ public:
 	size_type rfind(const StringViewLike& t,
 		size_type pos = container_type::npos) const noexcept
 	{
-		return mem.con.rfind<StringViewLike>(t, pos);
+		return mem.con.template rfind<StringViewLike>(t, pos);
 	}
 
 	size_type find_first_of(const hybrid_string& istr, size_type pos = 0) const
@@ -296,7 +296,7 @@ public:
 	size_type find_first_of(
 		const StringViewLike& t, size_type pos = 0) const noexcept
 	{
-		return mem.con.find_first_of<StringViewLike>(t, pos);
+		return mem.con.template find_first_of<StringViewLike>(t, pos);
 	}
 
 	size_type find_first_not_of(
@@ -331,7 +331,7 @@ public:
 	size_type find_first_not_of(
 		const StringViewLike& t, size_type pos = 0) const noexcept
 	{
-		return mem.con.find_first_not_of<StringViewLike>(t, pos);
+		return mem.con.template find_first_not_of<StringViewLike>(t, pos);
 	}
 
 	size_type find_last_of(
@@ -366,7 +366,7 @@ public:
 	size_type find_last_of(const StringViewLike& t,
 		size_type pos = container_type::npos) const noexcept
 	{
-		return mem.con.find_last_of<StringViewLike>(t, pos);
+		return mem.con.template find_last_of<StringViewLike>(t, pos);
 	}
 
 	size_type find_last_not_of(
@@ -403,7 +403,7 @@ public:
 	size_type find_last_not_of(const StringViewLike& t,
 		size_type pos = container_type::npos) const noexcept
 	{
-		return mem.con.find_last_not_of<StringViewLike>(t, pos);
+		return mem.con.template find_last_not_of<StringViewLike>(t, pos);
 	}
 
 	// non-const
@@ -437,7 +437,7 @@ public:
 	template <class SV>
 	hybrid_string& append(const SV& t)
 	{
-		mem.con.append<SV>(t);
+		mem.con.template append<SV>(t);
 		return *this;
 	}
 
@@ -445,7 +445,7 @@ public:
 	hybrid_string& append(
 		const SV& t, size_type pos, size_type count = container_type::npos)
 	{
-		mem.con.append<SV>(t, pos, count);
+		mem.con.template append<SV>(t, pos, count);
 		return *this;
 	}
 
@@ -478,7 +478,7 @@ public:
 	template <class InputIt>
 	hybrid_string& append(InputIt first, InputIt last)
 	{
-		mem.con.append<InputIt>(first, last);
+		mem.con.template append<InputIt>(first, last);
 		return *this;
 	}
 
@@ -590,7 +590,7 @@ public:
 			std::is_convertible_v<const StringViewLike&, container_view_type>>>
 	hybrid_string& operator=(const StringViewLike& t)
 	{
-		mem.con.operator= <StringViewLike>(t);
+		mem.con.template operator=<StringViewLike>(t);
 		return *this;
 	}
 
@@ -716,12 +716,12 @@ private:
 			}
 		}
 
-		template <typename TypeOther, std::size_t Size, bool Realloc,
+		template <typename TypeOther, std::size_t Size, bool ReallocOther,
 			typename =
-				std::enable_if_t<(ElementCount >= Size || Realloc == true) &&
+				std::enable_if_t<(ElementCount >= Size || ReallocOther == true) &&
 					std::is_same_v<Type, TypeOther>>>
 		layout_prealloc_t(
-			hybrid_string<TypeOther, Size, Realloc>&& other) noexcept :
+			hybrid_string<TypeOther, Size, ReallocOther>&& other) noexcept :
 			pool{(ElementCount == 0) ? nullptr : buf,
 				(ElementCount == 0) ? 0 : _kotek_hstr_Size,
 				Realloc ? std::pmr::get_default_resource()
@@ -747,12 +747,12 @@ private:
 			}
 		}
 
-		template <typename TypeOther, std::size_t Size, bool Realloc,
+		template <typename TypeOther, std::size_t Size, bool ReallocOther,
 			typename =
-				std::enable_if_t<(ElementCount >= Size || Realloc == true) &&
+				std::enable_if_t<(ElementCount >= Size || ReallocOther == true) &&
 					std::is_same_v<Type, TypeOther>>>
 		layout_prealloc_t(
-			const hybrid_string<TypeOther, Size, Realloc>& other) :
+			const hybrid_string<TypeOther, Size, ReallocOther>& other) :
 			pool{(ElementCount == 0) ? nullptr : buf,
 				(ElementCount == 0) ? 0 : _kotek_hstr_Size,
 				Realloc ? std::pmr::get_default_resource()
@@ -839,12 +839,12 @@ private:
 		{
 		}
 
-		template <typename TypeOther, std::size_t Size, bool Realloc,
+		template <typename TypeOther, std::size_t Size, bool ReallocOther,
 			typename =
-				std::enable_if_t<(ElementCount >= Size || Realloc == true) &&
+				std::enable_if_t<(ElementCount >= Size || ReallocOther == true) &&
 					std::is_same_v<Type, TypeOther>>>
 		layout_no_prealloc_t(
-			hybrid_string<TypeOther, Size, Realloc>&& other) noexcept :
+			hybrid_string<TypeOther, Size, ReallocOther>&& other) noexcept :
 			con{std::move(other.container_move_out())}
 		{
 		}
@@ -854,12 +854,12 @@ private:
 		{
 		}
 
-		template <typename TypeOther, std::size_t Size, bool Realloc,
+		template <typename TypeOther, std::size_t Size, bool ReallocOther,
 			typename =
-				std::enable_if_t<(ElementCount >= Size || Realloc == true) &&
+				std::enable_if_t<(ElementCount >= Size || ReallocOther == true) &&
 					std::is_same_v<Type, TypeOther>>>
 		layout_no_prealloc_t(
-			const hybrid_string<TypeOther, Size, Realloc>& other) :
+			const hybrid_string<TypeOther, Size, ReallocOther>& other) :
 			con{other.container()}
 		{
 		}

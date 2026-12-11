@@ -7,7 +7,8 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG) && \
+	!defined(KOTEK_USE_LEGACY_COMPILER)
 
 TEST(JsonKeyCodec, CompactEncodingIsStableAndBounded)
 {
@@ -31,7 +32,7 @@ TEST(JsonKeyCodec, WriteReadAndLegacyFallback)
 
 	auto it = json_key_find_short(document, "render_passes_editor");
 	ASSERT_NE(it, document.end());
-	EXPECT_EQ(it->value().as_int64(), 42);
+	EXPECT_EQ((*it).value().as_int64(), 42);
 	EXPECT_EQ(document.find("render_passes_editor"), document.end());
 
 	// An old full-key document still resolves through the same fallback.

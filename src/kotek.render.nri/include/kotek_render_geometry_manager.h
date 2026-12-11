@@ -1,7 +1,7 @@
 #pragma once
 
 /// \file kotek_render_geometry_manager.h
-/// \~english the NRI implementation of Core::ktkIRenderGeometryManager
+/// \~english the NRI implementation of KUN_CORE ktkIRenderGeometryManager
 /// (task K11 phase 3 / zircon Z24 B3b): the device-level buffer/pipeline
 /// table over the vendored NRI (D3D12). Buffers live in HOST_UPLOAD memory
 /// (the immediate synchronous Upload_Buffer contract — the bytes are
@@ -23,44 +23,44 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
 KOTEK_BEGIN_NAMESPACE_RENDER_NRI
 
-class ktkRenderGeometryManager : public Core::ktkIRenderGeometryManager
+class ktkRenderGeometryManager : public KUN_CORE ktkIRenderGeometryManager
 {
 public:
 	ktkRenderGeometryManager(void);
 	~ktkRenderGeometryManager(void);
 
-	void Initialize(Core::ktkIRenderDevice* p_render_device) override;
+	void Initialize(KUN_CORE ktkIRenderDevice* p_render_device) override;
 	void Shutdown(void) override;
 
-	Core::ktkRenderGeometryBufferHandle Create_Buffer(
+	KUN_CORE ktkRenderGeometryBufferHandle Create_Buffer(
 		kun_ktk uint64_t size_bytes,
-		Core::eRenderGeometryBufferUsage usage) override;
+		KUN_CORE eRenderGeometryBufferUsage usage) override;
 
 	void Destroy_Buffer(
-		Core::ktkRenderGeometryBufferHandle handle) override;
+		KUN_CORE ktkRenderGeometryBufferHandle handle) override;
 
-	Core::ktkRenderGeometryTextureHandle Create_Texture(
-		const Core::ktkRenderGeometryTextureDesc& desc) override;
-	void Destroy_Texture(Core::ktkRenderGeometryTextureHandle handle) override;
-	Core::ktkRenderGeometryTextureViewHandle Create_Texture_View(
-		const Core::ktkRenderGeometryTextureViewDesc& desc) override;
+	KUN_CORE ktkRenderGeometryTextureHandle Create_Texture(
+		const KUN_CORE ktkRenderGeometryTextureDesc& desc) override;
+	void Destroy_Texture(KUN_CORE ktkRenderGeometryTextureHandle handle) override;
+	KUN_CORE ktkRenderGeometryTextureViewHandle Create_Texture_View(
+		const KUN_CORE ktkRenderGeometryTextureViewDesc& desc) override;
 	void Destroy_Texture_View(
-		Core::ktkRenderGeometryTextureViewHandle handle) override;
+		KUN_CORE ktkRenderGeometryTextureViewHandle handle) override;
 
-	bool Upload_Buffer(Core::ktkRenderGeometryBufferHandle handle,
+	bool Upload_Buffer(KUN_CORE ktkRenderGeometryBufferHandle handle,
 		kun_ktk uint64_t offset_bytes, const void* p_bytes,
 		kun_ktk uint64_t size_bytes) override;
 
-	Core::ktkRenderGeometryPipelineHandle Create_Pipeline(
-		const Core::ktkRenderGeometryPipelineDesc& desc) override;
+	KUN_CORE ktkRenderGeometryPipelineHandle Create_Pipeline(
+		const KUN_CORE ktkRenderGeometryPipelineDesc& desc) override;
 
 	void Destroy_Pipeline(
-		Core::ktkRenderGeometryPipelineHandle handle) override;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) override;
 
-	Core::ktkRenderGeometryPipelineHandle Create_Compute_Pipeline(
-		const Core::ktkRenderGeometryComputePipelineDesc& desc) override;
+	KUN_CORE ktkRenderGeometryPipelineHandle Create_Compute_Pipeline(
+		const KUN_CORE ktkRenderGeometryComputePipelineDesc& desc) override;
 
-	bool Read_Buffer(Core::ktkRenderGeometryBufferHandle handle,
+	bool Read_Buffer(KUN_CORE ktkRenderGeometryBufferHandle handle,
 		kun_ktk uint64_t offset_bytes, void* p_destination,
 		kun_ktk uint64_t size_bytes) override;
 
@@ -69,27 +69,27 @@ public:
 	/// foreign handle — the context guards loudly, never dereferences a
 	/// bad handle
 	::nri::Buffer* Get_NRI_Buffer(
-		Core::ktkRenderGeometryBufferHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryBufferHandle handle) noexcept;
 	::nri::Pipeline* Get_NRI_Pipeline(
-		Core::ktkRenderGeometryPipelineHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept;
 
 	/// \~english the pipeline's layout (the root-constant binds require
 	/// the layout bound first — NRI's validation contract:
 	/// CmdSetPipelineLayout before CmdSetRootConstants); nullptr on a
 	/// bad handle
 	::nri::PipelineLayout* Get_NRI_Pipeline_Layout(
-		Core::ktkRenderGeometryPipelineHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept;
 
 	/// \~english the pipeline's declared push-constant size (the slot's
 	/// byte size) — Set_Push_Constants validates against it; 0 on a bad
 	/// handle
 	kun_ktk uint32_t Get_Pipeline_Push_Constant_Bytes(
-		Core::ktkRenderGeometryPipelineHandle handle) const noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept;
 
 	/// \~english the upload-range guard over the buffer table (the context's
 	/// storage-binding / copy range checks); false on a stale handle or an
 	/// out-of-buffer range
-	bool Is_Buffer_Range_Valid(Core::ktkRenderGeometryBufferHandle handle,
+	bool Is_Buffer_Range_Valid(KUN_CORE ktkRenderGeometryBufferHandle handle,
 		kun_ktk uint64_t offset_bytes,
 		kun_ktk uint64_t size_bytes) const noexcept;
 
@@ -105,75 +105,75 @@ public:
 	/// (allocated at creation from the manager-owned pool), nullptr on a
 	/// stale handle or a graphics pipeline
 	::nri::DescriptorSet* Get_NRI_Compute_Descriptor_Set(
-		Core::ktkRenderGeometryPipelineHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept;
 
 	::nri::Texture* Get_NRI_Texture(
-		Core::ktkRenderGeometryTextureHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryTextureHandle handle) noexcept;
 	::nri::Descriptor* Get_NRI_Texture_View(
-		Core::ktkRenderGeometryTextureViewHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryTextureViewHandle handle) noexcept;
 	::nri::DescriptorSet* Get_NRI_Graphics_Descriptor_Set(
-		Core::ktkRenderGeometryPipelineHandle handle) noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) noexcept;
 	bool Update_Graphics_Binding(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index,
-		Core::ktkRenderGeometryTextureViewHandle view) noexcept;
+		KUN_CORE ktkRenderGeometryTextureViewHandle view) noexcept;
 	/// true when a structured binding changed; out_range_index is its
 	/// descriptor range (the texture ranges precede the structured ones)
 	bool Update_Graphics_Structured_Binding(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index,
-		Core::ktkRenderGeometryBufferHandle buffer,
+		KUN_CORE ktkRenderGeometryBufferHandle buffer,
 		kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 		kun_ktk uint32_t structure_stride,
 		kun_ktk uint32_t& out_range_index) noexcept;
 	bool Is_Graphics_Binding_Complete(
-		Core::ktkRenderGeometryPipelineHandle handle) const noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept;
 	void Set_Graphics_Binding_View(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index, void* p_view) noexcept;
 	void* Get_Graphics_Binding_View(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index) const noexcept;
 
 	/// \~english true when the pipeline slot is a COMPUTE pipeline (the
 	/// context's Set_Compute_Pipeline guard — binding a graphics pipeline
 	/// there is a programmer error, a loud no-op)
 	bool Is_Compute_Pipeline(
-		Core::ktkRenderGeometryPipelineHandle handle) const noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept;
 
 	/// \~english the compute binding bookkeeping: true when the binding
 	/// CHANGED and the backend view must be (re)created by the context;
 	/// false = the cached view is valid. Out-of-range binding -> a loud
 	/// false (the context skips the command)
 	bool Update_Compute_Binding(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index,
-		Core::ktkRenderGeometryBufferHandle buffer,
+		KUN_CORE ktkRenderGeometryBufferHandle buffer,
 		kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 		kun_ktk uint32_t structure_stride = 0) noexcept;
 
 	/// \~english every storage binding of the pipeline populated (the
 	/// Dispatch guard)
 	bool Is_Compute_Binding_Complete(
-		Core::ktkRenderGeometryPipelineHandle handle) const noexcept;
+		KUN_CORE ktkRenderGeometryPipelineHandle handle) const noexcept;
 
 	/// \~english stores the freshly created binding view (the context owns
 	/// the destroy on the next change / pipeline destroy)
 	void Set_Compute_Binding_View(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index, void* p_view) noexcept;
 
 	/// \~english the binding's live view (nullptr before the first set) —
 	/// UpdateDescriptorRanges consumes it
 	void* Get_Compute_Binding_View(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index) const noexcept;
 
 	/// \~english the pipeline's read-only storage mask (the desc bit at
 	/// creation — the context picks the read-only view form for those
 	/// bindings)
 	bool Is_Compute_Binding_Read_Only(
-		Core::ktkRenderGeometryPipelineHandle pipeline,
+		KUN_CORE ktkRenderGeometryPipelineHandle pipeline,
 		kun_ktk uint32_t binding_index) const noexcept;
 
 private:

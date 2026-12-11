@@ -53,7 +53,7 @@ public:
 	void Set_Fullscreen(bool status) noexcept override;
 
 	void RegisterUserMainManager(
-		Core::ktkMainManager* p_manager) noexcept override;
+		KUN_CORE ktkMainManager* p_manager) noexcept override;
 
 	int GetWidth(void) const noexcept override;
 	int GetHeight(void) const noexcept override;
@@ -89,7 +89,7 @@ private:
 	GLFWwindow* m_p_window;
 	void* m_p_os_data;
 	ktkMainManager* m_p_main_manager;
-	ktk::unordered_map<ktk::enum_base_t, ktk::cstring> m_titles;
+	ktk_unordered_map<ktk::enum_base_t, ktk::cstring, KOTEK_DEF_COMMAND_CONSOLE_COMMAND_STORAGE_COUNT> m_titles;
 };
 
 KOTEK_END_NAMESPACE_CORE

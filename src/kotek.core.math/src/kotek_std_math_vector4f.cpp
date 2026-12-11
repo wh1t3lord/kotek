@@ -472,7 +472,7 @@ bool vector4f::operator!=(const vector4f& data) const noexcept
 float vector4f::operator[](unsigned char index) const
 {
 	KOTEK_ASSERT(
-		index != unsigned char(-1),
+		index != static_cast<unsigned char>(-1),
 		"out of range (probably you passed a negative value)"
 	);
 	KOTEK_ASSERT(index <= 3, "out of range");
@@ -494,7 +494,7 @@ float vector4f::operator[](unsigned char index) const
 float& vector4f::operator[](unsigned char index)
 {
 	KOTEK_ASSERT(
-		index != unsigned char(-1),
+		index != static_cast<unsigned char>(-1),
 		"out of range (probably you passed a negative value)"
 	);
 	KOTEK_ASSERT(index <= 3, "out of range");
@@ -633,6 +633,134 @@ float vector4f::w(void) const noexcept
 float& vector4f::w(void) noexcept
 {
 	return this->m_base.w;
+}
+
+vector4f& vector4f::operator+=(const vectornf_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x += data.x();
+		this->m_base.y += data.y();
+		this->m_base.z += data.z();
+		this->m_base.w += data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator-=(const vectornf_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x -= data.x();
+		this->m_base.y -= data.y();
+		this->m_base.z -= data.z();
+		this->m_base.w -= data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator*=(const vectornf_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x *= data.x();
+		this->m_base.y *= data.y();
+		this->m_base.z *= data.z();
+		this->m_base.w *= data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator/=(const vectornf_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x /= data.x();
+		this->m_base.y /= data.y();
+		this->m_base.z /= data.z();
+		this->m_base.w /= data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator+=(const vectornf_const_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x += data.x();
+		this->m_base.y += data.y();
+		this->m_base.z += data.z();
+		this->m_base.w += data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator-=(const vectornf_const_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x -= data.x();
+		this->m_base.y -= data.y();
+		this->m_base.z -= data.z();
+		this->m_base.w -= data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator*=(const vectornf_const_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x *= data.x();
+		this->m_base.y *= data.y();
+		this->m_base.z *= data.z();
+		this->m_base.w *= data.w();
+	}
+
+	return *this;
+}
+
+vector4f& vector4f::operator/=(const vectornf_const_view_t& data) noexcept
+{
+	KOTEK_ASSERT(data.data(), "not initialized or corrupted");
+	KOTEK_ASSERT(data.get_row_count() == get_row_count(), "wrong dimension");
+
+	if (data.data() && data.get_row_count() == get_row_count())
+	{
+		this->m_base.x /= data.x();
+		this->m_base.y /= data.y();
+		this->m_base.z /= data.z();
+		this->m_base.w /= data.w();
+	}
+
+	return *this;
 }
 
 KOTEK_END_NAMESPACE_MATH

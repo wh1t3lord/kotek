@@ -11,9 +11,9 @@ namespace
 	/// zircon Z24 B3c); the unmapped seam value is a programmer error —
 	/// assert + the safe NONE umbrella
 	::nri::AccessBits map_barrier_access(
-		Core::eRenderGeometryBarrierAccess access) noexcept
+		KUN_CORE eRenderGeometryBarrierAccess access) noexcept
 	{
-		using eAccess = Core::eRenderGeometryBarrierAccess;
+		using eAccess = KUN_CORE eRenderGeometryBarrierAccess;
 
 		switch (access)
 		{
@@ -40,9 +40,9 @@ namespace
 	}
 
 	::nri::StageBits map_barrier_stage(
-		Core::eRenderGeometryBarrierStage stage) noexcept
+		KUN_CORE eRenderGeometryBarrierStage stage) noexcept
 	{
-		using eStage = Core::eRenderGeometryBarrierStage;
+		using eStage = KUN_CORE eRenderGeometryBarrierStage;
 
 		switch (stage)
 		{
@@ -154,7 +154,7 @@ void ktkRenderFramePassContext::Begin_Render_Pass(void)
 }
 
 void ktkRenderFramePassContext::Begin_Render_Pass_With_Back_Buffer_Depth(
-	Core::ktkRenderGeometryTextureViewHandle depth_view)
+	KUN_CORE ktkRenderGeometryTextureViewHandle depth_view)
 {
 	if (this->m_is_inside_render_pass)
 	{
@@ -201,8 +201,8 @@ void ktkRenderFramePassContext::Begin_Render_Pass_With_Back_Buffer_Depth(
 }
 
 void ktkRenderFramePassContext::Begin_Render_Pass_With_Attachments(
-	Core::ktkRenderGeometryTextureViewHandle color_view,
-	Core::ktkRenderGeometryTextureViewHandle depth_view,
+	KUN_CORE ktkRenderGeometryTextureViewHandle color_view,
+	KUN_CORE ktkRenderGeometryTextureViewHandle depth_view,
 	const float clear_color[4])
 {
 	if (this->m_is_inside_render_pass)
@@ -226,7 +226,7 @@ void ktkRenderFramePassContext::Begin_Render_Pass_With_Attachments(
 	rendering.colors = &color_attachment;
 	rendering.colorNum = 1;
 
-	if (depth_view != Core::kInvalidRenderGeometryTextureViewHandle)
+	if (depth_view != KUN_CORE kInvalidRenderGeometryTextureViewHandle)
 	{
 		rendering.depth.descriptor =
 			this->m_p_geometry_manager->Get_NRI_Texture_View(depth_view);
@@ -263,7 +263,7 @@ void ktkRenderFramePassContext::End_Render_Pass(void)
 }
 
 void ktkRenderFramePassContext::Set_Pipeline(
-	Core::ktkRenderGeometryPipelineHandle pipeline)
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline)
 {
 	if (this->is_inside_render_pass() == false)
 	{
@@ -336,7 +336,7 @@ void ktkRenderFramePassContext::Set_Pipeline(
 }
 
 void ktkRenderFramePassContext::bind_graphics_descriptor_set_if_complete(
-	Core::ktkRenderGeometryPipelineHandle pipeline)
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline)
 {
 	if (this->m_p_geometry_manager->Is_Graphics_Binding_Complete(pipeline) ==
 		false)
@@ -387,7 +387,7 @@ void ktkRenderFramePassContext::Set_Push_Constants(const void* p_data,
 
 void ktkRenderFramePassContext::Set_Graphics_Shader_Resource(
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryTextureViewHandle view)
+	KUN_CORE ktkRenderGeometryTextureViewHandle view)
 {
 	if (this->is_inside_render_pass() == false)
 	{
@@ -397,7 +397,7 @@ void ktkRenderFramePassContext::Set_Graphics_Shader_Resource(
 	}
 
 	if (this->m_bound_graphics_pipeline ==
-		Core::kInvalidRenderGeometryPipelineHandle)
+		KUN_CORE kInvalidRenderGeometryPipelineHandle)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[nri] Set_Graphics_Shader_Resource: no graphics pipeline bound — ignored");
@@ -444,7 +444,7 @@ void ktkRenderFramePassContext::Set_Graphics_Shader_Resource(
 
 void ktkRenderFramePassContext::Set_Graphics_Structured_Buffer(
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 	kun_ktk uint32_t structure_stride)
 {
@@ -456,7 +456,7 @@ void ktkRenderFramePassContext::Set_Graphics_Structured_Buffer(
 	}
 	if (this->m_p_geometry_manager == nullptr ||
 		this->m_bound_graphics_pipeline ==
-			Core::kInvalidRenderGeometryPipelineHandle)
+			KUN_CORE kInvalidRenderGeometryPipelineHandle)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[nri] Set_Graphics_Structured_Buffer: no graphics pipeline bound — ignored");
@@ -481,7 +481,7 @@ void ktkRenderFramePassContext::Set_Graphics_Structured_Buffer(
 		return;
 	}
 
-	const Core::ktkRenderGeometryPipelineHandle pipeline =
+	const KUN_CORE ktkRenderGeometryPipelineHandle pipeline =
 		this->m_bound_graphics_pipeline;
 	kun_ktk uint32_t range_index = 0;
 	if (this->m_p_geometry_manager->Update_Graphics_Structured_Binding(
@@ -540,9 +540,9 @@ void ktkRenderFramePassContext::Set_Graphics_Structured_Buffer(
 }
 
 void ktkRenderFramePassContext::Barrier_Texture(
-	Core::ktkRenderGeometryTextureHandle texture,
-	Core::eRenderGeometryTextureBarrierLayout before_layout,
-	Core::eRenderGeometryTextureBarrierLayout after_layout)
+	KUN_CORE ktkRenderGeometryTextureHandle texture,
+	KUN_CORE eRenderGeometryTextureBarrierLayout before_layout,
+	KUN_CORE eRenderGeometryTextureBarrierLayout after_layout)
 {
 	::nri::Texture* p_texture =
 		this->m_p_geometry_manager->Get_NRI_Texture(texture);
@@ -555,29 +555,29 @@ void ktkRenderFramePassContext::Barrier_Texture(
 		return;
 	}
 
-	auto map_layout = [](Core::eRenderGeometryTextureBarrierLayout layout,
+	auto map_layout = [](KUN_CORE eRenderGeometryTextureBarrierLayout layout,
 		::nri::AccessLayoutStage& out) noexcept
 	{
 		switch (layout)
 		{
-		case Core::eRenderGeometryTextureBarrierLayout::kShaderResource:
+		case KUN_CORE eRenderGeometryTextureBarrierLayout::kShaderResource:
 			out.access = ::nri::AccessBits::SHADER_RESOURCE;
 			out.layout = ::nri::Layout::SHADER_RESOURCE;
 			out.stages = ::nri::StageBits::ALL;
 			break;
-		case Core::eRenderGeometryTextureBarrierLayout::kColorAttachment:
+		case KUN_CORE eRenderGeometryTextureBarrierLayout::kColorAttachment:
 			out.access = ::nri::AccessBits::COLOR_ATTACHMENT;
 			out.layout = ::nri::Layout::COLOR_ATTACHMENT;
 			out.stages = ::nri::StageBits::COLOR_ATTACHMENT;
 			break;
-		case Core::eRenderGeometryTextureBarrierLayout::kDepthAttachment:
+		case KUN_CORE eRenderGeometryTextureBarrierLayout::kDepthAttachment:
 			// DEPTH_STENCIL_ATTACHMENT is READ|WRITE, an illegal D3D12
 			// state combination; a writable attachment is WRITE-only
 			out.access = ::nri::AccessBits::DEPTH_STENCIL_ATTACHMENT_WRITE;
 			out.layout = ::nri::Layout::DEPTH_STENCIL_ATTACHMENT;
 			out.stages = ::nri::StageBits::DEPTH_STENCIL_ATTACHMENT;
 			break;
-		case Core::eRenderGeometryTextureBarrierLayout::kUndefined:
+		case KUN_CORE eRenderGeometryTextureBarrierLayout::kUndefined:
 			out.access = ::nri::AccessBits::NONE;
 			out.layout = ::nri::Layout::UNDEFINED;
 			out.stages = ::nri::StageBits::NONE;
@@ -594,8 +594,8 @@ void ktkRenderFramePassContext::Barrier_Texture(
 	texture_barrier.mipNum = 1;
 	texture_barrier.layerNum = 1;
 	const bool is_depth_transition =
-		before_layout == Core::eRenderGeometryTextureBarrierLayout::kDepthAttachment ||
-		after_layout == Core::eRenderGeometryTextureBarrierLayout::kDepthAttachment;
+		before_layout == KUN_CORE eRenderGeometryTextureBarrierLayout::kDepthAttachment ||
+		after_layout == KUN_CORE eRenderGeometryTextureBarrierLayout::kDepthAttachment;
 	texture_barrier.planes = is_depth_transition
 		? ::nri::PlaneBits::DEPTH
 		: ::nri::PlaneBits::ALL;
@@ -608,7 +608,7 @@ void ktkRenderFramePassContext::Barrier_Texture(
 }
 
 void ktkRenderFramePassContext::Set_Vertex_Buffer(
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint32_t stride_bytes,
 	kun_ktk uint32_t slot)
 {
@@ -655,9 +655,9 @@ void ktkRenderFramePassContext::Set_Vertex_Buffer(
 }
 
 void ktkRenderFramePassContext::Set_Index_Buffer(
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes,
-	Core::eRenderGeometryIndexFormat format)
+	KUN_CORE eRenderGeometryIndexFormat format)
 {
 	if (this->is_inside_render_pass() == false)
 	{
@@ -689,7 +689,7 @@ void ktkRenderFramePassContext::Set_Index_Buffer(
 
 	::nri::IndexType index_type = ::nri::IndexType::UINT32;
 
-	if (format == Core::eRenderGeometryIndexFormat::kUint16)
+	if (format == KUN_CORE eRenderGeometryIndexFormat::kUint16)
 		index_type = ::nri::IndexType::UINT16;
 
 	const ::nri::CoreInterface& core = this->m_p_device->Get_CoreInterface();
@@ -736,7 +736,7 @@ kun_ktk uint32_t ktkRenderFramePassContext::Get_Back_Buffer_Height(
 }
 
 void ktkRenderFramePassContext::Set_Compute_Pipeline(
-	Core::ktkRenderGeometryPipelineHandle pipeline)
+	KUN_CORE ktkRenderGeometryPipelineHandle pipeline)
 {
 	if (this->is_inside_render_pass())
 	{
@@ -799,7 +799,7 @@ void ktkRenderFramePassContext::Set_Compute_Pipeline(
 
 void ktkRenderFramePassContext::Set_Compute_Storage_Buffer(
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes)
 {
 	this->set_compute_buffer_binding(
@@ -808,7 +808,7 @@ void ktkRenderFramePassContext::Set_Compute_Storage_Buffer(
 
 void ktkRenderFramePassContext::Set_Compute_Structured_Buffer(
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 	kun_ktk uint32_t structure_stride)
 {
@@ -818,7 +818,7 @@ void ktkRenderFramePassContext::Set_Compute_Structured_Buffer(
 
 void ktkRenderFramePassContext::set_compute_buffer_binding(
 	kun_ktk uint32_t binding_index,
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint64_t size_bytes,
 	kun_ktk uint32_t structure_stride)
 {
@@ -830,7 +830,7 @@ void ktkRenderFramePassContext::set_compute_buffer_binding(
 	}
 	if (this->m_p_geometry_manager == nullptr ||
 		this->m_bound_compute_pipeline ==
-			Core::kInvalidRenderGeometryPipelineHandle)
+			KUN_CORE kInvalidRenderGeometryPipelineHandle)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[nri] compute buffer binding: no compute pipeline bound — ignored");
@@ -855,7 +855,7 @@ void ktkRenderFramePassContext::set_compute_buffer_binding(
 		return;
 	}
 
-	const Core::ktkRenderGeometryPipelineHandle pipeline =
+	const KUN_CORE ktkRenderGeometryPipelineHandle pipeline =
 		this->m_bound_compute_pipeline;
 	if (this->m_p_geometry_manager->Update_Compute_Binding(pipeline,
 			binding_index, buffer, offset_bytes, size_bytes,
@@ -931,7 +931,7 @@ void ktkRenderFramePassContext::Set_Compute_Push_Constants(
 	}
 
 	if (this->m_bound_compute_pipeline ==
-		Core::kInvalidRenderGeometryPipelineHandle)
+		KUN_CORE kInvalidRenderGeometryPipelineHandle)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[nri] Set_Compute_Push_Constants: no compute pipeline "
@@ -970,7 +970,7 @@ void ktkRenderFramePassContext::Dispatch(kun_ktk uint32_t group_count_x,
 
 	if (this->m_p_geometry_manager == nullptr ||
 		this->m_bound_compute_pipeline ==
-			Core::kInvalidRenderGeometryPipelineHandle)
+			KUN_CORE kInvalidRenderGeometryPipelineHandle)
 	{
 		KOTEK_MESSAGE_ERROR(
 			"[nri] Dispatch: no compute pipeline bound — ignored");
@@ -1012,11 +1012,11 @@ void ktkRenderFramePassContext::Dispatch(kun_ktk uint32_t group_count_x,
 }
 
 void ktkRenderFramePassContext::Barrier_Buffer(
-	Core::ktkRenderGeometryBufferHandle buffer,
-	Core::eRenderGeometryBarrierAccess before_access,
-	Core::eRenderGeometryBarrierAccess after_access,
-	Core::eRenderGeometryBarrierStage before_stage,
-	Core::eRenderGeometryBarrierStage after_stage)
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE eRenderGeometryBarrierAccess before_access,
+	KUN_CORE eRenderGeometryBarrierAccess after_access,
+	KUN_CORE eRenderGeometryBarrierStage before_stage,
+	KUN_CORE eRenderGeometryBarrierStage after_stage)
 {
 	if (this->is_inside_render_pass())
 	{
@@ -1063,8 +1063,8 @@ void ktkRenderFramePassContext::Barrier_Buffer(
 }
 
 void ktkRenderFramePassContext::Copy_Buffer(
-	Core::ktkRenderGeometryBufferHandle dst_buffer,
-	kun_ktk uint64_t dst_offset, Core::ktkRenderGeometryBufferHandle src_buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle dst_buffer,
+	kun_ktk uint64_t dst_offset, KUN_CORE ktkRenderGeometryBufferHandle src_buffer,
 	kun_ktk uint64_t src_offset, kun_ktk uint64_t size_bytes)
 {
 	if (this->is_inside_render_pass())
@@ -1118,10 +1118,10 @@ void ktkRenderFramePassContext::Copy_Buffer(
 }
 
 void ktkRenderFramePassContext::Draw_Indexed_Indirect(
-	Core::ktkRenderGeometryBufferHandle buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle buffer,
 	kun_ktk uint64_t offset_bytes, kun_ktk uint32_t max_draw_count,
 	kun_ktk uint32_t stride_bytes,
-	Core::ktkRenderGeometryBufferHandle count_buffer,
+	KUN_CORE ktkRenderGeometryBufferHandle count_buffer,
 	kun_ktk uint64_t count_buffer_offset_bytes)
 {
 	if (this->is_inside_render_pass() == false)

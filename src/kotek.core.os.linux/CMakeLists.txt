@@ -23,6 +23,10 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 	endif()
 endif()
 
+if (UNIX)
+	find_package(OpenGL REQUIRED)
+endif()
+
 if ("${KOTEK_VULKAN}" STREQUAL "ON")
 	find_package(Vulkan REQUIRED)
 endif()
@@ -34,6 +38,11 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_OS_Linux SHUTDOWN S
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core/os/vendor")
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.render)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.os.linux)
+
+if (UNIX)
+	target_include_directories(${PROJECT_NAME} PUBLIC ${OPENGL_INCLUDE_DIR})
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC OpenGL::GL)
+endif()
 
 if ("${KOTEK_VULKAN}" STREQUAL "ON")
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC Vulkan::Vulkan)

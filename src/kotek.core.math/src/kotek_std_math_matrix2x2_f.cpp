@@ -762,18 +762,18 @@ math_id_t matrix2x2f::size_of(void) const noexcept
 	// DXM stores the 2x2 inside a padded XMFLOAT3X3, the logical
 	// payload stays float[2][2]
 	static_assert(
-		sizeof(float[3][3]) == sizeof(m_base) &&
+		sizeof(float[3][3]) == sizeof(m_base),
 		"DXM backend keeps matrix2x2f inside XMFLOAT3X3"
 	);
 #elif defined(KOTEK_USE_MATH_LIBRARY_GLM)
 	static_assert(
-		sizeof(float[2][2]) == sizeof(m_base) &&
+		sizeof(float[2][2]) == sizeof(m_base),
 		"we gurantee that base type is equal to "
 		"float[2][2] by size"
 	);
 #elif defined(KOTEK_USE_MATH_LIBRARY_OWN)
 	static_assert(
-		sizeof(float[2][2]) == sizeof(m_base) &&
+		sizeof(float[2][2]) == sizeof(m_base),
 		"we gurantee that base type is equal to "
 		"float[2][2] by size"
 	);

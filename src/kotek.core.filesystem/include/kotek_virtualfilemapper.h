@@ -1,3 +1,5 @@
+#pragma once
+
 #include <kotek.core.api/include/kotek_api.h>
 #include <kotek.core.containers.unordered_map/include/kotek_core_containers_unordered_map.h>
 #include <kotek.core.filesystem.file_text/include/kotek_core_filesystem_file_text.h>
@@ -45,11 +47,9 @@ class ktkFileSystem_VFM
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 		/// @brief file mapping handle obtained as result of CreateFileMapping
 		HANDLE p_fmh = HANDLE(0);
+#endif
 		void* p_data = nullptr;
 		size_t file_size = 0;
-#else
-	#error unknown platform
-#endif
 	};
 
 public:

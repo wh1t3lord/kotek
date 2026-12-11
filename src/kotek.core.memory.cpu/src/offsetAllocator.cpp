@@ -47,9 +47,9 @@ namespace OffsetAllocator
 
     namespace SmallFloat
     {
-        static constexpr uint32 MANTISSA_BITS = 3;
-        static constexpr uint32 MANTISSA_VALUE = 1 << MANTISSA_BITS;
-        static constexpr uint32 MANTISSA_MASK = MANTISSA_VALUE - 1;
+        static const uint32 MANTISSA_BITS = 3;
+        static const uint32 MANTISSA_VALUE = 1 << MANTISSA_BITS;
+        static const uint32 MANTISSA_MASK = MANTISSA_VALUE - 1;
     
         // Bin sizes follow floating point (exponent + mantissa) distribution (piecewise linear log approx)
         // This ensures that for each size class, the average overhead percentage stays the same
@@ -203,10 +203,14 @@ namespace OffsetAllocator
     
     Allocation Allocator::allocate(uint32 size)
     {
+        Allocation result;
+        result.offset = Allocation::NO_SPACE;
+        result.metadata = Allocation::NO_SPACE;
+
         // Out of allocations?
         if (m_freeOffset == 0)
         {
-            return {.offset = Allocation::NO_SPACE, .metadata = Allocation::NO_SPACE};
+            return result;
         }
         
         // Round up to bin index to ensure that alloc >= bin
@@ -233,7 +237,7 @@ namespace OffsetAllocator
             // Out of space?
             if (topBinIndex == Allocation::NO_SPACE)
             {
-                return {.offset = Allocation::NO_SPACE, .metadata = Allocation::NO_SPACE};
+                return result;
             }
 
             // All leaf bins here fit the alloc, since the top bin was rounded up. Start leaf search from bit 0.
@@ -284,7 +288,9 @@ namespace OffsetAllocator
             node.neighborNext = newNodeIndex;
         }
         
-        return {.offset = node.dataOffset, .metadata = nodeIndex};
+        result.offset = node.dataOffset;
+        result.metadata = nodeIndex;
+        return result;
     }
     
     void Allocator::deallocate(Allocation allocation)
@@ -376,7 +382,11 @@ namespace OffsetAllocator
 #ifdef DEBUG_VERBOSE
         printf("Getting node %u from freelist[%u]\n", nodeIndex, m_freeOffset + 1);
 #endif
-        m_nodes[nodeIndex] = {.dataOffset = dataOffset, .dataSize = size, .binListNext = topNodeIndex};
+        Node newNode;
+        newNode.dataOffset = dataOffset;
+        newNode.dataSize = size;
+        newNode.binListNext = topNodeIndex;
+        m_nodes[nodeIndex] = newNode;
         if (topNodeIndex != Node::unused) m_nodes[topNodeIndex].binListPrev = nodeIndex;
         m_binIndices[binIndex] = nodeIndex;
         
@@ -464,7 +474,10 @@ namespace OffsetAllocator
             }
         }
 
-        return {.totalFreeSpace = freeStorage, .largestFreeRegion = largestFreeRegion};
+        StorageReport result;
+        result.totalFreeSpace = freeStorage;
+        result.largestFreeRegion = largestFreeRegion;
+        return result;
     }
 
     StorageReportFull Allocator::storageReportFull() const
@@ -479,7 +492,8 @@ namespace OffsetAllocator
                 nodeIndex = m_nodes[nodeIndex].binListNext;
                 count++;
             }
-            report.freeRegions[i] = { .size = SmallFloat::floatToUint(i), .count = count };
+            report.freeRegions[i].size = SmallFloat::floatToUint(i);
+            report.freeRegions[i].count = count;
         }
         return report;
     }

@@ -50,9 +50,15 @@ void ktkRenderGraphSimplified::Initialize(
 	{
 		if (p_pass)
 		{
+#ifdef KOTEK_DEBUG
+			KOTEK_MESSAGE("initializing render pass: {}", p_pass->Get_Name());
+#endif
 			p_pass->Initialize(p_main_manager, p_resource_render_manager);
 			p_pass->OnCreateResources(
 				p_main_manager, p_resource_render_manager);
+#ifdef KOTEK_DEBUG
+			KOTEK_MESSAGE("initialized render pass: {}", p_pass->Get_Name());
+#endif
 		}
 	}
 

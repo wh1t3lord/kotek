@@ -17,7 +17,7 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 using ktkFileHandleType = kun_ktk uintptr_t;
-constexpr ktkFileHandleType kInvalidFileHandleType =
+const ktkFileHandleType kInvalidFileHandleType =
 	ktkFileHandleType(-1);
 
 class ktkISDKRedoUndo

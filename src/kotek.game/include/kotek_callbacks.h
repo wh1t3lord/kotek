@@ -1,9 +1,8 @@
 #pragma once
 
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace Game
 	{
-		void registerWindowCallbacks(Core::ktkMainManager& main_manager);
+		void registerWindowCallbacks(KUN_CORE ktkMainManager& main_manager);
 	}
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK

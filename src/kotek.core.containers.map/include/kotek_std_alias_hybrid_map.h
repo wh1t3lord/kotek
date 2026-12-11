@@ -3,6 +3,8 @@
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 #include <kotek.core.memory.cpu/include/kotek_core_memory_cpu.h>
 
+#include <list>
+
 #ifdef KOTEK_USE_BOOST_LIBRARY
 	#include <boost/container/pmr/map.hpp>
 	#include <span>
@@ -283,7 +285,7 @@ public:
 	template <class P>
 	std::pair<iterator, bool> insert(P&& value)
 	{
-		return mem.con.insert<P>(std::move(value));
+		return mem.con.template insert<P>(std::move(value));
 	}
 
 	std::pair<iterator, bool> insert(value_type&& value)
@@ -304,7 +306,7 @@ public:
 	template <class P>
 	iterator insert(const_iterator pos, P&& value)
 	{
-		return mem.con.insert<P>(pos, value);
+		return mem.con.template insert<P>(pos, value);
 	}
 
 	iterator insert(const_iterator pos, value_type&& value)
@@ -315,7 +317,7 @@ public:
 	template <class InputIt>
 	void insert(InputIt first, InputIt last)
 	{
-		return mem.con.insert<InputIt>(first, last);
+		return mem.con.template insert<InputIt>(first, last);
 	}
 
 	void insert(std::initializer_list<value_type> ilist)
@@ -336,31 +338,31 @@ public:
 	template <class M>
 	std::pair<iterator, bool> insert_or_assign(const Key& k, M&& obj)
 	{
-		return mem.con.insert_or_assign<M>(k, obj);
+		return mem.con.template insert_or_assign<M>(k, obj);
 	}
 
 	template <class M>
 	std::pair<iterator, bool> insert_or_assign(Key&& k, M&& obj)
 	{
-		return mem.con.insert_or_assign<M>(std::move(k), obj);
+		return mem.con.template insert_or_assign<M>(std::move(k), obj);
 	}
 
 	template <class K, class M>
 	std::pair<iterator, bool> insert_or_assign(K&& k, M&& obj)
 	{
-		return mem.con.insert_or_assign<K, M>(std::move(k), std::move(obj));
+		return mem.con.template insert_or_assign<K, M>(std::move(k), std::move(obj));
 	}
 
 	template <class M>
 	iterator insert_or_assign(const_iterator hint, const Key& k, M&& obj)
 	{
-		return mem.con.insert_or_assign<M>(hint, k, obj);
+		return mem.con.template insert_or_assign<M>(hint, k, obj);
 	}
 
 	template <class M>
 	iterator insert_or_assign(const_iterator hint, Key&& k, M&& obj)
 	{
-		return mem.con.insert_or_assign<M>(hint, k, obj);
+		return mem.con.template insert_or_assign<M>(hint, k, obj);
 	}
 
 	template <class... Args>
@@ -421,25 +423,25 @@ public:
 	template <class C2>
 	void merge(base_type<Key, Value, C2>& source)
 	{
-		mem.con.merge<C2>(source);
+		mem.con.template merge<C2>(source);
 	}
 
 	template <class C2>
 	void merge(base_type<Key, Value, C2>&& source)
 	{
-		mem.con.merge<C2>(std::move(source));
+		mem.con.template merge<C2>(std::move(source));
 	}
 
 	template <class C2>
 	void merge(base_multimap_type<Key, Value, C2>& source)
 	{
-		mem.con.merge<C2>(source);
+		mem.con.template merge<C2>(source);
 	}
 
 	template <class C2>
 	void merge(base_multimap_type<Key, Value, C2>&& source)
 	{
-		mem.con.merge<C2>(std::move(source));
+		mem.con.template merge<C2>(std::move(source));
 	}
 
 public:
@@ -448,7 +450,7 @@ public:
 	template <class K>
 	size_type count(const K& x) const
 	{
-		return mem.con.count<K>(x);
+		return mem.con.template count<K>(x);
 	}
 
 	iterator find(const Key& key) { return mem.con.find(key); }
@@ -458,13 +460,13 @@ public:
 	template <class K>
 	iterator find(const K& x)
 	{
-		return mem.con.find<K>(x);
+		return mem.con.template find<K>(x);
 	}
 
 	template <class K>
 	const_iterator find(const K& x) const
 	{
-		return mem.con.find<K>(x);
+		return mem.con.template find<K>(x);
 	}
 
 	std::pair<iterator, iterator> equal_range(const Key& key)
@@ -499,13 +501,13 @@ public:
 	template <class K>
 	iterator lower_bound(const K& x)
 	{
-		return mem.con.lower_bound<K>(x);
+		return mem.con.template lower_bound<K>(x);
 	}
 
 	template <class K>
 	const_iterator lower_bound(const K& x) const
 	{
-		return mem.con.lower_bound<K>(x);
+		return mem.con.template lower_bound<K>(x);
 	}
 
 	iterator upper_bound(const Key& key) { return mem.con.upper_bound(key); }
@@ -518,13 +520,13 @@ public:
 	template <class K>
 	iterator upper_bound(const K& x)
 	{
-		return mem.con.upper_bound<K>(x);
+		return mem.con.template upper_bound<K>(x);
 	}
 
 	template <class K>
 	const_iterator upper_bound(const K& x) const
 	{
-		return mem.con.upper_bound<K>(x);
+		return mem.con.template upper_bound<K>(x);
 	}
 
 public:

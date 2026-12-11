@@ -2,7 +2,7 @@
 
 #include <kotek.core.api/include/kotek_api.h>
 #include <kotek.core.constants.window/include/kotek_core_constants_window.h>
-#include <kotek.core.enum.core\include\kotek_core_enum_core.h>
+#include <kotek.core.enum.core/include/kotek_core_enum_core.h>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE

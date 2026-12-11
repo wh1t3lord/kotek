@@ -27,6 +27,7 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_Utility SHUTDOWN Sh
 	"include/kotek_std_utility.h"
 	"src/kotek_std_utility.cpp"
 	"include/kotek_std_utility_variant.h"
+	"include/kotek_std_utility_variant_legacy.h"
 	"include/kotek_std_utility_function.h"
 	"include/kotek_std_utility_hash.h"
 	"include/kotek_core_utility.h"

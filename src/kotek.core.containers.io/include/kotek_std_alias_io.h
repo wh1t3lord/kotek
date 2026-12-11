@@ -31,6 +31,7 @@ using ostreambuf_iterator =
 using costreambuf_iterator =
 	std::ostreambuf_iterator<char, std::char_traits<char>>;
 using ios = std::ios;
+using streamoff = std::streamoff;
 #else
 #endif
 

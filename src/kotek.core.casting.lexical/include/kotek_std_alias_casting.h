@@ -13,6 +13,58 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+namespace detail
+{
+	template <typename T, typename Enable = void>
+	struct lexical_cast_converter;
+
+	template <typename T>
+	struct lexical_cast_converter<T, typename std::enable_if<
+		std::is_integral<T>::value>::type>
+	{
+		static T convert(const char* p_text)
+		{
+			return static_cast<T>(std::strtoll(p_text, nullptr, 10));
+		}
+	};
+
+	template <typename T>
+	struct lexical_cast_converter<T, typename std::enable_if<
+		std::is_floating_point<T>::value>::type>
+	{
+		static T convert(const char* p_text)
+		{
+			return static_cast<T>(std::strtod(p_text, nullptr));
+		}
+	};
+}
+
+template <typename T>
+T lexical_cast(const char* p_text)
+{
+	return detail::lexical_cast_converter<T>::convert(p_text);
+}
+
+template <typename T>
+T lexical_cast(char* p_text)
+{
+	return lexical_cast<T>(const_cast<const char*>(p_text));
+}
+
+template <typename T>
+T lexical_cast(char value)
+{
+	const char text[2] = {value, '\0'};
+	return lexical_cast<T>(text);
+}
+
+template <typename T>
+T lexical_cast(const cstring& text)
+{
+	return lexical_cast<T>(text.c_str());
+}
+#else
 template <typename T, typename S>
 T lexical_cast(const S& args)
 {
@@ -25,46 +77,12 @@ T lexical_cast(const S& args)
 		{
 			const char* p_in = nullptr;
 
-			if constexpr (std::is_pointer_v<T>)
-			{
-				using no_ptr_t = std::remove_pointer_t<T>;
-				using no_ptr_no_const_t =
-					std::remove_const_t<no_ptr_t>;
-
-				if constexpr (std::is_same_v<
-								  no_ptr_no_const_t,
-								  char>)
-				{
-					p_in = args;
-				}
-			}
-			else if constexpr (std::is_reference_v<T>)
-			{
-				using no_reference_t =
-					std::remove_reference_t<T>;
-				using no_reference_no_const_t =
-					std::remove_const_t<no_reference_t>;
-
-				if constexpr (std::is_same_v<
-								  KUN_KOTEK KUN_KTK cstring,
-								  no_reference_no_const_t>)
-				{
-					p_in = args.c_str();
-				}
-			}
+			if constexpr (std::is_pointer_v<S>)
+				p_in = args;
+			else if constexpr (std::is_same_v<std::decay_t<S>, char>)
+				p_in = &args;
 			else
-			{
-				using no_const_t = std::remove_const_t<T>;
-
-				if constexpr (std::is_same_v<no_const_t, char>)
-				{
-					p_in = &args;
-				}
-				else if constexpr (std::is_same_v<no_const_t, KUN_KOTEK KUN_KTK cstring>)
-				{
-					p_in = args.c_str();
-				}
-			}
+				p_in = args.c_str();
 
 			return static_cast<T>(std::atoi(p_in));
 		}
@@ -72,51 +90,14 @@ T lexical_cast(const S& args)
 		{
 			const char* p_in = nullptr;
 
-			if constexpr (std::is_pointer_v<T>)
-			{
-				using no_ptr_t = std::remove_pointer_t<T>;
-				using no_ptr_no_const_t =
-					std::remove_const_t<no_ptr_t>;
-
-				if constexpr (std::is_same_v<
-								  no_ptr_no_const_t,
-								  char>)
-				{
-					p_in = args;
-				}
-			}
-			else if constexpr (std::is_reference_v<T>)
-			{
-				using no_reference_t =
-					std::remove_reference_t<T>;
-				using no_reference_no_const_t =
-					std::remove_const_t<no_reference_t>;
-
-				if constexpr (std::is_same_v<
-								  KUN_KOTEK KUN_KTK cstring,
-								  no_reference_no_const_t>)
-				{
-					p_in = args.c_str();
-				}
-			}
+			if constexpr (std::is_pointer_v<S>)
+				p_in = args;
+			else if constexpr (std::is_same_v<std::decay_t<S>, char>)
+				p_in = &args;
 			else
-			{
-				using no_const_t = std::remove_const_t<T>;
+				p_in = args.c_str();
 
-				if constexpr (std::is_same_v<no_const_t, char>)
-				{
-					p_in = &args;
-				}
-				else if constexpr (std::is_same_v<
-									   no_const_t,
-									   KUN_KOTEK KUN_KTK
-										   cstring>)
-				{
-					p_in = args.c_str();
-				}
-			}
-
-			return static_cast<T>(std::atof(args));
+			return static_cast<T>(std::atof(p_in));
 		}
 		else
 		{
@@ -138,6 +119,7 @@ T lexical_cast(const S& args)
 	#error not implemented
 #endif
 }
+#endif
 
 KOTEK_END_NAMESPACE_KTK
 KOTEK_END_NAMESPACE_KOTEK

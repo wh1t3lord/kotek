@@ -4,11 +4,10 @@
 #include "kotek_ui_cef_application.h"
 
 #ifdef KOTEK_USE_CEF_LIBRARY
-namespace Kotek
-{
+KOTEK_BEGIN_NAMESPACE_KOTEK
 	namespace UI
 	{
-		class ktkGameUI_CEF : public Core::ktkIGameUIManager
+		class ktkGameUI_CEF : public KUN_CORE ktkIGameUIManager
 		{
 		public:
 			ktkGameUI_CEF(void);
@@ -22,5 +21,5 @@ namespace Kotek
 			CefRefPtr<ktkCEFApplication> m_p_application;
 		};
 	} // namespace UI
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK
 #endif

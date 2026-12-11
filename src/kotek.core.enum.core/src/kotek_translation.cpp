@@ -102,11 +102,11 @@ namespace helper
 	{
 		switch (type)
 		{
-		case eEngineFeatureRender::kEngine_Feature_Render_MSAA:
+		case eEngineFeatureRender::  kEngine_Feature_Render_MSAA:
 		{
 			return KOTEK_TEXTU("MSAA");
 		}
-		case eEngineFeatureRender::kEngine_Feature_Render_VSYNC:
+		case eEngineFeatureRender::  kEngine_Feature_Render_VSYNC:
 		{
 			return KOTEK_TEXTU("VSYNC");
 		}

@@ -138,7 +138,7 @@ bool read_json(
 		return false;
 	}
 
-	if constexpr (!_Realloc)
+	if (!_Realloc)
 	{
 		// Create_FromMemory asserts size <= _ParserBufferSize on the
 		// static-resource leg — an oversized FILE is user data, so the

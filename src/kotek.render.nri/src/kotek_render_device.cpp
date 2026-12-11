@@ -27,8 +27,17 @@ void ktkRenderDevice::Initialize(kun_core ktkMainManager* p_main_manager)
 	KOTEK_ASSERT(p_platform_data->hWnd, "HWND is not valid!");
 
 	this->m_p_hwnd = p_platform_data->hWnd;
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkLinuxOSData* p_platform_data = static_cast<ktkLinuxOSData*>(
+		p_main_manager->Get_WindowManager()->Get_ActiveWindow()->Get_OSData());
+	KOTEK_ASSERT(p_platform_data, "window must have valid X11 data");
+	KOTEK_ASSERT(p_platform_data->p_display, "X11 display is not valid!");
+	KOTEK_ASSERT(p_platform_data->window, "X11 window is not valid!");
+
+	this->m_p_x11_display = p_platform_data->p_display;
+	this->m_x11_window = p_platform_data->window;
 #else
-	#error unknown platform (NRI phase 1 is D3D12-only, task K11)
+	#error unknown platform
 #endif
 
 	// --vsync (default) / --novsync (task K23), same caching as the bgfx
@@ -36,7 +45,11 @@ void ktkRenderDevice::Initialize(kun_core ktkMainManager* p_main_manager)
 	this->m_vsync_enabled = p_config->Is_VSyncEnabled();
 
 	::nri::DeviceCreationDesc device_desc{};
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	device_desc.graphicsAPI = ::nri::GraphicsAPI::D3D12;
+#else
+	device_desc.graphicsAPI = ::nri::GraphicsAPI::VK;
+#endif
 	device_desc.callbackInterface.MessageCallback =
 		&ktkRenderDevice::On_NRI_Message;
 #ifdef KOTEK_DEBUG
@@ -48,14 +61,10 @@ void ktkRenderDevice::Initialize(kun_core ktkMainManager* p_main_manager)
 
 	if (result != ::nri::Result::SUCCESS)
 	{
-		// no KOTEK_ASSERT here by design: a missing D3D12 adapter is an
-		// environment problem, not a code defect — the module entry checks
-		// Is_Created() and reports a clean init failure (a GPU-less CI
-		// never selects this backend; the gtest suite SKIPs on its own
-		// probe)
+		// A missing native adapter is an environment problem, not a code
+		// defect — the module entry reports a clean initialization failure.
 		KOTEK_MESSAGE_ERROR(
-			"[nri] nriCreateDevice(D3D12) failed, result={} — is there a "
-			"D3D12-capable adapter?",
+			"[nri] nriCreateDevice failed, result={} — no compatible adapter",
 			static_cast<int>(result));
 		return;
 	}
@@ -187,6 +196,16 @@ bool ktkRenderDevice::Is_Created(void) const noexcept
 void* ktkRenderDevice::Get_HWND(void) const noexcept
 {
 	return this->m_p_hwnd;
+}
+
+void* ktkRenderDevice::Get_X11Display(void) const noexcept
+{
+	return this->m_p_x11_display;
+}
+
+uint64_t ktkRenderDevice::Get_X11Window(void) const noexcept
+{
+	return this->m_x11_window;
 }
 
 bool ktkRenderDevice::Is_VSyncEnabled(void) const noexcept

@@ -3,7 +3,7 @@
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
-bool InitializeModule_Render_Shared(Core::ktkMainManager* p_main_manager)
+bool InitializeModule_Render_Shared(KUN_CORE ktkMainManager* p_main_manager)
 {
 #ifdef KOTEK_USE_BGFX
 	KOTEK_INVOKE_MODULE(
@@ -13,7 +13,7 @@ bool InitializeModule_Render_Shared(Core::ktkMainManager* p_main_manager)
 	return true;
 }
 
-bool ShutdownModule_Render_Shared(Core::ktkMainManager* p_main_manager)
+bool ShutdownModule_Render_Shared(KUN_CORE ktkMainManager* p_main_manager)
 {
 #ifdef KOTEK_USE_BGFX
 	KOTEK_INVOKE_MODULE(

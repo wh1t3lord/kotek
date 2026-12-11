@@ -30,25 +30,56 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 KOTEK_BEGIN_NAMESPACE_MATH
 
-constexpr float kEpsilon_Float =
+const float kEpsilon_Float =
 	std::numeric_limits<float>::epsilon();
-constexpr double kEpsilon_Double =
+const double kEpsilon_Double =
 	std::numeric_limits<double>::epsilon();
-constexpr long double kEpsilon_LongDouble =
+const long double kEpsilon_LongDouble =
 	std::numeric_limits<long double>::epsilon();
 
 // @ minimal positive
-constexpr float kMin_Float = std::numeric_limits<float>::min();
-constexpr double kMin_Double =
+const float kMin_Float = std::numeric_limits<float>::min();
+const double kMin_Double =
 	std::numeric_limits<double>::min();
-constexpr long double kMin_LongDouble =
+const long double kMin_LongDouble =
 	std::numeric_limits<long double>::min();
 
-constexpr float kMax_Float = std::numeric_limits<float>::max();
-constexpr double kMax_Double =
+const float kMax_Float = std::numeric_limits<float>::max();
+const double kMax_Double =
 	std::numeric_limits<double>::max();
-constexpr long double kMax_LongDouble =
+const long double kMax_LongDouble =
 	std::numeric_limits<long double>::max();
+
+/// Scalar math entry points for consumers; backend CRT calls stay here.
+template<typename Type>
+inline Type sqrt(Type value)
+{
+	return std::sqrt(value);
+}
+
+#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+using std::acos;
+using std::asin;
+using std::atan;
+using std::atan2;
+using std::ceil;
+using std::cos;
+using std::exp;
+using std::fabs;
+using std::floor;
+using std::fmod;
+using std::isfinite;
+using std::isinf;
+using std::isnan;
+using std::log;
+using std::log10;
+using std::log2;
+using std::pow;
+using std::round;
+using std::sin;
+using std::tan;
+using std::trunc;
+#endif
 
 /// <summary>
 /// when you initialized matrixxf_const_view_t or
@@ -58,7 +89,7 @@ constexpr long double kMax_LongDouble =
 /// [3][2] like on third row but there's no third row and since
 /// we need to return some invalid value...
 /// </summary>
-constexpr float kInvalidRowAccessOutOfRange = 0.0f;
+const float kInvalidRowAccessOutOfRange = 0.0f;
 
 using math_id_t = unsigned int;
 
@@ -122,6 +153,32 @@ using base_quat_t = quat;
 #endif
 
 KOTEK_END_NAMESPACE_MATH
+
+#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+using KUN_KOTEK KUN_KTK KUN_MATH acos;
+using KUN_KOTEK KUN_KTK KUN_MATH asin;
+using KUN_KOTEK KUN_KTK KUN_MATH atan;
+using KUN_KOTEK KUN_KTK KUN_MATH atan2;
+using KUN_KOTEK KUN_KTK KUN_MATH ceil;
+using KUN_KOTEK KUN_KTK KUN_MATH cos;
+using KUN_KOTEK KUN_KTK KUN_MATH exp;
+using KUN_KOTEK KUN_KTK KUN_MATH fabs;
+using KUN_KOTEK KUN_KTK KUN_MATH floor;
+using KUN_KOTEK KUN_KTK KUN_MATH fmod;
+using KUN_KOTEK KUN_KTK KUN_MATH isfinite;
+using KUN_KOTEK KUN_KTK KUN_MATH isinf;
+using KUN_KOTEK KUN_KTK KUN_MATH isnan;
+using KUN_KOTEK KUN_KTK KUN_MATH log;
+using KUN_KOTEK KUN_KTK KUN_MATH log10;
+using KUN_KOTEK KUN_KTK KUN_MATH log2;
+using KUN_KOTEK KUN_KTK KUN_MATH pow;
+using KUN_KOTEK KUN_KTK KUN_MATH round;
+using KUN_KOTEK KUN_KTK KUN_MATH sin;
+using KUN_KOTEK KUN_KTK KUN_MATH sqrt;
+using KUN_KOTEK KUN_KTK KUN_MATH tan;
+using KUN_KOTEK KUN_KTK KUN_MATH trunc;
+#endif
+
 KOTEK_END_NAMESPACE_KTK
 
 namespace math = KUN_KOTEK KUN_KTK KN_MATH;

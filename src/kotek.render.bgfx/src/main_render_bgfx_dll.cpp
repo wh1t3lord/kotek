@@ -92,7 +92,7 @@ bool ShutdownModule_Render_BGFX(kun_core ktkMainManager* p_main_manager)
 {
 	p_main_manager->getRenderDevice()->GPUFlush();
 
-	Core::ktkIGameManager* p_game_manager = p_main_manager->GetGameManager();
+	KUN_CORE ktkIGameManager* p_game_manager = p_main_manager->GetGameManager();
 	if (p_game_manager)
 	{
 		auto* p_renderer = p_game_manager->GetRenderer();

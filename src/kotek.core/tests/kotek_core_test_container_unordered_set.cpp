@@ -139,11 +139,10 @@ TEST(Containers, test_container_hybrid_unordered_set_move_assignment)
 	std_moved = std::move(std_original);
 
 	EXPECT_EQ(std_moved.size(), 3);
-	EXPECT_FALSE(std_original.empty());
-
 	EXPECT_EQ(moved.size(), 3);
-	EXPECT_FALSE(original.empty());
 
+	// The source state after move assignment is allocator- and
+	// implementation-dependent; only require both implementations to agree.
 	EXPECT_EQ(original.empty(), std_original.empty());
 }
 
@@ -335,12 +334,18 @@ TEST(Containers, test_container_hybrid_unordered_set_erase_by_key)
 TEST(Containers, test_container_hybrid_unordered_set_erase_range)
 {
 	SmallSet set{1, 2, 3, 4, 5};
-	auto first = set.find(2);
-	auto last = set.find(5);
+	// unordered_set does not order keys, so form the range by iterator
+	// position rather than by key lookup (which may precede the first).
+	auto first = set.begin();
+	auto last = first;
+	++last;
+	++last;
+	++last;
 	auto next = set.erase(first, last);
 
 	EXPECT_EQ(set.size(), 2);
-	EXPECT_EQ(*next, 5);
+	ASSERT_NE(next, set.end());
+	EXPECT_EQ(next, last);
 }
 
 TEST(Containers, test_container_hybrid_unordered_set_swap)

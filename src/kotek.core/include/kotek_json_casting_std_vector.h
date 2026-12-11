@@ -10,10 +10,10 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 template <typename Type>
-void tag_invoke(const KUN_KTK json::value_from_tag&, KUN_KTK json::value& write_to,
-	const KUN_KTK vector<Type>& data)
+void tag_invoke(const KUN_KTK KUN_JSON value_from_tag&, KUN_KTK KUN_JSON value& write_to,
+	const ktk_vector<Type, 64>& data)
 {
-	KUN_KTK json::array temp;
+	KUN_KTK KUN_JSON array temp;
 
 	for (const auto& element : data)
 	{

@@ -13,7 +13,10 @@ char fs_give_opposite_to_preferred_separator(char separator)
 	else
 		return separator;
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error implement
+	if (separator == '/')
+		return '\\';
+	else
+		return separator;
 #elif defined(KOTEK_USE_PLATFORM_MACOS)
 #else
 	#error unknown platform, report to developers or community

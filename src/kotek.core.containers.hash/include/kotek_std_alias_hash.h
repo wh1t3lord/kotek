@@ -5,6 +5,7 @@
 #ifdef KOTEK_USE_BOOST_LIBRARY
 	#include <boost/container_hash/extensions.hpp>
 #elif defined(KOTEK_USE_STD_LIBRARY)
+	#include <functional>
 	#include <type_traits>
 #else
 #endif

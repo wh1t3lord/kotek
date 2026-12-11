@@ -45,7 +45,10 @@ namespace
 {
 	/// @brief \~english plugins.json is a small flat map; 64 KiB is orders of
 	/// magnitude more than ~150 modules need, anything bigger is rejected
-	constexpr unsigned long k_max_json_size = 64 * 1024;
+	enum : unsigned long
+	{
+		k_max_json_size = 64 * 1024
+	};
 
 #ifdef _WIN32
 	void* override_load(const char* p_dll_path)
@@ -147,8 +150,7 @@ namespace
 	/// schema {"modules": {"<module>": "<dll file>", ...}}; unknown
 	/// top-level keys are skipped (values of any json shape), malformed
 	/// input just stops registration — no exceptions, bounded buffers
-	namespace json
-	{
+	KOTEK_BEGIN_NAMESPACE_JSON
 		struct cursor_t
 		{
 			const char* p_current;
@@ -363,7 +365,7 @@ namespace
 				return;
 			}
 		}
-	} // namespace json
+	KOTEK_END_NAMESPACE_JSON
 
 	// variant B registration: plugins/plugins.json (wins over the name
 	// convention because it runs first and marks the slots it fills)

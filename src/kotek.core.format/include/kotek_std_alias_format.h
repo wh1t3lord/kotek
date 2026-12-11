@@ -6,6 +6,10 @@
 #include <kotek.core.containers.string/include/kotek_core_containers_string.h>
 #include <kotek.core.defines_dependent.text/include/kotek_core_defines_dependent_text.h>
 
+#if defined(KOTEK_USE_LEGACY_COMPILER) || \
+	(defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD < 20))
+	#include "kotek_std_alias_format_legacy.h"
+#else
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 	#include <format>
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
@@ -89,6 +93,22 @@ struct std::formatter<kun_kotek kun_ktk hybrid_string<char, N, R, S>, char>
 	}
 };
 
+template <typename T>
+struct std::formatter<T, std::enable_if_t<std::is_enum_v<T>, char>>
+{
+	template <typename ParseContext>
+	constexpr auto parse(ParseContext& ctx)
+	{
+		return ctx.begin();
+	}
+
+	auto format(const T& value, auto& ctx) const
+	{
+		return std::format_to(ctx.out(), "{}",
+			static_cast<std::underlying_type_t<T>>(value));
+	}
+};
+
 	#endif
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
 template <>
@@ -109,6 +129,63 @@ struct fmt::formatter<kun_kotek kun_ktk ustring, char>
 	#else
 		return fmt::format_to(ctx.out(), "{}", str.c_str());
 	#endif
+	}
+};
+
+template <>
+struct fmt::formatter<kun_kotek kun_ktk static_cstring_view, char>
+{
+	template <typename ParseContext>
+	constexpr auto parse(ParseContext& ctx) { return ctx.begin(); }
+
+	template <typename FormatContext>
+	auto format(kun_kotek kun_ktk static_cstring_view const& str,
+		FormatContext& ctx) const
+	{
+		return fmt::format_to(ctx.out(), "{}",
+			std::basic_string_view<char>(str.data(), str.size()));
+	}
+};
+
+template <size_t N>
+struct fmt::formatter<kun_kotek kun_ktk static_cstring<N>, char>
+{
+	template <typename ParseContext>
+	constexpr auto parse(ParseContext& ctx) { return ctx.begin(); }
+
+	template <typename FormatContext>
+	auto format(kun_kotek kun_ktk static_cstring<N> const& str,
+		FormatContext& ctx) const
+	{
+		return fmt::format_to(ctx.out(), "{}", str.c_str());
+	}
+};
+
+template <size_t N, bool R, size_t S>
+struct fmt::formatter<kun_kotek kun_ktk hybrid_string<char, N, R, S>, char>
+{
+	template <typename ParseContext>
+	constexpr auto parse(ParseContext& ctx) { return ctx.begin(); }
+
+	template <typename FormatContext>
+	auto format(kun_kotek kun_ktk hybrid_string<char, N, R, S> const& str,
+		FormatContext& ctx) const
+	{
+		return fmt::format_to(ctx.out(), "{}", str.c_str());
+	}
+};
+
+template <typename T>
+struct fmt::formatter<T, std::enable_if_t<std::is_enum_v<T>, char>>
+{
+	template <typename ParseContext>
+	constexpr auto parse(ParseContext& ctx) { return ctx.begin(); }
+
+	template <typename FormatContext>
+	auto format(const T& value, FormatContext& ctx) const
+	{
+		return fmt::format_to(ctx.out(), "{}",
+			static_cast<std::underlying_type_t<T>>(value));
 	}
 };
 #else
@@ -177,14 +254,13 @@ template <size_t Size = 64, typename... Args>
 static_cstring<Size> static_format(
 	const cstring_view& text, Args&&... args) noexcept
 {
-#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	static_cstring<Size> buffer{};
-
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	std::vformat_to(std::back_insert_iterator{buffer}, text,
 		std::make_format_args(args...));
-
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error provide implementation
+	fmt::vformat_to(std::back_insert_iterator{buffer}, text.data(),
+		fmt::make_format_args(args...));
 #endif
 
 	return buffer;
@@ -192,3 +268,4 @@ static_cstring<Size> static_format(
 
 KOTEK_END_NAMESPACE_KTK
 KOTEK_END_NAMESPACE_KOTEK
+#endif // pre-C++20 format compatibility

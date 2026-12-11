@@ -2,6 +2,12 @@
 
 #include <kotek.core.api/include/kotek_api_no_std.h>
 #include <kotek.core.types.numerics/include/kotek_core_types_numerics.h>
+#include <kotek.core.defines.static.os/include/kotek_core_defines_static_os.h>
+
+#include <stdio.h>
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	#include <sys/types.h>
+#endif
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
@@ -82,16 +88,16 @@ enum class eKpackReadResult : kun_ktk uint8_t
 /// @brief \~english the .kpack magic WITH the format version inside
 /// ("KPACK01" + NUL); a format change bumps the digits, so old readers
 /// reject new packs on the magic comparison alone
-inline constexpr char kKpackMagic[8] = {'K', 'P', 'A', 'C', 'K', '0', '1', '\0'};
+static const char kKpackMagic[8] = {'K', 'P', 'A', 'C', 'K', '0', '1', '\0'};
 
 /// @brief \~english the .kpack file extension (with dot), used by the
 /// mount-time folder enumeration
-constexpr const char* kKpackFileExtension = ".kpack";
+static const char* const kKpackFileExtension = ".kpack";
 
 /// @brief \~english the conventional pack folder under the data_game root
 /// ("data_game/packs") — mounted newest-first at filesystem Initialize when
 /// the folder exists (the ONE allowed directory walk)
-constexpr const char* kKpackPacksFolderName = "packs";
+static const char* const kKpackPacksFolderName = "packs";
 
 /// @brief \~english THE name fold rule (single source for writer and
 /// reader): '\\' becomes '/', ASCII 'A'..'Z' fold to 'a'..'z', every other
@@ -113,8 +119,8 @@ constexpr char kpack_fold_ascii(char symbol) noexcept
 inline kun_ktk uint64_t kpack_hash_name(
 	const char* p_name, kun_ktk size_t name_length) noexcept
 {
-	constexpr kun_ktk uint64_t k_offset_basis = 14695981039346656037ull;
-	constexpr kun_ktk uint64_t k_prime = 1099511628211ull;
+	const kun_ktk uint64_t k_offset_basis = 14695981039346656037ull;
+	const kun_ktk uint64_t k_prime = 1099511628211ull;
 
 	kun_ktk uint64_t hash = k_offset_basis;
 
@@ -135,6 +141,31 @@ constexpr kun_ktk uint64_t kpack_block_count_for_size(
 {
 	return (raw_size + KOTEK_DEF_FILESYSTEM_PACK_BLOCK_SIZE - 1) /
 		KOTEK_DEF_FILESYSTEM_PACK_BLOCK_SIZE;
+}
+
+/// @brief 64-bit pack-file positioning without changing the reader/writer
+/// call sites. Windows uses the CRT's 64-bit entry points; POSIX uses off_t.
+inline int kpack_seek_file(
+	FILE* p_file, kun_ktk int64_t offset, int origin) noexcept
+{
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+	return ::_fseeki64(p_file, offset, origin);
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	return ::fseeko(p_file, static_cast<off_t>(offset), origin);
+#else
+	#error unsupported pack-file platform
+#endif
+}
+
+inline kun_ktk int64_t kpack_tell_file(FILE* p_file) noexcept
+{
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+	return static_cast<kun_ktk int64_t>(::_ftelli64(p_file));
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	return static_cast<kun_ktk int64_t>(::ftello(p_file));
+#else
+	#error unsupported pack-file platform
+#endif
 }
 
 /// @brief \~english one entry for the pack writer: raw bytes + the codec.

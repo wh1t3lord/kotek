@@ -25,7 +25,9 @@
 	// the present test binds the swap chain to its own hidden window —
 	// never to the engine's HWND (a flip-model swap chain is 1-per-window,
 	// and the active backend already owns that one)
-	#include <windows.h>
+	#if defined(KOTEK_USE_PLATFORM_WINDOWS)
+		#include <windows.h>
+	#endif
 
 #endif
 
@@ -36,9 +38,9 @@ KOTEK_BEGIN_NAMESPACE_CORE
 
 namespace
 {
-	/// \~english shared GPU gate: SKIP (not fail) when no D3D12 adapter
+	/// \~english shared GPU gate: SKIP (not fail) when no compatible graphics adapter
 	/// exists, so CI machines without a GPU stay green
-	bool nri_probe_has_d3d12_adapter(void)
+	bool nri_probe_has_native_adapter(void)
 	{
 		kun_ktk uint32_t adapter_count = 0;
 		const nri::Result result =
@@ -50,8 +52,14 @@ namespace
 	nri::Device* nri_create_test_device(void)
 	{
 		nri::DeviceCreationDesc device_desc{};
+	#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 		device_desc.graphicsAPI = nri::GraphicsAPI::D3D12;
+	#elif defined(KOTEK_USE_PLATFORM_LINUX)
+		device_desc.graphicsAPI = nri::GraphicsAPI::VK;
+	#endif
 		device_desc.enableNRIValidation = true;
+		// A failed probe is an ordinary skip, not a process-fatal NRI error.
+		device_desc.callbackInterface.AbortExecution = [](void*) {};
 
 		nri::Device* p_device = nullptr;
 		const nri::Result result = nri::nriCreateDevice(device_desc, p_device);
@@ -109,12 +117,12 @@ namespace
 	// semantics (generation-tagged indices, the stale/foreign guards, the
 	// capacity + upload-range contracts) are provable headlessly. The
 	// device-level half of the seam (real create/upload/destroy against
-	// the D3D12 device) is the NRI boot's job: the zircon meshlet pass
+	// the native graphics device) is the NRI boot's job: the zircon meshlet pass
 	// creates its buffers/pipeline through this exact manager and the
 	// boot exits 0 only when the whole frame ran.
 	TEST(KotekRenderNRI, GeometryHandleTableBookkeeping)
 	{
-		using table_t = Render::nri::ktkRenderGeometryHandleTable<4>;
+		using table_t = KUN_RENDER nri::ktkRenderGeometryHandleTable<4>;
 
 		table_t table;
 
@@ -181,7 +189,7 @@ namespace
 	// demand a fresh view. Pure POD — no GPU needed
 	TEST(KotekRenderNRI, ComputeBindingCacheBookkeeping)
 	{
-		using cache_t = Render::nri::ktkRenderGeometryComputeBindingCache<4>;
+		using cache_t = KUN_RENDER nri::ktkRenderGeometryComputeBindingCache<4>;
 
 		cache_t cache;
 
@@ -234,7 +242,7 @@ namespace
 	// off it (the binding cache lives per pipeline slot)
 	TEST(KotekRenderNRI, HandleSlotIndex)
 	{
-		using table_t = Render::nri::ktkRenderGeometryHandleTable<4>;
+		using table_t = KUN_RENDER nri::ktkRenderGeometryHandleTable<4>;
 
 		table_t table;
 
@@ -267,15 +275,15 @@ namespace
 	// asserts beyond the documented residual count)
 	TEST(KotekRenderNRI, DeviceLifecycle)
 	{
-		if (!nri_probe_has_d3d12_adapter())
+		if (!nri_probe_has_native_adapter())
 		{
-			GTEST_SKIP() << "no D3D12 adapter on this machine";
+			GTEST_SKIP() << "no compatible graphics adapter on this machine";
 		}
 
 		nri::Device* p_device = nri_create_test_device();
 		if (!p_device)
 		{
-			GTEST_SKIP() << "nriCreateDevice failed (no usable D3D12 device)";
+			GTEST_SKIP() << "nriCreateDevice failed (no usable native graphics device)";
 		}
 
 		nri::CoreInterface core{};
@@ -306,13 +314,14 @@ namespace
 		nri::nriDestroyDevice(p_device);
 	}
 
+#if defined(KOTEK_USE_PLATFORM_WINDOWS)
 	// (c) a swap chain presents 3 frames without error. GPU-gated twice:
 	// SKIP when no adapter exists, SKIP when the device cannot be created
 	TEST(KotekRenderNRI, SwapChainPresentsThreeFrames)
 	{
-		if (!nri_probe_has_d3d12_adapter())
+		if (!nri_probe_has_native_adapter())
 		{
-			GTEST_SKIP() << "no D3D12 adapter on this machine";
+			GTEST_SKIP() << "no compatible graphics adapter on this machine";
 		}
 
 		// hidden top-level window owned by the test (see the include
@@ -326,7 +335,7 @@ namespace
 		if (!p_device)
 		{
 			DestroyWindow(p_hwnd);
-			GTEST_SKIP() << "nriCreateDevice failed (no usable D3D12 device)";
+			GTEST_SKIP() << "nriCreateDevice failed (no usable native graphics device)";
 		}
 
 		nri::CoreInterface core{};
@@ -520,6 +529,7 @@ namespace
 
 		DestroyWindow(p_hwnd);
 	}
+#endif
 } // namespace
 
 #endif

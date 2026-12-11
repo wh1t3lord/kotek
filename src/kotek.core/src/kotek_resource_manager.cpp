@@ -1,9 +1,7 @@
 #include "../include/kotek_resource_manager.h"
 
-namespace Kotek
-{
-	namespace Core
-	{
+KOTEK_BEGIN_NAMESPACE_KOTEK
+	KOTEK_BEGIN_NAMESPACE_CORE
 		ktkLoadingRequest& ktkLoadingRequest::SetLoadingPolicy(
 			eResourceLoadingPolicy policy) noexcept
 		{
@@ -59,4 +57,4 @@ namespace Kotek
 			return this->m_resource_path;
 		}
 	}
-} // namespace Kotek
+KOTEK_END_NAMESPACE_KOTEK

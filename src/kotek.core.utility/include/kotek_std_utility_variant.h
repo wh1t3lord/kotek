@@ -1,13 +1,17 @@
 #pragma once
 
-#include <kotek.core.containers.variant\include\kotek_core_containers_variant.h>
-#include <kotek.core.defines_dependent.assert\include\kotek_core_defines_dependent_assert.h>
-#include <kotek.core.containers.filesystem.path\include\kotek_core_containers_filesystem_path.h>
-#include <kotek.core.containers.shared_ptr\include\kotek_core_containers_shared_ptr.h>
+#include <kotek.core.containers.variant/include/kotek_core_containers_variant.h>
+#include <kotek.core.defines_dependent.assert/include/kotek_core_defines_dependent_assert.h>
+#include <kotek.core.containers.filesystem.path/include/kotek_core_containers_filesystem_path.h>
+#include <kotek.core.containers.shared_ptr/include/kotek_core_containers_shared_ptr.h>
 
 // #include
-// <kotek.core.containers.string\include\kotek_core_containers_string.h>
+// <kotek.core.containers.string/include/kotek_core_containers_string.h>
 
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+	#include "kotek_std_utility_variant_legacy.h"
+#else
+	#include <charconv>
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
@@ -149,35 +153,62 @@ constexpr std::string_view type_name()
 	return p.substr(start, end - start);
 }
 
-template <typename Tuple>
-constexpr std::array<char, 512> get_tuple_type_info()
+template <typename T>
+constexpr void append_type_name_to_buffer(
+	std::array<char, 512>& buffer, size_t& pos)
+{
+	const std::string_view type = kun_kotek kun_ktk type_name<T>();
+	for (char c : type)
+		buffer[pos++] = c;
+}
+
+template <std::size_t I, typename Tuple>
+constexpr void append_tuple_element_name(
+	std::array<char, 512>& buffer, size_t& pos)
+{
+	append_type_name_to_buffer<std::tuple_element_t<I, Tuple>>(buffer, pos);
+	if constexpr (I + 1 < std::tuple_size_v<Tuple>)
+	{
+		buffer[pos++] = ',';
+		buffer[pos++] = ' ';
+	}
+}
+
+template <std::size_t I, typename VariantType>
+constexpr void append_variant_alternative_name(
+	std::array<char, 512>& buffer, size_t& pos)
+{
+	append_type_name_to_buffer<std::variant_alternative_t<I, VariantType>>(buffer, pos);
+	if constexpr (I + 1 < std::variant_size_v<VariantType>)
+	{
+		buffer[pos++] = ',';
+		buffer[pos++] = ' ';
+	}
+}
+
+template <typename Tuple, std::size_t... I>
+constexpr std::array<char, 512> get_tuple_type_info_impl(std::index_sequence<I...>)
 {
 	std::array<char, 512> buffer = {};
 	size_t pos = 0;
+	(append_tuple_element_name<I, Tuple>(buffer, pos), ...);
+	buffer[pos] = '\0';
+	return buffer;
+}
 
-	[&]<std::size_t... I>(std::index_sequence<I...>)
-	{
-		((
-			 [&]
-			 {
-				 constexpr std::string_view type = kun_kotek kun_ktk
-				 type_name<std::tuple_element_t<I, Tuple>>();
-				 for (char c : type)
-				 {
-					 buffer[pos++] = c;
-				 }
-			 }(),
-			 [&]
-			 {
-				 if constexpr (I < sizeof...(I) - 1)
-				 {
-					 buffer[pos++] = ',';
-					 buffer[pos++] = ' ';
-				 }
-			 }()),
-			...);
-	}(std::make_index_sequence<std::tuple_size_v<Tuple>>{});
+template <typename Tuple>
+constexpr std::array<char, 512> get_tuple_type_info()
+{
+	return get_tuple_type_info_impl<Tuple>(
+		std::make_index_sequence<std::tuple_size_v<Tuple>>{});
+}
 
+template <typename VariantType, std::size_t... I>
+constexpr std::array<char, 512> get_variant_type_info_impl(std::index_sequence<I...>)
+{
+	std::array<char, 512> buffer = {};
+	size_t pos = 0;
+	(append_variant_alternative_name<I, VariantType>(buffer, pos), ...);
 	buffer[pos] = '\0';
 	return buffer;
 }
@@ -185,35 +216,9 @@ constexpr std::array<char, 512> get_tuple_type_info()
 template <typename VariantContainer>
 constexpr std::array<char, 512> get_variant_container_value_type_info()
 {
-	std::array<char, 512> buffer = {};
-	size_t pos = 0;
-
 	using VariantType = typename VariantContainer::value_type;
-	[&]<std::size_t... I>(std::index_sequence<I...>)
-	{
-		((
-			 [&]
-			 {
-				 constexpr std::string_view type = kun_kotek kun_ktk
-				 type_name<std::variant_alternative_t<I, VariantType>>();
-				 for (char c : type)
-				 {
-					 buffer[pos++] = c;
-				 }
-			 }(),
-			 [&]
-			 {
-				 if constexpr (I < sizeof...(I) - 1)
-				 {
-					 buffer[pos++] = ',';
-					 buffer[pos++] = ' ';
-				 }
-			 }()),
-			...);
-	}(std::make_index_sequence<std::variant_size_v<VariantType>>{});
-
-	buffer[pos] = '\0';
-	return buffer;
+	return get_variant_type_info_impl<VariantType>(
+		std::make_index_sequence<std::variant_size_v<VariantType>>{});
 }
 
 template <typename Container>
@@ -229,7 +234,7 @@ constexpr std::array<char, 512> get_variant_container_types(
 		std::visit(
 			[&buffer, &pos](const auto& value)
 			{
-				constexpr std::string_view type = kun_kotek kun_ktk
+				const std::string_view type = kun_kotek kun_ktk
 				type_name<std::decay_t<decltype(value)>>();
 				for (char c : type)
 				{
@@ -508,6 +513,26 @@ T convert_from_string(std::string_view str, bool& status)
 	return convert_impl<T>(str, status, select_tag<T>());
 }
 
+template <typename T, typename Variant, typename ReturnContainer,
+	typename InputContainer>
+void push_variant_conversion(ReturnContainer& result,
+	const InputContainer& input, std::size_t element_index)
+{
+	const std::string_view str = input[element_index];
+	bool status = true;
+	auto candidate = convert_from_string<T>(str, status);
+
+	if (status)
+		result.push_back(candidate);
+	else if constexpr (is_in_variant_v<std::string, Variant>)
+		result.push_back(std::string(str));
+	else
+	{
+		KOTEK_MESSAGE_WARNING("failed to convert string to type, "
+			"analyzed string: [{}] type: [{}]", str, type_name<T>());
+	}
+}
+
 template <typename Variant, typename ReturnContainer, typename InputContainer,
 	typename... Ts>
 ReturnContainer fill_vector_variant(const InputContainer& input)
@@ -527,41 +552,12 @@ ReturnContainer fill_vector_variant(const InputContainer& input)
 	}
 
 	ReturnContainer result;
-
-	// Helper lambda: for each candidate type, convert the corresponding input
-	// string.
-	auto push_conversion = [&]<typename T>(T, std::size_t element_index)
-	{
-		std::string_view str = input[element_index];
-
-		// we suppose that our convert operation was successful
-		bool status = true;
-
-		auto candidate = convert_from_string<T>(str, status);
-
-		if (status)
-		{
-			result.push_back(candidate);
-		}
-		else
-		{
-			// If conversion fails, try fallback to std::string if available.
-			if constexpr (is_in_variant_v<std::string, Variant>)
-				result.push_back(std::string(str));
-			else
-			{
-				KOTEK_MESSAGE_WARNING("failed to convert string to type, "
-									  "analyzed string: [{}] type: [{}]",
-					str, type_name<T>());
-			}
-		}
-	};
-
 	std::size_t index = 0;
 	// Expand the candidate pack (order is preserved).
-	(push_conversion(Ts{}, index++), ...);
+	(push_variant_conversion<Ts, Variant>(result, input, index++), ...);
 	return result;
 }
 
 KOTEK_END_NAMESPACE_KTK
 KOTEK_END_NAMESPACE_KOTEK
+#endif // KOTEK_USE_LEGACY_COMPILER

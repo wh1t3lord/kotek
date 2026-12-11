@@ -5,10 +5,30 @@
 #include <kotek.core.casting.lexical/include/kotek_core_casting_lexical.h>
 #include <kotek.core.defines.static.string/include/kotek_core_defines_static_string.h>
 
+#include <cstdio>
+#include <cstring>
+
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KTK
 
 #ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+
+using std::fclose;
+using std::fopen;
+using std::fwrite;
+using std::memcmp;
+using std::memcpy;
+using std::memmove;
+using std::memset;
+#if defined(_MSC_VER) && (_MSC_VER <= 1800)
+using ::_snprintf;
+#else
+using std::snprintf;
+#endif
+using std::strcmp;
+using std::strlen;
+using std::strncmp;
+using std::strstr;
 
 std::size_t hash_value(const ktk::ustring& instance);
 void to_lower(cstring& str);

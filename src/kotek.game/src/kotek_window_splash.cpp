@@ -1,5 +1,9 @@
 #include "../include/kotek_window_splash.h"
 
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	#include <cstdio>
+#endif
+
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
@@ -76,15 +80,25 @@ LRESULT CALLBACK NativeWindowCallbackImplementation(
 
 	return DefWindowProcA(p_hwnd, msg, wparam, lparam);
 }
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+struct ktkPrivateImpl
+{
+	GLFWwindow* m_p_window = nullptr;
+	bool m_is_shutdown = false;
+	bool m_is_show = false;
+	bool m_is_failed_to_initialize = false;
+};
 #else
 	#error provide implementation
 #endif
 
 ktkWindowSplash::ktkWindowSplash() :
 	m_is_show{}, m_width{}, m_height{}, m_max_progress{}, m_current_progress{},
-	m_p_private_impl{}, m_text_width{}, m_text_height{},
-	m_p_current_color_text{255, 255, 255}, m_p_label{}
+	m_p_private_impl{}, m_text_width{}, m_text_height{}, m_p_label{}
 {
+	this->m_p_current_color_text[0] = 255;
+	this->m_p_current_color_text[1] = 255;
+	this->m_p_current_color_text[2] = 255;
 	this->m_p_private_impl = new ktkPrivateImpl();
 }
 
@@ -94,6 +108,10 @@ ktkWindowSplash::~ktkWindowSplash()
 	{
 		ktkPrivateImpl* p_impl =
 			static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+		if (p_impl && p_impl->m_p_window)
+			glfwDestroyWindow(p_impl->m_p_window);
+#endif
 		delete p_impl;
 		this->m_p_private_impl = nullptr;
 	}
@@ -122,6 +140,14 @@ void ktkWindowSplash::Show(void) noexcept
 			ShowWindow(p_impl->m_p_hwnd, SW_NORMAL);
 		}
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (p_impl && p_impl->m_p_window)
+	{
+		glfwShowWindow(p_impl->m_p_window);
+		p_impl->m_is_show = true;
+	}
 #else
 	#error provide implementation
 #endif
@@ -141,6 +167,16 @@ void ktkWindowSplash::Hide(void) noexcept
 			p_impl->m_is_show = false;
 			p_impl->m_is_shutdown = true;
 		}
+	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (p_impl)
+	{
+		if (p_impl->m_p_window)
+			glfwHideWindow(p_impl->m_p_window);
+		p_impl->m_is_show = false;
+		p_impl->m_is_shutdown = true;
 	}
 #else
 	#error provide implementation
@@ -181,8 +217,10 @@ void ktkWindowSplash::Set_Text(
 	{
 		memset(this->m_p_label, 0, sizeof(this->m_p_label));
 
-		kun_kotek kun_ktk memory::memcpy(
-			this->m_p_label, p_string, strlen(p_string));
+		const auto length = strlen(p_string);
+		kun_kotek kun_ktk memory::memcpy(this->m_p_label, p_string,
+			length < (sizeof(this->m_p_label) - 1)
+				? length : (sizeof(this->m_p_label) - 1));
 	}
 
 	if (p_color_rgb_array)
@@ -205,6 +243,11 @@ void ktkWindowSplash::Set_Text(
 		InvalidateRect(p_impl->m_p_hwnd, &client_size, TRUE);
 		UpdateWindow(p_impl->m_p_hwnd);
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (p_impl && p_impl->m_p_window)
+		glfwSetWindowTitle(p_impl->m_p_window, this->m_p_label);
 #else
 	#error provide implementation
 #endif
@@ -212,10 +255,8 @@ void ktkWindowSplash::Set_Text(
 
 void ktkWindowSplash::Set_Progress(float progress) noexcept
 {
-	if (progress < 0.0f)
-	{
-		this->m_current_progress = this->m_max_progress;
-	}
+	this->m_current_progress =
+		progress < 0.0f ? this->m_max_progress : progress;
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 	ktkPrivateImpl* p_impl =
@@ -225,6 +266,16 @@ void ktkWindowSplash::Set_Progress(float progress) noexcept
 	{
 		SendMessage(
 			p_impl->m_p_progressbar, PBM_SETPOS, (UINT)this->m_max_progress, 0);
+	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (p_impl && p_impl->m_p_window)
+	{
+		char title[160] = {};
+		std::snprintf(title, sizeof(title), "%s [%.0f/%.0f]", this->m_p_label,
+			this->m_current_progress, this->m_max_progress);
+		glfwSetWindowTitle(p_impl->m_p_window, title);
 	}
 #else
 	#error provide implementation
@@ -248,6 +299,12 @@ void ktkWindowSplash::Set_Progress(void) noexcept
 			sprintf_s(buffer, "%f\n", this->m_current_progress);
 			OutputDebugStringA(buffer);
 		}
+	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	if (this->m_current_progress < this->m_max_progress)
+	{
+		this->m_current_progress += 1.0f;
+		this->Set_Progress(this->m_current_progress);
 	}
 #else
 	#error provide implementation
@@ -295,6 +352,18 @@ void ktkWindowSplash::Update() noexcept
 			}
 		}
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (p_impl && p_impl->m_p_window)
+	{
+		glfwPollEvents();
+		if (glfwWindowShouldClose(p_impl->m_p_window))
+		{
+			p_impl->m_is_show = false;
+			p_impl->m_is_shutdown = true;
+		}
+	}
 #else
 	#error provide implementation
 #endif
@@ -313,7 +382,13 @@ bool ktkWindowSplash::Is_Initialized(void) const noexcept
 			return (p_impl->m_p_hwnd && p_impl->m_p_progressbar) ||
 				(p_impl->m_is_failed_to_initialize);
 		}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+		ktkPrivateImpl* p_impl =
+			static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+		return p_impl &&
+			(p_impl->m_p_window || p_impl->m_is_failed_to_initialize);
 #else
+	#error provide implementation
 #endif
 	}
 
@@ -350,6 +425,11 @@ bool ktkWindowSplash::Is_Show() const noexcept
 	{
 		return p_impl->m_is_show || p_impl->m_is_failed_to_initialize;
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	return p_impl &&
+		(p_impl->m_is_show || p_impl->m_is_failed_to_initialize);
 #else
 	#error provide implementation
 #endif
@@ -366,6 +446,8 @@ void ktkWindowSplash::Create_Window(int width, int height)
 {
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 	this->Create_Windows(width, height);
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	this->Create_Linux();
 #else
 	#error provide implementation
 #endif
@@ -401,8 +483,13 @@ void ktkWindowSplash::Create_Windows(int width, int height)
 	// Windows 10 1703 or Greater
 	if (osInfo.dwMajorVersion >= 10 && osInfo.dwBuildNumber >= 15063)
 	{
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+		// The v120 SDK predates DPI_AWARENESS_CONTEXT; retain the Vista API.
+		SetProcessDPIAware();
+#else
 		SetProcessDpiAwarenessContext(
 			DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
+#endif
 	}
 	// Windows 8.1 or Greater
 	else if (osInfo.dwMajorVersion >= 6 && osInfo.dwBuildNumber >= 9600 &&
@@ -493,12 +580,49 @@ void ktkWindowSplash::Create_Windows(int width, int height)
 			p_impl->m_p_progressbar = p_hwnd_progress_bar;
 		}
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	// The platform-independent entry point calls Create_Linux instead.
 #else
 	#error provide implementation
 #endif
 }
 
-void ktkWindowSplash::Create_Linux() {}
+void ktkWindowSplash::Create_Linux()
+{
+#if defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (!p_impl || p_impl->m_p_window)
+		return;
+
+	if (!glfwInit())
+	{
+		this->Failed();
+		return;
+	}
+
+	glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
+	glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
+	glfwWindowHint(GLFW_FLOATING, GLFW_TRUE);
+
+	int x = 0;
+	int y = 0;
+	this->Center_Window(this->m_width, this->m_height, x, y);
+	const char* p_title = this->m_p_label[0] ? this->m_p_label : "Kotek Engine";
+	p_impl->m_p_window = glfwCreateWindow(
+		this->m_width, this->m_height, p_title, nullptr, nullptr);
+	if (!p_impl->m_p_window)
+	{
+		this->Failed();
+		return;
+	}
+
+	glfwSetWindowPos(p_impl->m_p_window, x, y);
+	glfwShowWindow(p_impl->m_p_window);
+	p_impl->m_is_show = true;
+	this->Set_Progress(this->m_current_progress);
+#endif
+}
 
 void ktkWindowSplash::Create_MacOS() {}
 
@@ -527,6 +651,20 @@ void ktkWindowSplash::Center_Window(int width, int height, int& x, int& y)
 			y = display_height / 2 - height / 2;
 		}
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	int display_width = -1;
+	int display_height = -1;
+	this->Get_DisplaySize(&display_width, &display_height);
+	if (display_width > 0 && display_height > 0)
+	{
+		x = display_width / 2 - width / 2;
+		y = display_height / 2 - height / 2;
+	}
+	else
+	{
+		x = 0;
+		y = 0;
+	}
 #else
 	#error provide implementation
 #endif
@@ -550,6 +688,26 @@ void ktkWindowSplash::Get_DisplaySize(int* p_width, int* p_height)
 		*p_width = info.dmPelsWidth;
 		*p_height = info.dmPelsHeight;
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	if (!p_width || !p_height)
+		return;
+	if (!glfwInit())
+	{
+		*p_width = -1;
+		*p_height = -1;
+		return;
+	}
+	GLFWmonitor* p_monitor = glfwGetPrimaryMonitor();
+	const GLFWvidmode* p_mode = p_monitor
+		? glfwGetVideoMode(p_monitor) : nullptr;
+	if (!p_mode)
+	{
+		*p_width = -1;
+		*p_height = -1;
+		return;
+	}
+	*p_width = p_mode->width;
+	*p_height = p_mode->height;
 #else
 	#error provide implementation
 #endif
@@ -565,6 +723,11 @@ void ktkWindowSplash::Failed()
 	{
 		p_impl->m_is_failed_to_initialize = true;
 	}
+#elif defined(KOTEK_USE_PLATFORM_LINUX)
+	ktkPrivateImpl* p_impl =
+		static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
+	if (p_impl)
+		p_impl->m_is_failed_to_initialize = true;
 #else
 	#error provide implementation
 #endif

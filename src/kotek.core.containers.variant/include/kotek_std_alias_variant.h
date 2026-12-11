@@ -2,12 +2,14 @@
 
 #include <kotek.core.defines.static.cpp/include/kotek_core_defines_static_cpp.h>
 
-#ifdef KOTEK_USE_NOT_CUSTOM_LIBRARY
+#if !defined(KOTEK_USE_LEGACY_COMPILER) && defined(KOTEK_USE_NOT_CUSTOM_LIBRARY)
 	#include <variant>
 #else
 #endif
 
-#ifdef KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS
+#if defined(KOTEK_USE_LEGACY_COMPILER)
+	#include "kotek_std_alias_static_variant_legacy.h"
+#elif defined(KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS)
 	#include <etl/variant.h>
 #else
 #endif
@@ -21,9 +23,27 @@ using variant = std::variant<Args...>;
 #else
 #endif
 
-#ifdef KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS
+#if !defined(KOTEK_USE_LEGACY_COMPILER) && defined(KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS)
 template <typename... Args>
 using static_variant = etl::variant<Args...>;
+
+template <typename Type, typename... Args>
+constexpr bool holds_alternative(const static_variant<Args...>& value) noexcept
+{
+	return etl::holds_alternative<Type>(value);
+}
+
+template <typename Type, typename... Args>
+decltype(auto) get(static_variant<Args...>& value) noexcept
+{
+	return etl::get<Type>(value);
+}
+
+template <typename Type, typename... Args>
+decltype(auto) get(const static_variant<Args...>& value) noexcept
+{
+	return etl::get<Type>(value);
+}
 #else
 #endif
 

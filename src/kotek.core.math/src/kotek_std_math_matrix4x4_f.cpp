@@ -833,7 +833,7 @@ const float* matrix4x4f::data(void) const noexcept
 math_id_t matrix4x4f::size_of(void) const noexcept
 {
 	static_assert(
-		sizeof(float[4][4]) == sizeof(m_base) &&
+		sizeof(float[4][4]) == sizeof(m_base),
 		"we gurantee that base type is equal to "
 		"float[4][4] by size"
 	);

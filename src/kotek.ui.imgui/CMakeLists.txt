@@ -31,14 +31,9 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_UI_IMGUI SHUTDOWN Shutdo
 	"include/imstb_truetype.h"
 	"include/kotek_ui_imgui_context_manager.h"
 	"src/kotek_ui_imgui_context_manager.cpp"
-	"src/imgui_impl_dx9.cpp"
-	"src/imgui_impl_dx10.cpp"
-	"src/imgui_impl_dx11.cpp"
-	"src/imgui_impl_dx12.cpp"
 	"src/imgui_impl_opengl2.cpp"
 	"src/imgui_impl_opengl3.cpp"
 	"src/imgui_impl_vulkan.cpp"
-	"src/imgui_impl_win32.cpp"
 	"src/imgui.cpp"
 	"src/imgui_demo.cpp"
 	"src/imgui_draw.cpp"
@@ -51,12 +46,18 @@ set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/ui/vendor")
 
 # the glfw platform binding only exists in GLFW configurations — with the
 # own Win32 window backend (task K17) imgui uses imgui_impl_win32.cpp
-# (always in the list above) and GLFW is not required at all
+# (added for WIN32 below) and GLFW is not required at all
 if (NOT "${KOTEK_WINDOW_LIBRARY}" STREQUAL "WIN32")
 	target_sources(${PROJECT_NAME} PRIVATE "src/imgui_impl_glfw.cpp")
 endif()
 
 if (WIN32)
+	target_sources(${PROJECT_NAME} PRIVATE
+		"src/imgui_impl_dx9.cpp"
+		"src/imgui_impl_dx10.cpp"
+		"src/imgui_impl_dx11.cpp"
+		"src/imgui_impl_dx12.cpp"
+		"src/imgui_impl_win32.cpp")
 	# imgui_impl_opengl2/3 backends call OpenGL directly
 	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC opengl32)
 endif()

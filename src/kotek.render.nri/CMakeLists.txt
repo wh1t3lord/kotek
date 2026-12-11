@@ -4,8 +4,8 @@ project(kotek.render.nri VERSION 1 LANGUAGES CXX)
 
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 
-# NVIDIA NRI backend (task K11, phase 1): D3D12 device + swapchain + a clear
-# color present; phase 2 (zircon Z5 P4): the swapchain's frame splits into
+# NVIDIA NRI backend: native D3D12/Vulkan device + swapchain + a clear
+# color present; the swapchain's frame splits into
 # Begin_Frame/End_Frame with the pass hook between them, recorded through
 # the narrow ktkRenderFramePassContext surface. The NRI target itself is
 # provided by the pinned clone in kotek/external/nri (see

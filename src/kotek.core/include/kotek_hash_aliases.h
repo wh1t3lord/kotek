@@ -27,14 +27,16 @@ namespace std
 			const KUN_KOTEK KUN_KTK static_cstring_view& view
 		) const
 		{
+			#if defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD >= 20)
 			static_assert(
-				std::is_same_v<
+				std::is_same<
 					KUN_KOTEK KUN_KTK cstring_view,
-					KUN_KOTEK KUN_KTK static_cstring_view> ==
+					KUN_KOTEK KUN_KTK static_cstring_view>::value ==
 					false,
 				"supposed to be different, try to make own "
 			    "type otherwise you broke something"
 			);
+			#endif
 			return hash<KUN_KOTEK KUN_KTK cstring_view>()(
 				view.data()
 			);

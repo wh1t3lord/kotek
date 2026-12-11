@@ -5,17 +5,17 @@ KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 
-constexpr const char* _kConsoleWindowFontName = "Consolas";
-constexpr unsigned int _kConsoleEditBoxLimitTextSize = 128;
+static const char* const _kConsoleWindowFontName = "Consolas";
+static const unsigned int _kConsoleEditBoxLimitTextSize = 128;
 
-constexpr COLORREF _kConsoleBackgroundEncodedColor =
+static const COLORREF _kConsoleBackgroundEncodedColor =
 	RGB(123, 104, 238);
-constexpr COLORREF _kConsoleEditboxBackgroundEndcodedColor =
+static const COLORREF _kConsoleEditboxBackgroundEndcodedColor =
 	RGB(110, 91, 225);
-constexpr COLORREF _kConsoleTextEncodedColor =
+static const COLORREF _kConsoleTextEncodedColor =
 	RGB(255, 250, 250);
-constexpr int _kConsoleHeight = 384;
-constexpr int _kEditHeight = 20;
+static const int _kConsoleHeight = 384;
+static const int _kEditHeight = 20;
 
 struct ktkPrivateImpl
 {
@@ -127,7 +127,7 @@ LRESULT CALLBACK ConsoleWndProc(
 
 		if (scroll < 0)
 		{
-			if (fabs(scroll) > p_impl->file_current_offset)
+			if (-scroll > p_impl->file_current_offset)
 			{
 				p_impl->file_current_offset = 0;
 			}
@@ -337,7 +337,7 @@ EditWndProc(HWND hWnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 }
 
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	// The native Win32 console is unavailable; the editor uses ImGui instead.
 #else
 	#error unknown platform
 #endif
@@ -351,11 +351,13 @@ ktkWindowConsole::ktkWindowConsole() :
 
 ktkWindowConsole::~ktkWindowConsole()
 {
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	if (this->m_p_private_impl)
 	{
-		delete this->m_p_private_impl;
+		delete static_cast<ktkPrivateImpl*>(this->m_p_private_impl);
 		this->m_p_private_impl = nullptr;
 	}
+#endif
 }
 
 void ktkWindowConsole::Initialize(
@@ -369,7 +371,9 @@ void ktkWindowConsole::Initialize(
 )
 {
 	KOTEK_ASSERT(p_window, "must be valid");
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	KOTEK_ASSERT(p_window->Get_OSData(), "must be valid");
+#endif
 	KOTEK_ASSERT(p_fs, "must be valid");
 	KOTEK_ASSERT(p_input, "must be valid!");
 	KOTEK_ASSERT(p_logger, "must be valid!");
@@ -383,6 +387,7 @@ void ktkWindowConsole::Initialize(
 	this->m_p_logger = p_logger;
 	this->m_p_console = p_console;
 
+#ifdef KOTEK_USE_PLATFORM_WINDOWS
 	if (p_window)
 	{
 		this->m_p_private_impl = new ktkPrivateImpl();
@@ -418,7 +423,7 @@ void ktkWindowConsole::Initialize(
 		p_impl->file_total_size = 0;
 		p_impl->edit_box_send_command = false;
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	// The native Win32 console is unavailable; the editor uses ImGui instead.
 #else
 	#error unknown platform
 #endif
@@ -669,7 +674,7 @@ void ktkWindowConsole::Initialize(
 					this->m_show =
 						!!!(p_impl->p_handle_console);
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	// The native Win32 console is unavailable; the editor uses ImGui instead.
 #else
 	#error unknown platform
 #endif
@@ -677,6 +682,7 @@ void ktkWindowConsole::Initialize(
 			}
 		}
 	}
+#endif
 }
 
 void ktkWindowConsole::Shutdown()
@@ -709,7 +715,7 @@ void ktkWindowConsole::Shutdown()
 			}
 		}
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	// The native Win32 console is unavailable; the editor uses ImGui instead.
 #else
 	#error unknown platform
 #endif
@@ -782,7 +788,7 @@ void ktkWindowConsole::Update()
 				p_impl->edit_box_send_command = false;
 			}
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	// The native Win32 console is unavailable; the editor uses ImGui instead.
 #else
 	#error unknown platform
 #endif
@@ -880,7 +886,7 @@ void ktkWindowConsole::Impl_ShowOrHide(bool show)
 		ShowWindow(p_impl->p_handle_edit_box, SW_HIDE);
 	}
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
-	#error not implemented
+	// The native Win32 console is unavailable; the editor uses ImGui instead.
 #else
 	#error unknown platform
 #endif

@@ -21,10 +21,10 @@ KOTEK_END_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_UI
 
-bool InitializeModule_UI(Core::ktkMainManager* p_main_manager);
-bool ShutdownModule_UI(Core::ktkMainManager* p_main_manager);
-bool SerializeModule_UI(Core::ktkMainManager* p_main_manager);
-bool DeserializeModule_UI(Core::ktkMainManager* p_main_manager);
+bool InitializeModule_UI(KUN_CORE ktkMainManager* p_main_manager);
+bool ShutdownModule_UI(KUN_CORE ktkMainManager* p_main_manager);
+bool SerializeModule_UI(KUN_CORE ktkMainManager* p_main_manager);
+bool DeserializeModule_UI(KUN_CORE ktkMainManager* p_main_manager);
 
 KOTEK_END_NAMESPACE_UI
 KOTEK_END_NAMESPACE_KOTEK

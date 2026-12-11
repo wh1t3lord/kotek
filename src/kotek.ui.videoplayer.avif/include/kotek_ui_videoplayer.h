@@ -6,7 +6,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_UI
 
-class ktkVideoPlayerAVIF : public Core::ktkIVideoPlayerManager
+class ktkVideoPlayerAVIF : public KUN_CORE ktkIVideoPlayerManager
 {
 public:
 	ktkVideoPlayerAVIF();
