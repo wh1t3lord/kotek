@@ -322,3 +322,14 @@ later source edits.
 - The temporary VS2022 tree was removed after validation, reclaiming 18 GB.
   Exact logs are in `doc/git/en/validation.md`. Actual XP, VS2026 and the
   controlled K29 build-throughput benchmark remain open/deferred as documented.
+
+
+## Validation cadence changed; VS2026 remains blocked (2026-12-27)
+
+- Routine gates now use VS2022-first plus affected VS2013/VS2026 builds and
+  focused tests. VS2017/2019 and BOTH WSL compilers move to the complete
+  configuration/test/UI matrix after every ten completed implementation tasks.
+- VS2026 did not reach compilation: `vswhere` still reports an incomplete,
+  non-launchable, reboot-required instance and CMake rejects it as unknown to
+  the installer (`build_cli/vs26-check-configure.log` in the zircon root). No
+  build or tests were run; the blocker is environmental.

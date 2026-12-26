@@ -110,12 +110,18 @@ Public interfaces evolve additively; users can replace one module or all of them
 
 ## Tests and development
 
-- **VS2022-first implementation loop.** Implement and validate a task on VS2022
-  before widening to other compilers or systems. Do not launch the full
-  cross-compiler matrix while the implementation is still changing. After the
-  VS2022 implementation is complete and its required tests are green, run WSL
-  GCC/Clang, legacy toolsets and other supported platforms as the compatibility
-  matrix. Any later functional change restarts the VS2022 gate.
+- **VS2022-first + routine compiler gate.** Implement and validate each task on
+  VS2022 first. After its affected tests are green, build the affected targets
+  on VS2013/v120 and VS2026; do not run VS2017/2019 or WSL for every task. Any
+  later functional change restarts the VS2022 gate. If VS2026 is unavailable or
+  incomplete, record that leg as blocked instead of silently substituting another
+  compiler or claiming it passed.
+- **Ten-task full matrix.** After every ten completed implementation tasks, run
+  all supported configurations/linkage modes and the complete tests/UI matrix,
+  including VS2017/2019 and BOTH WSL GCC and Clang. From the zircon root,
+  `validate_all_configs.bat` belongs to this full gate, not to every per-task
+  push. Between full gates keep code portable by construction and run focused
+  affected tests; never claim a configuration that was not run.
 - Tests are living code: update or remove them with the contract. Cover real
   behavior, boundaries, capacity/overflow and backend parity; add heavier
   stress only as an opt-in tier.
@@ -153,10 +159,10 @@ cmake -S . -B build_cli -DKOTEK_ASSERT_STDERR_ROUTING=ON
 cmake --build build_cli --config Debug --parallel 4
 ```
 
-From the zircon root, `./validate_all_configs.bat` is the integration pre-push
-gate. On Windows, also compile and test with BOTH GCC and Clang under WSL before
-committing or pushing. Keep logs inside build trees and report unavailable legs
-honestly. Dated results and exact log paths live in
+From the zircon root, `./validate_all_configs.bat` is the ten-task full-matrix
+gate. Routine pushes use affected VS2022/VS2013/VS2026 builds and tests;
+VS2017/2019 and BOTH WSL compilers are required at the full gate, not on every
+push. Keep logs inside build trees and report unavailable legs honestly. Dated results and exact log paths live in
 [doc/git/en/validation.md](doc/git/en/validation.md); they are historical evidence,
 not a substitute for rerunning an affected leg.
 

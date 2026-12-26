@@ -4,9 +4,11 @@ Unfinished framework work only. Completed session work is in
 [HISTORY.md](HISTORY.md); rules are in [AGENTS.md](AGENTS.md); zircon-dependent
 work is listed in [../TASKS.md](../TASKS.md).
 
-A task is complete only after its affected API/behavior tests, linkage legs,
-legacy/modern compilers, and WSL GCC/Clang checks pass with explicit counts.
-Generated solutions must be refreshed and temporary build trees removed.
+A routine task requires its affected API/behavior tests and VS2022/VS2013/
+VS2026 builds with explicit counts. After every ten completed implementation
+tasks, run every supported configuration/linkage leg plus VS2017/2019 and BOTH
+WSL GCC/Clang before the full-matrix push. Generated solutions must be refreshed
+and temporary build trees removed; never claim an unrun configuration.
 
 ## K2 — finish offline IDE generation
 

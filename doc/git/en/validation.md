@@ -362,3 +362,16 @@ with one expected NRI skip and 30 frames
 
 The temporary `/tmp/zircon-build-gcc-fast` experiment tree was removed after
 log preservation; the maintained GCC/Clang, dependency and tool trees remain.
+
+
+## 2026-12-27 validation cadence and VS2026-only check
+
+Routine gates are VS2022/VS2013/VS2026 plus affected tests. VS2017/2019 and
+BOTH WSL compilers now run with every configuration and complete UI coverage
+after each ten completed implementation tasks, not after every task.
+
+The VS2026-only check was blocked before compilation. `vswhere` still reports
+`isComplete=false`, `isLaunchable=false`, `isRebootRequired=true`; CMake rejects
+the instance as unknown to the Visual Studio Installer. Evidence in the zircon
+root: `build_cli/vs26-check-configure.log`. No build or tests were run. This is
+an environment blocker, not a source regression.
