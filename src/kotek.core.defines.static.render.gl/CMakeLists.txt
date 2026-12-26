@@ -2,6 +2,11 @@ cmake_minimum_required(VERSION 3.21)
 
 project(kotek.core.defines.static.render.gl VERSION 1 LANGUAGES CXX)
 
+# Backend-independent pass registry capacity (Sokol uses it without OpenGL).
+if ("${KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT}" STREQUAL "")
+	set(KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT 32)
+endif()
+
 
 
 
@@ -76,6 +81,10 @@ file(APPEND ${KOTEK_FILENAME_FOR_GENERATING_PREPROCESSORS} "
 	// render graph simplified
 	#define KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT ${KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT}
 #endif
+
+	#ifndef KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT
+		#define KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT ${KOTEK_DEF_RENDER_GL_RENDER_GRAPH_SIMPLIFIED_MAX_PASS_COUNT}
+	#endif
 ")
 
 kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_Defines_Static_Render_OpenGL SHUTDOWN ShutdownModule_Core_Defines_Static_Render_OpenGL

@@ -1,5 +1,26 @@
 #include <kotek.core.main_manager/include/kotek_core_main_manager.h>
 #include <kotek.game/include/kotek_engine.h>
+#include <kotek.core.memory.cpu/include/kotek_memory_crt.h>
+
+#if defined(KOTEK_USE_MEMORY_TRACKER) && defined(KOTEK_PLATFORM_WINDOWS)
+	#include <Windows.h>
+
+static LONG WINAPI ktkMemoryCrashHandler(EXCEPTION_POINTERS* p_exception)
+{
+	if (!p_exception || !p_exception->ExceptionRecord)
+	{
+		KUN_KOTEK KUN_KTK memory::report_crash();
+		return EXCEPTION_CONTINUE_SEARCH;
+	}
+
+	const DWORD code = p_exception->ExceptionRecord->ExceptionCode;
+	const DWORD msvc_cpp_exception = 0xE06D7363L;
+	if (code != DBG_PRINTEXCEPTION_C && code != EXCEPTION_BREAKPOINT &&
+		code != EXCEPTION_SINGLE_STEP && code != msvc_cpp_exception)
+		KUN_KOTEK KUN_KTK memory::report_crash();
+	return EXCEPTION_CONTINUE_SEARCH;
+}
+#endif
 
 #if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
 	#include <crtdbg.h>
@@ -28,17 +49,19 @@
  */
 int main(int argc, char** argv)
 {
+#if defined(KOTEK_USE_MEMORY_TRACKER) && defined(KOTEK_PLATFORM_WINDOWS)
+	AddVectoredExceptionHandler(1, ktkMemoryCrashHandler);
+#endif
 #if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
+	// One allocation policy in every configuration: shared process-heap
+	// allocation without per-module debug-block lists. The first C++ owner (or
+	// the non-tracker .CRT$XIC hook) already applied this; repeat for clarity.
+	ktkMemoryDisablePerModuleDebugHeap();
 #ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
 	// CLI/CI configuration (-DKOTEK_ASSERT_STDERR_ROUTING=ON): no modal
 	// dialog and no debugger-triggered break — print to stderr and fail
-	// fast so automation can never hang. Native debug builds keep the CRT
-	// defaults: the stock assertion dialog and debugger breakpoints.
-	// Per-module debug-heap lists are unsound when static-CRT modules share
-	// objects. CLI runs use the shared process heap without those lists; the
-	// native leak-tracking configuration is intentionally untouched.
-	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
-		~_CRTDBG_ALLOC_MEM_DF & ~_CRTDBG_LEAK_CHECK_DF);
+	// fast so automation can never hang. Native debug builds keep the stock
+	// assertion dialog and debugger breakpoints.
 	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE);
 	_CrtSetReportFile(_CRT_ASSERT, _CRTDBG_FILE_STDERR);
 	_CrtSetReportMode(_CRT_ERROR, _CRTDBG_MODE_FILE);
@@ -48,21 +71,11 @@ int main(int argc, char** argv)
 #endif
 
 	kun_kotek kun_core ktkMainManager main_manager(argc, argv);
-	kun_kotek Engine::InitializeEngine(&main_manager);
-	kun_kotek Engine::ExecuteEngine(&main_manager);
-	kun_kotek Engine::ShutdownEngine(&main_manager);
-
-#if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
-#ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
-	// Only CLI runs suppress the unsound multi-CRT exit leak dump (the
-	// cross-poisoned debug block lists can flood stderr at teardown).
-	// Native debugging keeps the CRT leak-reporting configuration intact.
-	_CrtSetDbgFlag(
-		_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
-		~_CRTDBG_LEAK_CHECK_DF
-	);
-#endif
-#endif
+	if (kun_kotek Engine::InitializeEngine(&main_manager))
+	{
+		kun_kotek Engine::ExecuteEngine(&main_manager);
+		kun_kotek Engine::ShutdownEngine(&main_manager);
+	}
 
 	return 0;
 }

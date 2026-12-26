@@ -2,11 +2,11 @@
 
 #include <kotek.core.defines.static.tests/include/kotek_core_defines_static_tests.h>
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 	#include <kotek.core.engine_config/include/kotek_std_config.h>
 
-	#include <gtest/gtest.h>
+	#include <kotek.core.testing/include/kotek_core_testing.h>
 
 	// the suite exercises the real third-party API on purpose (functional
 	// proofs, not mocks): device creation and a 3-frame present on a
@@ -34,7 +34,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 namespace
 {
@@ -277,13 +277,13 @@ namespace
 	{
 		if (!nri_probe_has_native_adapter())
 		{
-			GTEST_SKIP() << "no compatible graphics adapter on this machine";
+			KTK_TEST_SKIP() << "no compatible graphics adapter on this machine";
 		}
 
 		nri::Device* p_device = nri_create_test_device();
 		if (!p_device)
 		{
-			GTEST_SKIP() << "nriCreateDevice failed (no usable native graphics device)";
+			KTK_TEST_SKIP() << "nriCreateDevice failed (no usable native graphics device)";
 		}
 
 		nri::CoreInterface core{};
@@ -321,7 +321,7 @@ namespace
 	{
 		if (!nri_probe_has_native_adapter())
 		{
-			GTEST_SKIP() << "no compatible graphics adapter on this machine";
+			KTK_TEST_SKIP() << "no compatible graphics adapter on this machine";
 		}
 
 		// hidden top-level window owned by the test (see the include
@@ -335,7 +335,7 @@ namespace
 		if (!p_device)
 		{
 			DestroyWindow(p_hwnd);
-			GTEST_SKIP() << "nriCreateDevice failed (no usable native graphics device)";
+			KTK_TEST_SKIP() << "nriCreateDevice failed (no usable native graphics device)";
 		}
 
 		nri::CoreInterface core{};
@@ -534,7 +534,7 @@ namespace
 
 #endif
 
-// link anchor (always defined, external linkage on purpose): gtest TUs in a
+// link anchor (always defined, external linkage on purpose): ktk_test TUs in a
 // static lib are unreferenced archive members, so the linker drops their obj
 // and the tests never register. RegisterAllTests in main_core_dll.cpp
 // references every registrar, and main_core_dll.obj is always linked, which

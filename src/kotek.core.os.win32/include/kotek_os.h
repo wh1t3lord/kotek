@@ -4,7 +4,6 @@
 #include <kotek.core.defines.static.render/include/kotek_core_defines_render.h>
 
 #ifdef KOTEK_PLATFORM_WINDOWS
-	#include <ShellScalingApi.h>
 	#include <dwmapi.h>
 	#include <windows.h>
 	#include <commdlg.h>
@@ -55,8 +54,7 @@
 	// kotek.render.glx.x version
 	#endif
 
-	// todo: replace to KOTEK_USE_BGFX
-	#ifdef KOTEK_USE_BGFX
+	#if defined(KOTEK_USE_BGFX) && !defined(KOTEK_USE_RENDER_SOKOL)
 		#include <bx/bx.h>
 		#include <bx/thread.h>
 		#include <bx/math.h>

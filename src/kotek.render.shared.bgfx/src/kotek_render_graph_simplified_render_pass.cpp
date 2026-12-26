@@ -31,11 +31,7 @@ void ktkRenderGraphSimplifiedRenderPass::OnRender(
 
 const char* ktkRenderGraphSimplifiedRenderPass::Get_Name(void) const noexcept
 {
-#ifdef KOTEK_DEBUG
 	return this->m_name.c_str();
-#else
-	return nullptr;
-#endif
 }
 
 void ktkRenderGraphSimplifiedRenderPass::Initialize(
@@ -54,9 +50,7 @@ void ktkRenderGraphSimplifiedRenderPass::Initialize(
 void ktkRenderGraphSimplifiedRenderPass::Set_Name(
 	static_cstring_t<32>& debug_name)
 {
-#ifdef KOTEK_DEBUG
 	this->m_name = debug_name;
-#endif
 }
 
 KOTEK_END_NAMESPACE_RENDER_BGFX

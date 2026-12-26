@@ -109,10 +109,18 @@ ktkFileSystem_VFM::id_type ktkFileSystem_VFM::MapFile(FILE* p_file)
 	}
 
 	#ifdef KOTEK_DEBUG
+	typedef DWORD(WINAPI * GetFinalPathNameByHandleA_FUNC)(
+		HANDLE, char*, DWORD, DWORD);
+	GetFinalPathNameByHandleA_FUNC p_get_final_path = NULL;
+	HMODULE p_kernel32 = GetModuleHandleA("kernel32");
+	if (p_kernel32)
+		*(FARPROC*)&p_get_final_path =
+			GetProcAddress(p_kernel32, "GetFinalPathNameByHandleA");
 	ktk_cstring<KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH> szPathToFile;
-	DWORD dwRet = GetFinalPathNameByHandleA(hFile, szPathToFile.data(),
-		KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH, FILE_NAME_NORMALIZED);
-	KOTEK_ASSERT(dwRet > 0 && dwRet < KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH,
+	DWORD dwRet = p_get_final_path ? p_get_final_path(hFile, szPathToFile.data(),
+		KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH, FILE_NAME_NORMALIZED) : 0;
+	KOTEK_ASSERT(!p_get_final_path ||
+		(dwRet > 0 && dwRet < KOTEK_DEF_MAXIMUM_OS_PATH_LENGTH),
 		"failed to obtain file path from file handle!");
 	#endif
 

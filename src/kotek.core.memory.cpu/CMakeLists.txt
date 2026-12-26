@@ -4,8 +4,21 @@ project(kotek.core.memory.cpu VERSION 1 LANGUAGES CXX)
 
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 
-
-
+if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
+	if ("${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg")
+		if ("${KOTEK_TESTS}" STREQUAL "ON")
+			# K26: kotek.core.testing replaces the external package
+		endif()
+	elseif ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
+		if ("${KOTEK_TESTS}" STREQUAL "ON")
+			# K26: kotek.core.testing replaces the external package
+		endif()
+	else()
+		if ("${KOTEK_TESTS}" STREQUAL "ON")
+			# K26: kotek.core.testing replaces the external package
+		endif()
+	endif()
+endif()
 
 if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 	if ("${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg")
@@ -29,14 +42,24 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 endif()
 
 message("[${PROJECT_NAME}]: memory allocator for CPU = ${KOTEK_MEMORY_ALLOCATOR_CPU}")
+if ("${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "ON" AND
+	"${KOTEK_MEMORY_ALLOCATOR_CPU}" STREQUAL "MIMALLOC")
+	message(FATAL_ERROR
+		"KOTEK_USE_MEMORY_TRACKER requires the ordinary CRT allocator; "
+		"disable KOTEK_MEMORY_ALLOCATOR_CPU=MIMALLOC for this validation tree")
+endif()
 
 kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_Memory_CPU SHUTDOWN ShutdownModule_Core_Memory_CPU
 	"include/kotek_std_memory.h"
+	"include/kotek_memory_crt.h"
+	"include/kotek_memory_tracker.h"
 	"include/kotek_core_memory_cpu.h" 
 	"include/offsetAllocator.hpp"
 	"src/main_core_memory_cpu_dll.cpp"
 	"src/kotek_std_memory.cpp"
+	"src/kotek_memory_tracker.cpp"
 	"src/offsetAllocator.cpp"
+	"tests/kotek_core_test_memory_cpu.cpp"
 )
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core/memory")
 if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
@@ -92,6 +115,33 @@ else()
 	endif()
 endif()
 
+if ("${KOTEK_TESTS}" STREQUAL "ON")
+	target_compile_definitions(${PROJECT_NAME} PRIVATE KOTEK_TESTS)
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.testing )
+endif()
+
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.cpp)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.os)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.main_manager)
+if ("${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "ON" AND WIN32)
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC dbghelp)
+endif()
+
+
+# K27 self-test: a clean process must exit 0; each deliberate leak must be
+# reported with its allocation stack and terminate with the documented code 70.
+if ("${KOTEK_TESTS}" STREQUAL "ON" AND
+	"${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "ON" AND WIN32)
+	add_executable(kotek.core.memory.cpu.leak_probe
+		"tests/kotek_memory_leak_probe.cpp"
+		"src/kotek_memory_tracker.cpp")
+	target_compile_definitions(kotek.core.memory.cpu.leak_probe
+		PRIVATE KOTEK_MEMORY_TRACKER_PROCESS_OWNER
+		$<TARGET_PROPERTY:kotek.core.defines.static.cpp,INTERFACE_COMPILE_DEFINITIONS>
+		$<TARGET_PROPERTY:kotek.core.defines.static.os,INTERFACE_COMPILE_DEFINITIONS>)
+	target_include_directories(kotek.core.memory.cpu.leak_probe PRIVATE
+		$<TARGET_PROPERTY:kotek.core.defines.static.cpp,INTERFACE_INCLUDE_DIRECTORIES>)
+	target_link_libraries(kotek.core.memory.cpu.leak_probe PRIVATE dbghelp)
+	set_target_properties(kotek.core.memory.cpu.leak_probe
+		PROPERTIES FOLDER "framework/core/memory/tests")
+endif()

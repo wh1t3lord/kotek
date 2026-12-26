@@ -1,5 +1,7 @@
 #include "../include/kotek_filesystem_pack.h"
 
+#include <kotek.core.defines_dependent.assert/include/kotek_core_defines_dependent_assert.h>
+
 #include <algorithm>
 #include <stdio.h>
 #include <string.h>

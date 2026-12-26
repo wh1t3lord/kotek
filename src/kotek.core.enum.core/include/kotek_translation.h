@@ -50,6 +50,10 @@ namespace helper
 	ktk::cstring Translate_EngineFeatureRenderer(eEngineFeatureRenderer type);
 	ktk::cstring Translate_EngineSupportedRenderer(
 		eEngineSupportedRenderer type);
+	// Caller-owned bounded alternative for cross-module text: no heap-owning
+	// string or iterator-debug proxy crosses the module boundary.
+	void Translate_EngineSupportedRenderer(eEngineSupportedRenderer type,
+		char* p_buffer, ktk::size_t capacity);
 	ktk::cstring Translate_EngineFeatureRendererANGLE(
 		eEngineFeatureRendererANGLE type);
 	ktk::cstring Translate_EngineFeatureSDK(eEngineFeatureSDK type);

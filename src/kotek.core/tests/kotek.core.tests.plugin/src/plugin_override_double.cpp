@@ -3,7 +3,7 @@
 // module entry contract bool(ktkMainManager*) is exported (the manager is
 // opaque here — the module-boundary rules are honored by touching nothing
 // that crosses the CRT boundary; the entry just writes a marker file via C
-// stdio so the exe-side gtest can prove WHICH implementation ran).
+// stdio so the exe-side ktk_test can prove WHICH implementation ran).
 
 #include <cstdio>
 #include <cstring>

@@ -2,12 +2,12 @@
 // lets the default Debug boot prove compact encoding + full-key fallback.
 #include "../include/kotek_core.h"
 #include <kotek.core.containers.json/include/kotek_json_key_codec.h>
-#include <gtest/gtest.h>
+#include <kotek.core.testing/include/kotek_core_testing.h>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG) && \
+#if defined(KOTEK_USE_TESTS) && \
 	!defined(KOTEK_USE_LEGACY_COMPILER)
 
 TEST(JsonKeyCodec, CompactEncodingIsStableAndBounded)

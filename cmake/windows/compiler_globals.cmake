@@ -71,6 +71,36 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # exposed so code can guard C++20-only features when building for Windows XP
 add_compile_definitions(KOTEK_USE_CPP_STANDARD=${KOTEK_CPP_STANDARD})
 
+# Raster implementation selection is independent from the broad KOTEK_USE_BGFX
+# raster feature. Sokol is the legacy/XP replacement; modern default stays bgfx.
+if ("${KOTEK_RENDER_BACKEND}" STREQUAL "")
+	set(KOTEK_RENDER_BACKEND "BGFX" CACHE STRING "raster backend: BGFX | SOKOL")
+endif()
+set_property(CACHE KOTEK_RENDER_BACKEND PROPERTY STRINGS BGFX SOKOL)
+if (KOTEK_WINDOWS_XP AND MSVC)
+	set(KOTEK_RENDER_BACKEND "SOKOL" CACHE STRING "raster backend: BGFX | SOKOL" FORCE)
+	# Native Sokol translation units use zircon_config_guard to expose the
+	# bgfx-shaped API only AFTER the PCH, without including bx/bgfx itself.
+	set(KOTEK_BGFX "OFF" CACHE INTERNAL "" FORCE)
+	set(KOTEK_DIRECTX "OFF" CACHE INTERNAL "" FORCE)
+	set(KOTEK_OPENGL "OFF" CACHE INTERNAL "" FORCE)
+	set(KOTEK_VULKAN "OFF" CACHE INTERNAL "" FORCE)
+	add_compile_definitions(
+		KOTEK_USE_WINDOWS_XP=1 _WIN32_WINNT=0x0501 WINVER=0x0501
+		KOTEK_HIDE_CPP_DISABLE_ALL_WARNINGS_PREPROCESSOR
+		ETL_RANGES_INCLUDED ETL_CPP17_SUPPORTED=0 ETL_CPP20_SUPPORTED=0
+		ETL_CPP23_SUPPORTED=0)
+	# Console tools must keep main(); shared libraries use the GUI subsystem.
+	add_link_options(
+		"$<$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>:/SUBSYSTEM:CONSOLE,5.02>"
+		"$<$<NOT:$<STREQUAL:$<TARGET_PROPERTY:TYPE>,EXECUTABLE>>:/SUBSYSTEM:WINDOWS,5.02>")
+endif()
+if ("${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+	add_compile_definitions(KOTEK_USE_RENDER_SOKOL)
+elseif (NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "BGFX")
+	message(FATAL_ERROR "unknown KOTEK_RENDER_BACKEND='${KOTEK_RENDER_BACKEND}' (expected BGFX|SOKOL)")
+endif()
+
 # The default development type is SHARED (game.ktk). Static modules linked into
 # it need PIC on ELF platforms, and this directory scope must reach both kotek
 # standalone and the zircon superproject before their targets are declared.

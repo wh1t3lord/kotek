@@ -8,15 +8,15 @@ project(kotek.core.utility VERSION 1 LANGUAGES CXX)
 if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 	if ("${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg")
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			find_package(GTest CONFIG REQUIRED)
+			# K26: kotek.core.testing replaces the external package
 		endif()
 	elseif ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			find_package(GTest CONFIG REQUIRED)
+			# K26: kotek.core.testing replaces the external package
 		endif()
 	else()
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			kotek_find_package(GTest REQUIRED)
+			# K26: kotek.core.testing replaces the external package
 		endif()
 	endif()
 endif()
@@ -38,15 +38,15 @@ set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core")
 if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 	if ("${KOTEK_TESTS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-			GTest::gtest 
-			GTest::gmock
+			kotek.core.testing 
+			
 		)
 	endif()
 else()
 	if ("${KOTEK_TESTS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-			GTest::gtest 
-			GTest::gmock
+			kotek.core.testing 
+			
 		)
 	endif()
 endif()

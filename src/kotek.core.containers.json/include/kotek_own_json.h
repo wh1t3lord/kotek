@@ -1064,6 +1064,16 @@ KOTEK_BEGIN_NAMESPACE_JSON
 			return *this;
 		}
 
+		value& operator=(std::nullptr_t)
+		{
+			const storage_ptr target = this->current_sp();
+			this->destroy_payload();
+			this->m_kind = kind::null;
+			this->m_payload.scalar.sp = target;
+			this->m_payload.scalar.data.p = nullptr;
+			return *this;
+		}
+
 		value& operator=(const char* p_text)
 		{
 			const storage_ptr target = this->current_sp();
@@ -3242,7 +3252,21 @@ KOTEK_BEGIN_NAMESPACE_JSON
 	}
 #endif
 
-	/// incremental parser (the boost-shaped wrapper ktkResourceText
+	#if !defined(KOTEK_USE_LEGACY_COMPILER) && \
+		defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD < 20)
+		// An exact const-char overload avoids ambiguity between
+		// std::string_view and the bounded ETL view for literals.
+		inline value parse(
+			const char* p_text,
+			error_code& ec,
+			storage_ptr sp = storage_ptr(),
+			const parse_options& options = {})
+		{
+			return parse(string_view(p_text ? p_text : ""), ec, sp, options);
+		}
+	#endif
+
+		/// incremental parser (the boost-shaped wrapper ktkResourceText
 	/// drives): storage + options at construction, feed with write(),
 	/// obtain the document with release()
 	class parser

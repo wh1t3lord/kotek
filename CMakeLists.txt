@@ -38,7 +38,6 @@ message("[${PROJECT_NAME}]: vcpkg triplet is '${KOTEK_VCPKG_TRIPLET}'")
 #### LIBRARY LINKAGE MODEL (global + per-module overrides) ####
 include("cmake/library.cmake")
 include("cmake/kotek_find_package.cmake")
-
 # the generated kotek_entry_config.h / kotek_plugin_manifest.h /
 # kotek_plugin_registry.h must be includable from every module
 # (KOTEK_INVOKE_MODULE_* macros in PLUGIN mode; the module registry feeds the
@@ -99,6 +98,21 @@ endif()
 if ("${KOTEK_ASSERT_STDERR_ROUTING}" STREQUAL "ON")
 	add_compile_definitions(KOTEK_USE_ASSERT_STDERR_ROUTING)
 	message("[${PROJECT_NAME}]: CRT asserts route to stderr (no modal dialog)")
+endif()
+
+# K27: bounded native process-wide allocation accounting. Windows uses the
+# ordinary CRT base allocators plus an OS-backed shared registry; WSL/Linux
+# leak proof comes from ASan/LSan instead of this Windows-specific tracker.
+if ("${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "")
+	set(KOTEK_USE_MEMORY_TRACKER "OFF" CACHE INTERNAL "enable bounded native Windows process-wide leak accounting")
+endif()
+if ("${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "ON" AND WIN32)
+	add_compile_definitions(KOTEK_USE_MEMORY_TRACKER)
+	# Leak attribution and CRT-residual classification require symbols even in
+	# optimized configurations. This is diagnostic-only and does not change code.
+	add_compile_options(/Zi)
+	add_link_options(/DEBUG)
+	message("[${PROJECT_NAME}]: native process-wide memory tracker enabled")
 endif()
 
 message("[${PROJECT_NAME}]: filename for generating preprocessors: '${KOTEK_FILENAME_FOR_GENERATING_PREPROCESSORS}'")
@@ -234,29 +248,33 @@ include_directories("src")
 if (NOT "${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 	kotek_find_package(zstd CONFIG REQUIRED GLOBAL)
 	kotek_find_package(etl CONFIG REQUIRED GLOBAL)
-	kotek_find_package(GTest CONFIG REQUIRED GLOBAL)
-	kotek_find_package(Boost COMPONENTS json CONFIG REQUIRED GLOBAL)
-	kotek_find_package(Boost COMPONENTS container CONFIG REQUIRED GLOBAL)
-	kotek_find_package(Ktx CONFIG REQUIRED GLOBAL)
 	kotek_find_package(ZLIB REQUIRED GLOBAL)
-	kotek_find_package(Vulkan REQUIRED GLOBAL)
 	kotek_find_package(glfw3 CONFIG REQUIRED GLOBAL)
-	kotek_find_package(bgfx CONFIG REQUIRED GLOBAL)
-	kotek_find_package(utf8cpp CONFIG REQUIRED GLOBAL)
-	kotek_find_package(spdlog CONFIG REQUIRED GLOBAL)
-	kotek_find_package(glm CONFIG REQUIRED GLOBAL)
-	kotek_find_package(fmt CONFIG REQUIRED GLOBAL)
-	kotek_find_package(Tracy REQUIRED GLOBAL)
-	kotek_find_package(TBB REQUIRED GLOBAL)
-	kotek_find_package(RmlUi CONFIG REQUIRED GLOBAL)
-	# QUIET (2026-08-01, deps-manual CI leg): pkgconf is a TOOL, not a
-	# library — manual mode must not make a Windows user install it.
-	# vcpkg mode still finds it here via the toolchain; manual mode
-	# resolves it from the dependency prefixes inside the avif module.
-	kotek_find_package(PkgConfig QUIET GLOBAL)
-	kotek_find_package(PNG REQUIRED GLOBAL)
-	kotek_find_package(BZip2 REQUIRED GLOBAL)
-	kotek_find_package(Freetype CONFIG REQUIRED GLOBAL)
+	if (NOT KOTEK_WINDOWS_XP)
+		# The strict legacy configuration uses OWN/Sokol replacements, so no
+		# optional Boost/bgfx/spdlog/GLM/Tracy/RmlUi dependency is required.
+		# K26: kotek.core.testing replaces the external test package.
+		kotek_find_package(Boost COMPONENTS json CONFIG REQUIRED GLOBAL)
+		kotek_find_package(Boost COMPONENTS container CONFIG REQUIRED GLOBAL)
+		kotek_find_package(Ktx CONFIG REQUIRED GLOBAL)
+		kotek_find_package(Vulkan REQUIRED GLOBAL)
+		kotek_find_package(bgfx CONFIG REQUIRED GLOBAL)
+		kotek_find_package(utf8cpp CONFIG REQUIRED GLOBAL)
+		kotek_find_package(spdlog CONFIG REQUIRED GLOBAL)
+		kotek_find_package(glm CONFIG REQUIRED GLOBAL)
+		kotek_find_package(fmt CONFIG REQUIRED GLOBAL)
+		kotek_find_package(Tracy REQUIRED GLOBAL)
+		kotek_find_package(TBB REQUIRED GLOBAL)
+		kotek_find_package(RmlUi CONFIG REQUIRED GLOBAL)
+		# QUIET (2026-08-01, deps-manual CI leg): pkgconf is a TOOL, not a
+		# library — manual mode must not make a Windows user install it.
+		# vcpkg mode still finds it here via the toolchain; manual mode
+		# resolves it from the dependency prefixes inside the avif module.
+		kotek_find_package(PkgConfig QUIET GLOBAL)
+		kotek_find_package(PNG REQUIRED GLOBAL)
+		kotek_find_package(BZip2 REQUIRED GLOBAL)
+		kotek_find_package(Freetype CONFIG REQUIRED GLOBAL)
+	endif()
 endif()
 
 # per-module, per-config build-tree location for the generated preprocessors
@@ -322,6 +340,10 @@ kotek_add_defines_subdirectory("src/kotek.core.defines_dependent")
 
 kotek_add_defines_subdirectory("src/kotek.core.defines")
 
+# Bounded VS2013-compatible native test framework; precedes every module whose
+# tests consume its public testing and mocking headers.
+add_subdirectory("src/kotek.core.testing")
+
 add_subdirectory("src/kotek.core")
 add_subdirectory("src/kotek.core.api")
 add_subdirectory("src/kotek.core.types")
@@ -353,7 +375,9 @@ add_subdirectory("src/kotek.core.containers.map")
 add_subdirectory("src/kotek.core.containers.microsoft")
 add_subdirectory("src/kotek.core.containers.microsoft.wrl.comptr")
 add_subdirectory("src/kotek.core.containers.multithreading")
-add_subdirectory("src/kotek.core.containers.multithreading.tbb")
+if (NOT KOTEK_WINDOWS_XP)
+	add_subdirectory("src/kotek.core.containers.multithreading.tbb")
+endif()
 add_subdirectory("src/kotek.core.containers.multithreading.atomic")
 add_subdirectory("src/kotek.core.containers.multithreading.mutex")
 add_subdirectory("src/kotek.core.containers.multithreading.shared_mutex")
@@ -430,7 +454,9 @@ elseif("${KOTEK_UI_GAME_LIBRARY}" STREQUAL "RMLUI")
 endif()
 
 add_subdirectory("src/kotek.ui.videoplayer")
-add_subdirectory("src/kotek.ui.videoplayer.avif")
+if (NOT KOTEK_WINDOWS_XP)
+	add_subdirectory("src/kotek.ui.videoplayer.avif")
+endif()
 
 if (WIN32)
 	# DEPRECATED: undo comments when you finish vulkan renderer!
@@ -455,14 +481,20 @@ if ("${KOTEK_NRI}" STREQUAL "ON")
 endif()
 
 add_subdirectory("src/kotek.render.shared")
+# The simplified graph/base-pass glue is backend-neutral and is also consumed
+# by Sokol. Only the concrete bgfx renderer is conditional.
 add_subdirectory("src/kotek.render.shared.bgfx")
-add_subdirectory("src/kotek.render.bgfx")
+if (NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+	add_subdirectory("src/kotek.render.bgfx")
+endif()
 add_subdirectory("src/kotek.render.sokol")
 
-# VS2013 offline-solution host tool (ETL-only; also builds via build.bat).
+# VS2013/2017/2019 offline-solution host tool (ETL-only; also via build.bat).
 # Its directory writer uses Win32; non-Windows builds must not inherit windows.h.
 if (WIN32)
 	add_subdirectory("src/kotek.tools.solution_generator")
+	include("cmake/offline_solutions.cmake")
+	kotek_refresh_offline_solutions()
 endif()
 
 add_subdirectory("src/kotek.exe")

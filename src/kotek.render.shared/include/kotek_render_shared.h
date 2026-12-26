@@ -1,6 +1,6 @@
 #pragma once
 
-#ifdef KOTEK_USE_BGFX
+#if defined(KOTEK_USE_BGFX) && !defined(KOTEK_USE_RENDER_SOKOL)
 	#include <kotek.render.shared.bgfx/include/kotek_render_shared_bgfx.h>
 #endif
 

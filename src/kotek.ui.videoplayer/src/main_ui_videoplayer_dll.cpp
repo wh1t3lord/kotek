@@ -14,27 +14,33 @@ bool InitializeModule_UI_VideoPlayer(KUN_CORE ktkMainManager* p_main_manager)
 		p_main_manager->Get_Splash()->Set_Progress();
 	}
 
+#ifndef KOTEK_USE_WINDOWS_XP
 	KOTEK_INVOKE_MODULE(INIT, UI, InitializeModule_UI_VideoPlayer_AVIF, p_main_manager);
+#endif
 
 	return true;
 }
 bool ShutdownModule_UI_VideoPlayer(KUN_CORE ktkMainManager* p_main_manager)
 {
+#ifndef KOTEK_USE_WINDOWS_XP
 	KOTEK_INVOKE_MODULE(SHUTDOWN, UI, ShutdownModule_UI_VideoPlayer_AVIF, p_main_manager);
-
+#endif
 
 	return true;
 }
 bool SerializeModule_UI_VideoPlayer(KUN_CORE ktkMainManager* p_main_manager)
 {
+#ifndef KOTEK_USE_WINDOWS_XP
 	KOTEK_INVOKE_MODULE(SERIALIZE, UI, SerializeModule_UI_VideoPlayer_AVIF, p_main_manager);
+#endif
 
 	return true;
 }
 bool DeserializeModule_UI_VideoPlayer(KUN_CORE ktkMainManager* p_main_manager)
 {
+#ifndef KOTEK_USE_WINDOWS_XP
 	KOTEK_INVOKE_MODULE(DESERIALIZE, UI, DeserializeModule_UI_VideoPlayer_AVIF, p_main_manager);
-
+#endif
 
 	return true;
 }

@@ -37,9 +37,7 @@ protected:
 	kun_core ktkIRenderResourceManager* m_p_manager_resource;
 
 private:
-#ifdef KOTEK_DEBUG
 	kun_ktk static_cstring<32> m_name;
-#endif
 };
 KOTEK_END_NAMESPACE_RENDER_BGFX
 KOTEK_END_NAMESPACE_RENDER

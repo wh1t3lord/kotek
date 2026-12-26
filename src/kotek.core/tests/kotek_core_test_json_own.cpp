@@ -1,7 +1,7 @@
 #include "../include/kotek_core.h"
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
-	#include <gtest/gtest.h>
+#if defined(KOTEK_USE_TESTS)
+	#include <kotek.core.testing/include/kotek_core_testing.h>
 
 	#include <cmath>
 	#include <cstdio>
@@ -15,7 +15,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 	#if defined(KOTEK_USE_JSON_LIBRARY_KOTEK_OWN)
 
 // Functional proofs for kotek's own json backend (task K4,

@@ -1,13 +1,13 @@
 #include "../include/kotek_core.h"
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 		#include <filesystem>
 		#include <fstream>
 		#include <vector>
 		#include <iostream>
 		#include <chrono>
-		#include <gtest/gtest.h>
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 		#if defined(KOTEK_USE_PLATFORM_LINUX)
 			#include <unistd.h>
 		#endif
@@ -18,7 +18,7 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 class PathOperatorDivEqualTest : public ::testing::Test
 {
@@ -5338,7 +5338,7 @@ TEST(Filesystem, test_b2b_tool_end_to_end)
 
 	if (tool_path.empty())
 	{
-		GTEST_SKIP() << "zircon_kpacker not found in the known build trees";
+		KTK_TEST_SKIP() << "zircon_kpacker not found in the known build trees";
 	}
 
 	ktkFrameworkConfig cfg;
@@ -6308,7 +6308,7 @@ TEST(Filesystem, test_helpers_write_read_json_roundtrip)
 	// the string value through the backend-portable subset (the same
 	// spelling zircon_config::deserialize uses)
 	const auto& object = in_resource.Get_Object();
-	auto it = object.find("name");
+	auto it = json_key_find(object, "name");
 
 	ASSERT_TRUE(it != object.end());
 	ASSERT_TRUE((*it).value().is_string());

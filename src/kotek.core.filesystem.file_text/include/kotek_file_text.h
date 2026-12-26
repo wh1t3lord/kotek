@@ -139,10 +139,7 @@ public:
 			return false;
 		}
 
-		const ktk::json::object& json =
-			this->m_data.json.Get_Object();
-
-		return json.find(field_name.c_str()) != json.end();
+		return this->m_data.json.Is_KeyExist(field_name);
 	}
 
 	template <typename DataType>
@@ -480,9 +477,7 @@ public:
 			return false;
 		}
 
-		const ktk::json::object& json = m_view.Get_Object();
-
-		return json.find(field_name.c_str()) != json.end();
+		return m_view.Is_KeyExist(field_name);
 	}
 
 	template <typename DataType>

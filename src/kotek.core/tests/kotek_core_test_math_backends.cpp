@@ -2,7 +2,7 @@
 
 #include <kotek.core.defines.static.tests/include/kotek_core_defines_static_tests.h>
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 	#include <kotek.core.math/include/kotek_core_math.h>
 	#include <kotek.core.math/include/kotek_std_math_matrixnf_view.h>
@@ -10,7 +10,7 @@
 	#include <kotek.core.math/include/kotek_std_math_vectornf_view.h>
 	#include <kotek.core.math/include/kotek_std_math_vectornf_const_view.h>
 
-	#include <gtest/gtest.h>
+	#include <kotek.core.testing/include/kotek_core_testing.h>
 
 	// GLM is used as the reference implementation: every check below
 	// computes the same expression through kotek's public math API
@@ -30,7 +30,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 namespace
 {
@@ -602,7 +602,7 @@ TEST(MathBackend, matrix_constructors_from_views_match_glm)
 
 #endif
 
-// link anchor (always defined, external linkage on purpose): gtest TUs in a
+// link anchor (always defined, external linkage on purpose): ktk_test TUs in a
 // static lib are unreferenced archive members, so the linker drops their obj
 // and the tests never register — /INCREMENTAL then preserves that state
 // forever. RegisterAllTests in main_core_dll.cpp references every registrar,

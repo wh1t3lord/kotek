@@ -25,10 +25,12 @@ namespace sokol
 	void ktkRenderSwapchain::Resize(KUN_CORE ktkIRenderDevice* p_render_device,
 		int width, int height, bool vsync)
 	{
-		(void)vsync;
 		auto* p_device = static_cast<ktkRenderDevice*>(p_render_device);
 		if (p_device)
+		{
+			p_device->Set_VSyncEnabled(vsync);
 			p_device->Resize_Backbuffer(width, height);
+		}
 	}
 
 	void ktkRenderSwapchain::Present(KUN_CORE ktkMainManager*,

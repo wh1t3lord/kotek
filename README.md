@@ -4,6 +4,8 @@
 [![modules](https://github.com/wh1t3lord/kotek/actions/workflows/modules.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/kotek/actions/workflows/modules.yml)
 [![tests](https://github.com/wh1t3lord/kotek/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/kotek/actions/workflows/tests.yml)
 [![matrix](https://github.com/wh1t3lord/kotek/actions/workflows/matrix.yml/badge.svg)](https://github.com/wh1t3lord/kotek/actions/workflows/matrix.yml)
+[![kotek LOC](https://img.shields.io/badge/kotek%20C%2FC%2B%2B%20LOC-209k-blue)](https://github.com/wh1t3lord/kotek)
+[![zircon LOC](https://img.shields.io/badge/zircon%20C%2FC%2B%2B%20LOC-166k-blue)](https://github.com/wh1t3lord/zircon)
 
 kotek is a modular C++ framework for building game engines and real-time
 applications. It is the foundation of a layered stack — **kotek** (core
@@ -13,6 +15,30 @@ tools, simulations, and other real-time software.
 For non-specialists: kotek is the carefully engineered groundwork that lets a
 team build an engine of their own — and replace any part of it later without
 breaking what already works.
+
+## The stack at a glance
+
+| Layer | Contract | Consumer choice |
+|---|---|---|
+| **kotek** | Narrow `ktkI*` interfaces, switchable aliases, four-entry module lifecycle, generated manifests | Register another implementation, load a plugin, or replace everything |
+| **zircon** | Engine-level proof: ECS, editor/game sessions, rendering, resources, CSG, localization | Use as `game.ktk`, replace its modules, or add a higher layer |
+| **Game content** | Business logic isolated from framework and engine internals | Build a product without forking the lower layers |
+
+## Framework map
+
+| Subsystem | Provided implementations and contracts |
+|---|---|
+| Containers | ETL static, bounded hybrid, and dynamic aliases; legacy compilers use static-only ETL |
+| Memory | Bounded allocation, owner-scoped lifetimes, process-wide leak accounting, cross-CRT rules |
+| Data | OWN/Boost.JSON, packed and plain files, zlib archives, streaming VFM, embedded defaults |
+| Platform | GLFW/Win32 windows, input, runtime flags, OS-specific code behind platform macros |
+| Rendering/UI | bgfx, Sokol, NRI, ImGui; shared render-graph glue without duplicating vendor state |
+| Testing | Independent `kotek.core.testing`, behavior/stress suites, no third-party test framework |
+| Build | CMake for VS2022+, generated VS2013/2017/2019 solutions, C++17/static-only XP presets |
+
+See [HISTORY.md](HISTORY.md) for verified implementation history and
+[TASKS.md](TASKS.md) for remaining work. Full-DLL/arbitrary mixed layouts and
+actual Windows XP execution are not presented as completed support.
 
 ## What kotek standardizes
 
@@ -90,27 +116,59 @@ to solve.
 
 ## Status and verification
 
-Windows-first (MSVC, Debug and Release), with the architecture accounting for
-other desktop platforms and console-class targets. Every module is
-compile-tested in isolation on CI, the backend matrix builds nightly (math /
-json / containers / linkage variants), and the functional test suite runs as
-part of a real engine boot in the zircon repository.
+Windows-first, with portable backend boundaries for other desktop, console,
+and embedded targets. Every module is compile-tested in isolation on CI and the
+backend matrix builds nightly. Local verification on **2026-12-26**:
+
+| Configuration | Result |
+|---|---|
+| VS2022 with zircon | 221 engine + 305 framework tests, 51/51 UI, `live=0` |
+| VS2026 with zircon | Previous gate: 220 + 304; the K28 rerun awaits completion of the pending IDE update/reboot |
+| WSL GCC / Clang | 221 engine + 303 framework tests on each, one expected NRI skip, 30 frames |
+| VS2022 XP presets | All six supported layouts: 115 engine + 80 framework tests, PE 5.02 |
+| Offline VS2017/2019 FullStatic XP | 263 tests in both runners and 51/51 UI workflows |
+
+Full-DLL/arbitrary mixed layouts remain under K18 validation. XP results come
+from a modern Windows host, not an actual Windows XP boot; the current Sokol
+renderer is D3D11-only and needs an XP-capable replacement.
 
 ## Building
 
-Requirements: a C++20 compiler and CMake 3.19.3+.
+Modern builds require a C++20 compiler and CMake 3.21+.
 
-```
+```bash
 git clone https://github.com/wh1t3lord/kotek.git
 cd kotek
-mkdir build && cd build
-cmake ..
-cmake --build .
+cmake -S . -B build
+cmake --build build --config Debug --parallel 4
+cmake -S . -B build-help -DKOTEK_HELP=ON
 ```
 
-`cmake -DKOTEK_HELP=ON` prints every configuration option with its meaning.
-The full reference — CMake options and runtime arguments — lives in
-[doc/git/en/configuration.md](doc/git/en/configuration.md).
+`KOTEK_HELP` prints the supported options without doing the heavy build.
+CMake accepts Visual Studio 2022+ generators. Every Windows configure also
+builds the bounded C++ offline generator and refreshes one solution each for
+VS2013, VS2017, and VS2019; VS2017/2019 include C++17/static-only `v141_xp`
+configurations. The zircon superproject additionally exposes isolated modern
+output presets under `p/<id>`.
+
+## Documentation map
+
+| Document | Contents |
+|---|---|
+| [AGENTS.md](AGENTS.md) | Module, container, linkage, backend, and compatibility rules |
+| [TASKS.md](TASKS.md) | Remaining work and implementation plans |
+| [HISTORY.md](HISTORY.md) | Dated verified changes |
+| [configuration.md](doc/git/en/configuration.md) | Dependencies, CMake options, offline solutions, testing |
+| [validation.md](doc/git/en/validation.md) | Exact verification matrices and log paths |
+
+## LOC metric
+
+The badges show rounded tracked C/C++ LOC, measured on **2026-12-26**:
+**208,944** lines for kotek and **165,989** for zircon. Counts include C, C++
+and inline sources in each repository, excluding `external/`, `vcpkg/`,
+`nuget/`, `ide/`, and ignored build trees. kotek is counted once in its own
+repository, not again as zircon's submodule. Recount before publishing so the
+badges stay current.
 
 ## About the author
 

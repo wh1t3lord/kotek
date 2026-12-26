@@ -16,6 +16,29 @@ namespace
 	/// Z18/K24); the "already registered" state is a per-instance member of
 	/// ktkWindowWin32 (m_is_window_class_registered)
 	constexpr const char* k_window_class_name = "kotek_win32_window_class";
+
+	struct monitor_query_t
+	{
+		DWORD m_target;
+		DWORD m_current;
+		RECT m_rect;
+		bool m_found;
+	};
+
+	BOOL CALLBACK monitor_enum_proc(
+		HMONITOR, HDC, LPRECT p_rect, LPARAM data) noexcept
+	{
+		monitor_query_t* p_query = reinterpret_cast<monitor_query_t*>(data);
+		if (p_query->m_current == p_query->m_target)
+		{
+			if (p_rect)
+				p_query->m_rect = *p_rect;
+			p_query->m_found = true;
+			return FALSE;
+		}
+		++p_query->m_current;
+		return TRUE;
+	}
 } // namespace
 
 ktkWindowWin32::ktkWindowWin32(void) :
@@ -25,6 +48,11 @@ ktkWindowWin32::ktkWindowWin32(void) :
 	this->SetStringToTitle(
 		static_cast<ktk::enum_base_t>(eWindowTitleType::kTitle_ApplicationName),
 		"Kotek Engine");
+}
+
+ktkWindowWin32::ktkWindowWin32(ktkMainManager* p_manager) : ktkWindowWin32()
+{
+	this->m_p_main_manager = p_manager;
 }
 
 ktkWindowWin32::ktkWindowWin32(const ktk::ustring& title_name) :
@@ -70,6 +98,46 @@ void ktkWindowWin32::HideWindow(void) noexcept
 	}
 }
 
+bool ktkWindowWin32::Get_ConfiguredMonitorRect(RECT& out_rect) const noexcept
+{
+	kun_ktk uint8_t monitor_index = 0;
+	if (this->m_p_main_manager && this->m_p_main_manager->Get_EngineConfig())
+		monitor_index =
+			this->m_p_main_manager->Get_EngineConfig()->Get_MonitorIndex();
+
+	monitor_query_t query{};
+	query.m_target = monitor_index;
+	if (monitor_index != 0)
+	{
+		EnumDisplayMonitors(nullptr, nullptr, &monitor_enum_proc,
+			reinterpret_cast<LPARAM>(&query));
+	}
+
+	if (!query.m_found && monitor_index != 0)
+	{
+		KOTEK_MESSAGE_WARNING(
+			"monitor index {} is unavailable, using the primary monitor",
+			monitor_index);
+	}
+
+	if (query.m_found)
+	{
+		out_rect = query.m_rect;
+		return true;
+	}
+
+	const POINT primary_origin{0, 0};
+	const HMONITOR primary =
+		MonitorFromPoint(primary_origin, MONITOR_DEFAULTTOPRIMARY);
+	MONITORINFO information{};
+	information.cbSize = sizeof(information);
+	if (!primary || !GetMonitorInfoA(primary, &information))
+		return false;
+
+	out_rect = information.rcMonitor;
+	return true;
+}
+
 void ktkWindowWin32::Set_Fullscreen(bool status) noexcept
 {
 	if (!this->m_hwnd)
@@ -84,17 +152,17 @@ void ktkWindowWin32::Set_Fullscreen(bool status) noexcept
 
 	if (status)
 	{
-		// borderless popup over the primary monitor (the win32 equivalent
-		// of glfwSetWindowMonitor on the primary monitor)
 		this->m_saved_placement.length = sizeof(this->m_saved_placement);
 		GetWindowPlacement(this->m_hwnd, &this->m_saved_placement);
 
-		const int width = GetSystemMetrics(SM_CXSCREEN);
-		const int height = GetSystemMetrics(SM_CYSCREEN);
+		RECT monitor_rect{0, 0, GetSystemMetrics(SM_CXSCREEN),
+			GetSystemMetrics(SM_CYSCREEN)};
+		this->Get_ConfiguredMonitorRect(monitor_rect);
 
-		SetWindowLongPtrA(this->m_hwnd, GWL_STYLE,
-			WS_POPUP | WS_VISIBLE);
-		SetWindowPos(this->m_hwnd, HWND_TOP, 0, 0, width, height,
+		SetWindowLongPtrA(this->m_hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+		SetWindowPos(this->m_hwnd, HWND_TOP, monitor_rect.left,
+			monitor_rect.top, monitor_rect.right - monitor_rect.left,
+			monitor_rect.bottom - monitor_rect.top,
 			SWP_FRAMECHANGED | SWP_SHOWWINDOW);
 
 		this->m_is_fullscreen = true;
@@ -366,8 +434,20 @@ void ktkWindowWin32::Set_InputType(ktk::enum_base_t type) noexcept
 
 void ktkWindowWin32::ObtainInformationAboutDisplay(void)
 {
-	this->m_screen_size_width = GetSystemMetrics(SM_CXSCREEN);
-	this->m_screen_size_height = GetSystemMetrics(SM_CYSCREEN);
+	RECT monitor_rect{0, 0, GetSystemMetrics(SM_CXSCREEN),
+		GetSystemMetrics(SM_CYSCREEN)};
+	this->Get_ConfiguredMonitorRect(monitor_rect);
+	this->m_screen_size_width = monitor_rect.right - monitor_rect.left;
+	this->m_screen_size_height = monitor_rect.bottom - monitor_rect.top;
+
+	if (this->m_p_main_manager && this->m_p_main_manager->Get_EngineConfig())
+	{
+		const auto* p_config = this->m_p_main_manager->Get_EngineConfig();
+		if (p_config->Get_WindowWidth() != 0)
+			this->m_screen_size_width = p_config->Get_WindowWidth();
+		if (p_config->Get_WindowHeight() != 0)
+			this->m_screen_size_height = p_config->Get_WindowHeight();
+	}
 
 #ifdef KOTEK_DEBUG
 	KOTEK_MESSAGE("display width: {}", this->m_screen_size_width);

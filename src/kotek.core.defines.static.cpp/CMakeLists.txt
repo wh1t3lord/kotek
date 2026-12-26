@@ -661,7 +661,9 @@ if ("${KOTEK_LIBRARY_TYPE}" STREQUAL "EMB" OR "${KOTEK_LIBRARY_TYPE}" STREQUAL "
 	endif()
 
 	if ("${KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT}" STREQUAL "")
-		set(KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT 8)
+		# 32 covers the standardized K23 groups plus repeated exec/debug flags
+		# without turning malformed input into a static-container overflow.
+		set(KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT 32)
 	endif()
 
 	if ("${KOTEK_DEF_COMMAND_CONSOLE_COMMAND_STORAGE_COUNT}" STREQUAL "")

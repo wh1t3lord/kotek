@@ -14,6 +14,9 @@ kotek_add_library(${PROJECT_NAME}
 	"include/kotek_render_swapchain.h"
 	"src/kotek_sokol_impl.cpp"
 	"src/kotek_render_device.cpp"
+	"src/kotek_render_device_csg.cpp"
+	"src/kotek_render_device_gizmo.cpp"
+	"src/kotek_render_sokol_shader_utils.h"
 	"src/kotek_render_resource_manager.cpp"
 	"src/kotek_render_swapchain.cpp"
 	"src/main_render_sokol_dll.cpp")

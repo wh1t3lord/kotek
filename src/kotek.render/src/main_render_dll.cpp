@@ -169,11 +169,14 @@ bool InitializeModule_Render(KUN_CORE ktkMainManager* main_manager)
 		}
 	}
 
+	KUN_KOTEK static_cstring_t<64> render_name;
+	KUN_KOTEK KUN_CORE helper::Translate_EngineSupportedRenderer(
+		p_engine_config->GetRendererVersionEnum(), render_name.data(),
+		render_name.capacity());
 	KOTEK_ASSERT(status, "can't initialize module render {}. See log",
-		p_engine_config->GetRenderName());
+		render_name.c_str());
 
-	KOTEK_MESSAGE(
-		"render module {} is initialized", p_engine_config->GetRenderName());
+	KOTEK_MESSAGE("render module {} is initialized", render_name.c_str());
 
 	return status;
 #endif
@@ -279,7 +282,7 @@ bool ShutdownModule_Render(KUN_CORE ktkMainManager* main_manager)
 	}
 
 	KOTEK_ASSERT(status, "failed to shutdown render {} module",
-		p_engine_config->GetRenderName());
+		p_engine_config->GetRenderName().c_str());
 
 	return status;
 #endif

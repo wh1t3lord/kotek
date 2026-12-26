@@ -13,7 +13,7 @@ ktkProfiler::~ktkProfiler(void) {}
 
 void ktkProfiler::Initialize(void)
 {
-#ifdef KOTEK_USE_CPU_PROFILER
+#ifdef KOTEK_CPU_PROFILER
 	tracy::StartupProfiler();
 #endif
 }
@@ -21,13 +21,20 @@ void ktkProfiler::Initialize(void)
 void ktkProfiler::Shutdown(void)
 {
 #ifdef KOTEK_CPU_PROFILER
-	tracy::ShutdownProfiler();
+	#if defined(TRACY_DELAYED_INIT) && defined(TRACY_MANUAL_LIFETIME)
+	if (tracy::IsProfilerStarted())
+		tracy::ShutdownProfiler();
+	#endif
 #endif
 }
 
 void ktkProfiler::FrameMark(void)
 {
 #ifdef KOTEK_CPU_PROFILER
+	#if defined(TRACY_DELAYED_INIT) && defined(TRACY_MANUAL_LIFETIME)
+	if (!tracy::IsProfilerStarted())
+		tracy::StartupProfiler();
+	#endif
 	tracy::Profiler::SendFrameMark(nullptr);
 #endif
 }

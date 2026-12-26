@@ -5,8 +5,48 @@
       <Configuration>Debug</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug (v141_xp)|x64">
+      <Configuration>Debug (v141_xp)</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
     <ProjectConfiguration Include="Release|x64">
       <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release (v141_xp)|x64">
+      <Configuration>Release (v141_xp)</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug-Custom|x64">
+      <Configuration>Debug-Custom</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug-Custom (v141_xp)|x64">
+      <Configuration>Debug-Custom (v141_xp)</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-Custom|x64">
+      <Configuration>Release-Custom</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-Custom (v141_xp)|x64">
+      <Configuration>Release-Custom (v141_xp)</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug-FullDLL|x64">
+      <Configuration>Debug-FullDLL</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug-FullDLL (v141_xp)|x64">
+      <Configuration>Debug-FullDLL (v141_xp)</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-FullDLL|x64">
+      <Configuration>Release-FullDLL</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release-FullDLL (v141_xp)|x64">
+      <Configuration>Release-FullDLL (v141_xp)</Configuration>
       <Platform>x64</Platform>
     </ProjectConfiguration>
   </ItemGroup>
@@ -23,12 +63,96 @@
     <PlatformToolset>v142</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
     <UseDebugLibraries>true</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug (v141_xp)|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v141_xp</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
     <ConfigurationType>StaticLibrary</ConfigurationType>
     <PlatformToolset>v142</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
     <UseDebugLibraries>false</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release (v141_xp)|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v141_xp</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom (v141_xp)|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v141_xp</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom (v141_xp)|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <PlatformToolset>v141_xp</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.lib</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL (v141_xp)|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v141_xp</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v142</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL (v141_xp)|x64'" Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v141_xp</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <TargetName>kotek.core.casting.lexical</TargetName>
+    <TargetExt>.dll</TargetExt>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <ImportGroup Label="ExtensionSettings" />
@@ -37,18 +161,91 @@
   </ImportGroup>
   <PropertyGroup Label="UserMacros" />
   <PropertyGroup>
-    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\$(Configuration)\</OutDir>
-    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\$(Configuration)\</IntDir>
-    <TargetName>kotek.core.casting.lexical</TargetName>
-    <TargetExt>.lib</TargetExt>
     <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)/../../../../</LocalDebuggerWorkingDirectory>
-    <IncludePath>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-static\include;$(IncludePath)</IncludePath>
+    <IncludePath>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-static\include;$(IncludePath)</IncludePath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Debug-FullStatic\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Debug\</IntDir>
+    <TargetExt>.lib</TargetExt>
     <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug (v141_xp)|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Debug-FullStatic (v141_xp)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Debug (v141_xp)\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\um;$(WindowsSdkDir_81)Include\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\winv6.3\um\x64;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Release-FullStatic\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Release\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release (v141_xp)|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Release-FullStatic (v141_xp)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Release (v141_xp)\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\um;$(WindowsSdkDir_81)Include\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\winv6.3\um\x64;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Debug-Custom\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Debug-Custom\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom (v141_xp)|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Debug-Custom (v141_xp)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Debug-Custom (v141_xp)\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\um;$(WindowsSdkDir_81)Include\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\winv6.3\um\x64;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Release-Custom\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Release-Custom\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom (v141_xp)|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Release-Custom (v141_xp)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Release-Custom (v141_xp)\</IntDir>
+    <TargetExt>.lib</TargetExt>
+    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\um;$(WindowsSdkDir_81)Include\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\winv6.3\um\x64;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Debug-FullDLL\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Debug-FullDLL\</IntDir>
+    <TargetExt>.dll</TargetExt>
+    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL (v141_xp)|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Debug-FullDLL (v141_xp)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Debug-FullDLL (v141_xp)\</IntDir>
+    <TargetExt>.dll</TargetExt>
+    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\um;$(WindowsSdkDir_81)Include\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\winv6.3\um\x64;$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Release-FullDLL\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Release-FullDLL\</IntDir>
+    <TargetExt>.dll</TargetExt>
+    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL (v141_xp)|x64'">
+    <OutDir>$(MSBuildProjectDirectory)/../../../../build-vs19\Release-FullDLL (v141_xp)\</OutDir>
+    <IntDir>$(MSBuildProjectDirectory)/../../../../build-vs19\obj\$(ProjectName)\Release-FullDLL (v141_xp)\</IntDir>
+    <TargetExt>.dll</TargetExt>
+    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\um;$(WindowsSdkDir_81)Include\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>
+    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\winv6.3\um\x64;$(LibraryPath)</LibraryPath>
   </PropertyGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
     <ClCompile>
       <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
@@ -57,16 +254,36 @@
       <WarningLevel>Level3</WarningLevel>
     </ClCompile>
     <Link>
+      <SubSystem>Windows</SubSystem>
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug (v141_xp)|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <ClCompile>
       <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
-      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
       <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
       <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
@@ -75,9 +292,181 @@
       <WarningLevel>Level3</WarningLevel>
     </ClCompile>
     <Link>
+      <SubSystem>Windows</SubSystem>
       <LinkIncremental>false</LinkIncremental>
       <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
       <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release (v141_xp)|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-Custom (v141_xp)|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-Custom (v141_xp)|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_OFFLINE_SHARED_GAME;KOTEK_OFFLINE_LINKAGE_SHARED;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug-FullDLL (v141_xp)|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_OFFLINE_SHARED_GAME;KOTEK_OFFLINE_LINKAGE_SHARED;KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\debug\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zsd.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_OFFLINE_SHARED_GAME;KOTEK_OFFLINE_LINKAGE_SHARED;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v142\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release-FullDLL (v141_xp)|x64'">
+    <ClCompile>
+      <AdditionalOptions>%(AdditionalOptions) /std:c++17 /FS</AdditionalOptions>
+      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/../../../../src;$(MSBuildProjectDirectory)/../../../../src/kotek.core.testing/include;$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <PreprocessorDefinitions>NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;KOTEK_USE_ASSERT_STDERR_ROUTING;KOTEK_OFFLINE_STANDALONE;KOTEK_OFFLINE_SHARED_GAME;KOTEK_OFFLINE_LINKAGE_SHARED;KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;WIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ForcedIncludeFiles>kotek.pch/pch.h;%(ForcedIncludeFiles)</ForcedIncludeFiles>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <ExceptionHandling>false</ExceptionHandling>
+      <RuntimeTypeInfo>true</RuntimeTypeInfo>
+      <WarningLevel>Level3</WarningLevel>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <LinkIncremental>false</LinkIncremental>
+      <AdditionalOptions>%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>
+      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/../../../../vcpkg\installed\x64-windows-v141\lib;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>glfw3.lib;zstd.lib;zs.lib;d3d11.lib;dxgi.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
   </ItemDefinitionGroup>
@@ -85,6 +474,11 @@
     <ClInclude Include="../../../../src/kotek.core.casting.lexical/include/kotek_std_alias_casting.h" />
     <ClInclude Include="../../../../src/kotek.core.casting.lexical/include/kotek_core_casting_lexical.h" />
     <ClCompile Include="../../../../src/kotek.core.casting.lexical/src/main_core_casting_lexical_dll.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="kotek.core.defines.static.cpp.vcxproj" Condition="'$(Configuration)'=='Debug-FullDLL' Or '$(Configuration)'=='Debug-FullDLL (v141_xp)' Or '$(Configuration)'=='Release-FullDLL' Or '$(Configuration)'=='Release-FullDLL (v141_xp)'">
+      <Project>{6172F28E-2834-6631-3466-F28E28346631}</Project>
+    </ProjectReference>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets" />

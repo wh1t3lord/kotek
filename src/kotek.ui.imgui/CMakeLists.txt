@@ -31,9 +31,6 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_UI_IMGUI SHUTDOWN Shutdo
 	"include/imstb_truetype.h"
 	"include/kotek_ui_imgui_context_manager.h"
 	"src/kotek_ui_imgui_context_manager.cpp"
-	"src/imgui_impl_opengl2.cpp"
-	"src/imgui_impl_opengl3.cpp"
-	"src/imgui_impl_vulkan.cpp"
 	"src/imgui.cpp"
 	"src/imgui_demo.cpp"
 	"src/imgui_draw.cpp"
@@ -41,6 +38,14 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_UI_IMGUI SHUTDOWN Shutdo
 	"src/imgui_widgets.cpp"
 	"src/kotek_ui_imgui_wrapper.cpp"
 	"src/main_ui_imgui_dll.cpp")
+
+if (KOTEK_OPENGL)
+	target_sources(${PROJECT_NAME} PRIVATE
+		"src/imgui_impl_opengl2.cpp" "src/imgui_impl_opengl3.cpp")
+endif()
+if (KOTEK_VULKAN)
+	target_sources(${PROJECT_NAME} PRIVATE "src/imgui_impl_vulkan.cpp")
+endif()
 	
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/ui/vendor")
 
@@ -56,10 +61,14 @@ if (WIN32)
 		"src/imgui_impl_dx9.cpp"
 		"src/imgui_impl_dx10.cpp"
 		"src/imgui_impl_dx11.cpp"
-		"src/imgui_impl_dx12.cpp"
 		"src/imgui_impl_win32.cpp")
-	# imgui_impl_opengl2/3 backends call OpenGL directly
-	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC opengl32)
+	if (NOT KOTEK_WINDOWS_XP)
+		target_sources(${PROJECT_NAME} PRIVATE "src/imgui_impl_dx12.cpp")
+	endif()
+	if (KOTEK_OPENGL)
+		# imgui_impl_opengl2/3 backends call OpenGL directly
+		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC opengl32)
+	endif()
 endif()
 
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.api)

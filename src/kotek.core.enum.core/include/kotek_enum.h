@@ -88,19 +88,17 @@ enum class eFileSystemFeatureType : kun_ktk uint16_t{
 	kJSONPrettyFormatting = 1 << 5
 };
 
-#if defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD >= 20)
-constexpr int _kEndOfEnum_eFileSystemFeatureType =
-	std::countr_zero(
-		static_cast<
-			std::underlying_type_t<eFileSystemFeatureType>>(
-			eFileSystemFeatureType::kJSONPrettyFormatting
-		)
-	);
-#else
-// Highest declared flag is 1 << 5 (kJSONPrettyFormatting). Pre-C++20 has no
-// std::countr_zero; keep this value synchronized with the declaration above.
-static const int _kEndOfEnum_eFileSystemFeatureType = 5;
-#endif
+// C++11-compatible equivalent of std::countr_zero for a nonzero enum flag.
+constexpr int _kCountTrailingZeroes(KUN_KOTEK uint32_t value, int count = 0)
+{
+	return value == 0 ? 32 :
+		((value & 1u) != 0u ? count :
+			_kCountTrailingZeroes(value >> 1, count + 1));
+}
+static const int _kEndOfEnum_eFileSystemFeatureType =
+	_kCountTrailingZeroes(
+		static_cast<KUN_KOTEK uint32_t>(
+			eFileSystemFeatureType::kJSONPrettyFormatting));
 
 enum class eFileSystemStreamingType : kun_ktk uint8_t{
 	kAuto,

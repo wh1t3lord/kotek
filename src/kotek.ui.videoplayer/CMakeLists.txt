@@ -10,4 +10,9 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_UI_VideoPlayer SHUTDOWN 
 	"src/main_ui_videoplayer_dll.cpp")
 
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/ui")
-kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.ui.videoplayer.avif)
+# The module itself includes the generated static-cpp definitions; AVIF was
+# accidentally the only target that propagated them before the XP split.
+kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.cpp)
+if (NOT KOTEK_WINDOWS_XP)
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.ui.videoplayer.avif)
+endif()

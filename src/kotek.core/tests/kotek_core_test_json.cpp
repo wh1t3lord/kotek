@@ -1,11 +1,11 @@
 ﻿#include "../include/kotek_core.h"
-#include <gtest/gtest.h>
+#include <kotek.core.testing/include/kotek_core_testing.h>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 TEST(Json,test_json_std_vector){}
 
@@ -117,7 +117,11 @@ TEST(JsonView, test_json_view)
 
 	view.Serialize(str);
 
-	EXPECT_TRUE(str == "{\"test\":1}");
+	const auto encoded = json_key_encode("test");
+	kun_ktk cstring expected = "{\"";
+	expected += encoded.c_str();
+	expected += "\":1}";
+	EXPECT_TRUE(str == expected);
 }
 
 TEST(ResourceViewText, test_resource_view_text) 
@@ -129,7 +133,11 @@ TEST(ResourceViewText, test_resource_view_text)
 	ktkResourceViewText view(resource);
 	view.Serialize_ToString(str);
 
-	EXPECT_TRUE(str == "{\"test\":123}");
+	const auto encoded = json_key_encode("test");
+	kun_ktk cstring expected = "{\"";
+	expected += encoded.c_str();
+	expected += "\":123}";
+	EXPECT_TRUE(str == expected);
 }
 
 	#endif

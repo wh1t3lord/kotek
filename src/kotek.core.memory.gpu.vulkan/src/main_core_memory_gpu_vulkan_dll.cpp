@@ -2,7 +2,7 @@
 
 // NRI owns the allocator implementation whenever its Vulkan backend is built.
 // Keep a standalone implementation only for configurations without NRI.
-#ifndef KOTEK_RENDER_NRI
+#if !defined(KOTEK_RENDER_NRI) && defined(KOTEK_USE_VULKAN)
 	#define VMA_IMPLEMENTATION
 #endif
 #include "../include/kotek_core_memory_gpu_vulkan.h"

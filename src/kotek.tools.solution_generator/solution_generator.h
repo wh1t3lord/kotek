@@ -53,7 +53,6 @@ public:
 	zircon_vs2013_solution_generator(void) = default;
 
 	void set_assert_stderr(bool enabled) K2_NOEXCEPT { m_assert_stderr = enabled; }
-	void set_shared_game(bool enabled) K2_NOEXCEPT { m_shared_game = enabled; }
 	void set_toolset(const char* p_toolset) K2_NOEXCEPT;
 
 	bool generate(const char* p_source_root, const char* p_output_directory,
@@ -65,6 +64,47 @@ private:
 		kExecutable,
 		kStaticLibrary,
 		kSharedLibrary
+	};
+
+	enum class preset_t : uint8_t
+	{
+		kFullStatic,
+		kGameKtk,
+		kFullDLL,
+		kKotekStaticZirconDLL,
+		kKotekDLLZirconStatic,
+		kCustom
+	};
+
+	// Project configurations describe a project's local role. Solution
+	// configurations map each project to one of these roles, so adding a global
+	// preset does not duplicate every configuration in every .vcxproj.
+	enum class project_mode_t : uint8_t
+	{
+		kStatic,
+		kCustom,
+		kGameStatic,
+		kFullDLL,
+		kFullDLLGameKtk,
+		kKotekStaticZirconDLLStatic,
+		kZirconDLL,
+		kZirconGameKtk,
+		kKotekDLL,
+		kZirconStatic,
+		kZirconGameStatic,
+		kGameKtk
+	};
+
+	struct configuration_t
+	{
+		text_t m_name;
+		text_t m_output_configuration;
+		bool m_debug;
+		bool m_dynamic;
+		bool m_development_shared;
+		bool m_linkage_shared;
+		bool m_game_output;
+		bool m_windows_xp = false;
 	};
 
 	struct variable_t
@@ -107,6 +147,7 @@ private:
 		value_list_t m_sources;
 		value_list_t m_raw_links;
 		etl::vector<uint32_t, 256> m_dependencies;
+		etl::vector<uint32_t, 256> m_closure_dependencies;
 	};
 
 	struct command_t
@@ -147,6 +188,11 @@ private:
 	text_t make_guid(const project_t& project) const K2_NOEXCEPT;
 	text_t make_entry_symbol(const text_t& init_symbol, const char* p_verb) const K2_NOEXCEPT;
 	bool source_contains(const project_t& project, const text_t& symbol) const K2_NOEXCEPT;
+	configuration_t get_configuration(project_mode_t mode, bool debug,
+		const project_t& project, bool windows_xp = false) const K2_NOEXCEPT;
+	bool has_configuration(const project_t& project, project_mode_t mode) const K2_NOEXCEPT;
+	project_mode_t get_project_mode(preset_t preset, const project_t& project) const K2_NOEXCEPT;
+	const char* get_preset_name(preset_t preset) const K2_NOEXCEPT;
 	bool write_projects(void) K2_NOEXCEPT;
 	bool write_project(const project_t& project, bool report_error = true) K2_NOEXCEPT;
 	bool write_solution(void) K2_NOEXCEPT;
@@ -176,7 +222,6 @@ private:
 	bool m_return_requested{};
 	bool m_failed{};
 	bool m_assert_stderr{};
-	bool m_shared_game{};
 	bool m_standalone_kotek{};
 	report_t* m_p_report{};
 };

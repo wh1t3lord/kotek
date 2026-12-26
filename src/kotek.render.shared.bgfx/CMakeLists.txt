@@ -5,7 +5,9 @@ project(kotek.render.shared.bgfx VERSION 1 LANGUAGES CXX)
 
 
 
-find_package(bgfx REQUIRED)
+if (NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+	find_package(bgfx REQUIRED)
+endif()
 
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 
@@ -31,11 +33,15 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Render_Shared_BGFX SHUTD
 	${to_include_render_graph_simplified_files}
 	${to_include_render_glue_files}
 	"include/kotek_render_shared_bgfx.h"
-	"include/kotek_render_data_types.h"
-	"src/kotek_render_data_types.cpp"
 	"include/kotek_render_format.h"
 	"src/main_render_shared_bgfx_dll.cpp"
 )
+# ktkGeometry uses the dynamic ktk::vector alias; it belongs to the concrete
+# bgfx backend and is not needed by the backend-neutral graph/base-pass glue.
+if (NOT KOTEK_WINDOWS_XP)
+	target_sources(${PROJECT_NAME} PRIVATE
+		"include/kotek_render_data_types.h" "src/kotek_render_data_types.cpp")
+endif()
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/render/shared")
 if (UNIX)
     set_property(TARGET ${PROJECT_NAME} PROPERTY POSITION_INDEPENDENT_CODE ON)

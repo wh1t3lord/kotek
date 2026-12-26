@@ -1,7 +1,9 @@
 #pragma once
 
 #include "kotek_render_format.h"
-#include "kotek_render_data_types.h"
+#ifndef KOTEK_USE_WINDOWS_XP
+	#include "kotek_render_data_types.h"
+#endif
 #include "kotek_render_graph_simplified.h"
 #include "kotek_render_graph_simplified_render_pass.h"
 

@@ -24,6 +24,10 @@ add_executable(${PROJECT_NAME}
     "src/entry_point.cpp"
 )
 
+if ("${KOTEK_USE_MEMORY_TRACKER}" STREQUAL "ON" AND WIN32)
+	target_compile_definitions(${PROJECT_NAME} PRIVATE KOTEK_MEMORY_TRACKER_PROCESS_OWNER)
+endif()
+
 add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES VS_DEBUGGER_WORKING_DIRECTORY "${CMAKE_SOURCE_DIR}")

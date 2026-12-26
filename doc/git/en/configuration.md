@@ -37,15 +37,16 @@ the registry is right and this file has a bug (report or fix it).
 | `KOTEK_STARTUP_RENDERER_VERSION` | `OpenGLES_3_1` | startup renderer version enum name |
 | `KOTEK_STARTUP_RENDERER_VENDOR` | `BGFX` | startup renderer vendor enum name |
 | `KOTEK_TESTS` | `OFF` | build test targets |
-| `KOTEK_TESTS_RUNTIME` | `OFF` | run gtest suites at engine boot (Debug) |
-| `KOTEK_ASSERT_STDERR_ROUTING` | `OFF` | CLI/agent mode: `ON` = no assertion modal or debugger break, print CRT asserts/errors to stderr and fail fast; disables unsound per-module CRT debug-heap allocation/leak tracking. `OFF` (native default) = stock dialogs, breakpoints and allocation/leak diagnostics |
+| `KOTEK_TESTS_RUNTIME` | `OFF` | run ktk_test suites at engine boot (Debug) |
+| `KOTEK_ASSERT_STDERR_ROUTING` | `OFF` | CLI/agent mode: `ON` = no assertion modal or debugger break, print CRT asserts/errors to stderr and fail fast. `OFF` = stock dialogs and breakpoints. Per-module CRT allocation/leak block tracking is disabled in BOTH modes for safe cross-module frees |
+| `KOTEK_OFFLINE_SOLUTIONS_AUTO` | `ON` on Windows | build the generator in the active build tree and refresh/create VS2013/2017/2019 solutions during every CMake configure; `OFF` opts out |
 | `KOTEK_WINDOWS_XP` | `OFF` | target Windows XP (forces C++17; use with `-T v141_xp`) |
 | `KOTEK_CPP_STANDARD` | `20` (`17` for XP) | C++ standard for the whole tree, exposed to code as `KOTEK_USE_CPP_STANDARD` |
 | `KOTEK_CPU_PROFILER` | `OFF` Debug / `ON` Release | Tracy CPU profiler (built with delayed init + manual lifetime) |
 | `KOTEK_GPU_PROFILER` | `OFF` Debug / `ON` Release | GPU profiler |
-| `KOTEK_MEMORY_ALLOCATOR_CPU` | `MIMALLOC` | CPU allocator backend (forced OFF when leak detection is ON — the tracker needs plain CRT malloc) |
-| `KOTEK_MEMORY_LEAK_DETECTION` | `OFF` | CRT leak detection regime (disables the custom allocator) |
-| `KOTEK_USE_MEMORY_TRACKER` | `OFF` | opt-in allocation leak tracker |
+| `KOTEK_MEMORY_ALLOCATOR_CPU` | `MIMALLOC` (`OFF` in CRT compatibility mode) | CPU allocator backend; `KOTEK_MEMORY_LEAK_DETECTION=ON` selects ordinary CRT allocation wrappers instead |
+| `KOTEK_MEMORY_LEAK_DETECTION` | `OFF` (`ON` in a fresh Debug cache) | legacy CRT allocation compatibility mode; disables the custom allocator. Per-module debug-block tracking/leak dumps stay disabled for cross-module safety |
+| `KOTEK_USE_MEMORY_TRACKER` | `OFF` | Windows: bounded process-wide native leak accounting with allocation stacks, module-unload checks and exit `70` on leaks; WSL/Linux uses ASan/LSan |
 | `KOTEK_CPP_ASAN` | `OFF` | address sanitizer build flags |
 | `KOTEK_HELP` | `OFF` | print the option registry and stop |
 
@@ -53,11 +54,28 @@ Native debugging is the default: `cmake -S . -B build` keeps stock CRT assertion
 dialogs and debugger breakpoints. Agents/CI use
 `cmake -S . -B build_cli -DKOTEK_ASSERT_STDERR_ROUTING=ON`, which prints CRT
 assertions/errors to stderr and fails fast without a modal dialog or
-debugger-triggered break. It also disables per-module CRT debug-heap
-allocation/leak tracking, whose independent block lists are unsound for
-static-CRT cross-module frees; native debugging retains those diagnostics.
-Ordinary console logging stays enabled; zircon's `validate_all_configs.bat`
-compiles the native tree but boots only `build_cli`.
+debugger-triggered break. Both modes share one ordinary CRT process-heap policy
+with per-module allocation/leak block lists disabled, preventing cross-module
+frees from poisoning independent static-CRT lists. Assertion presentation stays
+independent of that allocation policy. Ordinary console logging stays enabled;
+zircon's `validate_all_configs.bat` compiles the native tree but boots only
+`build_cli`.
+
+For native Windows leak proof, add `-DKOTEK_USE_MEMORY_TRACKER=ON` to a Debug
+CLI configure. The tracker intercepts the ordinary CRT allocation families in
+each kotek binary, stores live pointers and bounded allocation stacks in one
+OS-backed process registry, checks explicit module unloads, and reports after
+the owning module's global destructors. A nonzero live count, registry overflow
+or module-unload leak exits with code `70`; clean shutdown prints `live=0` and
+`errors=0`. Reports go to stderr, so redirect them into the active build tree.
+With this option, `/Zi` and `/DEBUG` are enabled in every configuration,
+including Release, because stack symbolization and CRT-residual attribution
+require PDB data. Individually identified CRT/RTTI process-lifetime blocks are
+reported separately as `crt_residuals`; unknown or engine-owned entries are
+never suppressed. The tracker itself uses no heap allocation and holds at most
+65,536 live blocks (12 stack addresses and 64 detailed leak reports per run).
+WSL/Linux uses
+`-fsanitize=address` with `ASAN_OPTIONS=detect_leaks=1` instead.
 
 Capacity knobs: every `KOTEK_DEF_*` element count / buffer size lives in
 `kotek/src/kotek.core.defines.static.cpp/CMakeLists.txt` and becomes a `-D` with
@@ -69,15 +87,29 @@ the same name.
 
 | Argument | Meaning |
 |---|---|
-| `--kotek_help` | print the supported command-line arguments and exit |
+| `--kotek_help` | print the supported command-line arguments, shut down cleanly and exit 0 |
 | `--kotek_frames=N` | run exactly N frames and exit (deterministic boot smoke; CI uses `--no_splash --kotek_frames=30`) |
 | `--no_splash` | skip the splash screen |
 | `--log_file=<name-or-path>` | route the log to a specific file (bare name lands in `data_user/`, a path is used as given) |
-| `--exec=<file>` | execute a console-command file at startup |
-| `--headless` | run without creating windows |
-| `--fullscreen` / `--windowed` | window mode |
-| `--vsync` / `--novsync` | vertical sync on/off |
-| `--width=<px>` / `--height=<px>` | window size |
+| `--log_level=<level>` | `trace`, `debug`, `info` (default), `warn`, `error` or `off` |
+| `--log_sinks=<set>` | comma-separated `file`, `console`, `debug`, or `all`/`none`; applies equally to the main and tracer loggers |
+| `--exec=<command>` | queue one console command after console registration; repeatable and executed in argument order |
+| `--headless` | start with the main window hidden; rendering and logic continue (this is not renderer-free headless mode) |
+| `--fullscreen` / `--windowed` | window mode; explicit `--windowed` wins a conflict |
+| `--monitor=N` | zero-based monitor for window defaults/fullscreen; 0 = primary, invalid runtime indices fall back with a warning |
+| `--vsync` / `--novsync` | vertical sync on/off; explicit `--vsync` wins a conflict |
+| `--width=<px>` / `--height=<px>` | window size; absent/zero selects the monitor's native extent on that axis |
+| `--seed=N` | unsigned 32-bit deterministic seed exposed through the framework config |
+| `--fixed_step=<seconds>` | fixed frame delta (for example `0.016666667`); absent = measured real frame time |
+| `--debug=<group>` | enable a user-extensible debug group; repeatable; `all` enables everything and `none` clears groups parsed so far |
+
+Numeric parsing is strict and locale-independent. Malformed values produce an
+early stderr diagnostic and preserve the previous/default value instead of
+asserting or overflowing a static container. Exact-flag lookup and repeated
+`exec`/`debug` storage are bounded by `KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT`
+(default 32); overflow is diagnosed and cannot corrupt memory. `--kotek_help`
+and both plugin-codegen flags return through the ordinary core shutdown rather
+than terminating with `exit(0)`, so native leak accounting remains valid.
 
 ### Plugin system
 
@@ -112,6 +144,14 @@ for VS2013 (`v120`), VS2017 (`v141`), and VS2019 (`v142`). Modern MSVC builds
 use bounded C++20 `std::jthread` project writers; older compilers use the
 sequential path with identical output.
 
+Every Windows `cmake ..` configure builds this generator inside the active build
+tree and refreshes all three solutions, creating `ide/vs/vs13`, `ide/vs/vs17`,
+and `ide/vs/vs19` when absent. The same behavior applies to a standalone kotek
+configure under `kotek/ide/vs`. Generation failures fail the configure instead
+of leaving stale projects unnoticed. Set `-DKOTEK_OFFLINE_SOLUTIONS_AUTO=OFF`
+to opt out. Logs stay in `<build>/offline_solution_generator/logs`; the `.bat`
+entry points below remain available for explicit manual regeneration.
+
 ```bat
 REM Build the generator with the newest installed MSVC or with v120:
 kotek\src\kotek.tools.solution_generator\build.bat
@@ -128,27 +168,45 @@ kotek\src\kotek.tools.solution_generator\generate_kotek.bat --toolset v141
 REM Direct generation for any supported source root:
 build_cli\vs2013_solution_generator.exe --root <source-root> --out <output-dir> --toolset v142 --assert-stderr
 
-REM Static kotek modules + an explicitly loaded game.ktk (zircon roots only):
+REM Deprecated compatibility alias; GameKtk is now a solution configuration:
 build_cli\vs2013_solution_generator.exe --root <zircon-root> --out <output-dir> --toolset v142 --assert-stderr --shared-game
 ```
 
 The executable keeps its original `vs2013_solution_generator.exe` name for
-script compatibility. Output is `zircon.sln` for the superproject and
-`kotek.sln` for standalone kotek. Every solution puts `kotek` first as startup,
-uses layer solution filters and a repository-root-relative debugger working
-directory. Commit `.sln`/`.vcxproj`; ignore configuration-specific `generated/`
-headers. The generation scripts emit both the static default (`ide/vs/vsXX`) and
-the explicit shared-game variant (`ide/vs/vsXX-shared`, built into
-`build-vsXX-shared`); the static default is unchanged. Full-DLL and arbitrary
-per-module mixed output models are not emitted yet; they require the cycle-free
-module graph and generated invocation manifests tracked by K2/K18. VS2017/2019
-projects pin Windows SDK `10.0.19041.0`, and each toolset uses its matching
-static-CRT vcpkg triplet from `cmake/triplets`.
+script compatibility. Output is ONE `zircon.sln` for the superproject and ONE
+`kotek.sln` for standalone kotek. Zircon solutions contain Debug/Release
+`FullStatic`, `GameKtk`, `FullDLL`, `KotekStatic-ZirconDLL`,
+`KotekDLL-ZirconStatic`, and `Custom` configurations; standalone kotek has the
+applicable FullStatic/FullDLL/Custom set. Project configurations map each target
+to its local static/DLL role, and build output is isolated by solution
+configuration. FullStatic and GameKtk preserve the previously validated layouts.
+FullDLL and mixed presets remain K2/K18 validation work, not supported output
+configurations yet. Custom starts full-static; arbitrary per-project changes are
+the user's responsibility.
+
+Every solution puts `kotek` first as startup, uses layer solution filters and a
+repository-root-relative debugger working directory. Commit `.sln`/`.vcxproj`;
+ignore configuration-specific `generated/` headers. Non-XP VS2017/2019 projects
+pin Windows SDK `10.0.19041.0`; each toolset uses its matching static-CRT vcpkg
+triplet from `cmake/triplets`.
+
+VS2017/2019 solutions additionally contain `(v141_xp)` variants of every listed
+Debug/Release preset; VS2013 emits none. These variants use C++17/static
+containers, `_WIN32_WINNT=0x0501`, coherent SDK 8.1 headers with SDK 7.1A OS
+import libraries, and explicit 5.02 executable subsystems. Zircon's Debug
+FullStatic/GameKtk variants for both toolsets compiled, booted and passed their
+runtime tests on the modern Windows host. Actual Windows XP execution is not
+yet proven: Sokol remains D3D11-only, so OS validation and a replacement
+graphics path remain K19. These offline runners do not enable
+`KOTEK_USE_MEMORY_TRACKER` and are not native `live=0` evidence.
 
 CMake accepts Visual Studio 2022+ only; older Visual Studio generators fail
-with directions to the offline solutions. This does not restrict `-T v141_xp`
-under a modern generator. The offline parser covers only the CMake subset used
-by these repositories, not general CMake. Unsupported commands are discarded;
+with directions to the offline solutions. The zircon superproject also exposes
+isolated output presets in modern solutions; VS2022 includes `(v141_xp)` forms
+with C++17, static containers, Sokol and OWN backends. Those presets are built
+and run on the modern Windows host, not on an actual Windows XP system. VS2026
+emits no XP variants. The offline parser covers only the CMake subset used by
+these repositories, not general CMake. Unsupported commands are discarded;
 overlong conditions are counted and skipped conservatively.
 
 Verified on 2026-12-10: static and shared zircon v120/v141/v142 Debug and
@@ -158,3 +216,22 @@ workflows including Play/ESC. Shared Debug runs 215 + 191 (v120) or 224 + 200
 Debug and Release both pass all 30 workflows and exit 0 without CRT-heap
 assertions. Non-default modern linkage and WSL validation remain separate gates
 and are not claimed green here.
+
+
+## K26 native testing configuration
+
+Normal builds use only `kotek.core.testing`; third-party test/mocking frameworks
+are forbidden. Offline solutions put `kotek.core.testing/include` before other
+dependency include paths so the native headers are always selected.
+
+The supported API and its explicit limits are documented in
+`src/kotek.core.testing/include/kotek_core_testing.h`; mock support uses
+`src/kotek.core.testing/include/kotek_mocking.h`. Capacities are named
+`KOTEK_DEF_TESTING_*` constants; there are no framework-owned heap allocations
+at shutdown. Death tests stream output in 4 KiB chunks with a bounded regex
+overlap and retain only an 8 KiB diagnostic tail.
+
+Runtime filtering uses `KTK_TEST_FILTER` or `--ktk_test_filter=...`. Repeat,
+shuffle, seed, list and disabled-test switches use the same `--ktk_test_*`
+prefix. All validation is self-contained in the native test suites; no external
+reference checkout or additional test framework is required.

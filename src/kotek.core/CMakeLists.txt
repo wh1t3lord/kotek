@@ -10,8 +10,10 @@ add_compile_options($<$<CXX_COMPILER_ID:MSVC>:/MP>)
 if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 		if ("${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg")
 
-			if ("${KOTEK_CONFIGURATION_TYPE}" STREQUAL "minimal")
+			if (NOT "${KOTEK_JSON_LIBRARY}" STREQUAL "KOTEK_OWN")
 				find_package(Boost COMPONENTS json CONFIG REQUIRED)
+			endif()
+			if ("${KOTEK_CONFIGURATION_TYPE}" STREQUAL "minimal")
 			else()
 
 				find_package(Boost COMPONENTS json CONFIG REQUIRED)
@@ -23,7 +25,7 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 			endif()
 
 			if ("${KOTEK_TESTS}" STREQUAL "ON")
-				find_package(GTest CONFIG REQUIRED)
+				# K26: kotek.core.testing replaces the external package
 			endif()
 		elseif("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 			file(GLOB nuget_boost_folder RELATIVE ${PROJECT_SOURCE_DIR}/../../nuget/packages ${PROJECT_SOURCE_DIR}/../../nuget/packages/Kotek.Packages.Boost.Vcpkg.Runtimes.${KOTEK_NUGET_PLATFORM_NAME}.${KOTEK_NUGET_COMPILER_NAME}.${KOTEK_NUGET_ARCH_BIT_NUMBER}*)
@@ -34,15 +36,17 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 			endif()
 
 			if ("${KOTEK_TESTS}" STREQUAL "ON")
-				find_package(GTest CONFIG REQUIRED)
+				# K26: kotek.core.testing replaces the external package
 			endif()
 		else()
 			if ("${KOTEK_TESTS}" STREQUAL "ON")
-				kotek_find_package(GTest REQUIRED)
+				# K26: kotek.core.testing replaces the external package
 			endif()
 
-			if ("${KOTEK_CONFIGURATION_TYPE}" STREQUAL "minimal")
+			if (NOT "${KOTEK_JSON_LIBRARY}" STREQUAL "KOTEK_OWN")
 				kotek_find_package(Boost COMPONENTS json CONFIG REQUIRED)
+			endif()
+			if ("${KOTEK_CONFIGURATION_TYPE}" STREQUAL "minimal")
 			else()
 				kotek_find_package(Boost COMPONENTS json CONFIG REQUIRED)
 
@@ -63,6 +67,7 @@ if ("${KOTEK_TESTS}" STREQUAL "ON" AND "${KOTEK_TESTS_RUNTIME}" STREQUAL "ON" AN
 	set(to_include_tests 
 		"tests/kotek_core_test_filesystem.cpp"
 		"tests/kotek_core_test_filesystem_static.cpp"
+		"tests/kotek_core_test_engine_config.cpp"
 		"tests/kotek_core_test_json.cpp"
 		"tests/kotek_core_test_json_own.cpp"
 		"tests/kotek_core_test_json_key_codec.cpp"
@@ -87,6 +92,21 @@ elseif("${KOTEK_TESTS}" STREQUAL "ON" AND "${KOTEK_TESTS_RUNTIME}" STREQUAL "OFF
 else()
 	message("[${PROJECT_NAME}]: tests are disabled for project ${PROJECT_NAME}")
 	set(to_include_tests "")
+endif()
+
+if (KOTEK_WINDOWS_XP)
+	list(REMOVE_ITEM to_include_tests "tests/kotek_core_test_math_backends.cpp")
+endif()
+if (NOT KOTEK_STD_LIBRARY_DYNAMIC_CONTAINERS)
+	list(REMOVE_ITEM to_include_tests "tests/kotek_core_test_filesystem.cpp")
+endif()
+if (NOT KOTEK_STD_LIBRARY_HYBRID_CONTAINERS)
+	list(REMOVE_ITEM to_include_tests "tests/kotek_core_test_containers_hybrid.cpp"
+		"tests/kotek_core_test_container_vector.cpp"
+		"tests/kotek_core_test_container_unordered_set.cpp")
+endif()
+if (NOT KOTEK_NRI)
+	list(REMOVE_ITEM to_include_tests "tests/kotek_core_test_render_nri.cpp")
 endif()
 
 message("[${PROJECT_NAME}]: files to attach (KOTEK_TESTS): ${to_include_tests}")
@@ -123,7 +143,7 @@ endif()
 # math backend parity tests (kotek_core_test_math_backends.cpp) compute
 # reference values with raw GLM calls; under the DXM/OWN backends glm does
 # not propagate from kotek.core.math, so pull it here explicitly
-if ("${KOTEK_TESTS}" STREQUAL "ON" AND ("${KOTEK_MATH_LIBRARY}" STREQUAL "DXM" OR "${KOTEK_MATH_LIBRARY}" STREQUAL "KOTEK_OWN"))
+if ("${KOTEK_TESTS}" STREQUAL "ON" AND NOT KOTEK_WINDOWS_XP AND ("${KOTEK_MATH_LIBRARY}" STREQUAL "DXM" OR "${KOTEK_MATH_LIBRARY}" STREQUAL "KOTEK_OWN"))
 	if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 		file(GLOB nuget_glm_folder_tests RELATIVE ${PROJECT_SOURCE_DIR}/../../nuget/packages ${PROJECT_SOURCE_DIR}/../../nuget/packages/Kotek.Packages.Glm.Vcpkg.Runtimes.${KOTEK_NUGET_PLATFORM_NAME}.${KOTEK_NUGET_COMPILER_NAME}.${KOTEK_NUGET_ARCH_BIT_NUMBER}*)
 		if ("${nuget_glm_folder_tests}" MATCHES "Kotek.Packages.Glm.Vcpkg.Runtimes.${KOTEK_NUGET_PLATFORM_NAME}.${KOTEK_NUGET_COMPILER_NAME}.${KOTEK_NUGET_ARCH_BIT_NUMBER}")
@@ -192,9 +212,8 @@ if ("${KOTEK_STD_LIBRARY}" STREQUAL "BOOST")
 		endif()
 
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-				GTest::gtest 
-				GTest::gmock
+			kotek_target_link_libraries(${PROJECT_NAME} PUBLIC
+				kotek.core.testing
 			)
 		endif()
 	else()
@@ -204,16 +223,15 @@ if ("${KOTEK_STD_LIBRARY}" STREQUAL "BOOST")
 		)
 
 		if ("${KOTEK_STD_LIBRARY}" STREQUAL "BOOST")
-			kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-				Boost::headers 
+			kotek_target_link_libraries(${PROJECT_NAME} PUBLIC
+				Boost::headers
 				Boost::filesystem
 			)
 		endif()
 
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-				GTest::gtest 
-				GTest::gmock
+			kotek_target_link_libraries(${PROJECT_NAME} PUBLIC
+				kotek.core.testing
 			)
 		endif()
 	endif()

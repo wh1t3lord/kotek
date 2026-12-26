@@ -70,6 +70,7 @@ void RegisterTests_PluginOverride_ForModule_Core(void);
 void RegisterTests_MathBackends_ForModule_Core(void);
 void RegisterTests_Containers_Hybrid_ForModule_Core(void);
 void RegisterTests_RenderNRI_ForModule_Core(void);
+void RegisterTests_MemoryCpu_ForModule_Core(void);
 void RegisterAllTests(void);
 
 KOTEK_END_NAMESPACE_CORE

@@ -1,8 +1,8 @@
 #include "../include/kotek_core.h"
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
-		#include <gtest/gtest.h>
+	#ifdef KOTEK_USE_TESTS
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 	#endif
 #endif
 
@@ -10,7 +10,7 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 // Default constructor
 TEST(Containers, test_container_hybrid_vector_constructor_default)
@@ -267,7 +267,7 @@ TEST(Containers, test_container_hybrid_vector_data)
 void RegisterTests_Container_Vector_Core(void)
 {
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 	#endif
 #endif

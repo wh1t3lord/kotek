@@ -184,27 +184,22 @@ static const char* const kConsoleCommandArg_NoVSync = "--novsync";
 /// desktop)
 static const char* const kConsoleCommandArg_Headless = "--headless";
 
-/**
- * Constant expresses that we specify width for our executable.
- *
- * Syntax: --width your_string_value
- *
- * @code
- * "--width 1920"
- * @endcode
- */
-static const char* const kConsoleCommandArg_Width = "--width";
+/// Display size is expressed in pixels; zero/absent selects the monitor's
+/// native extent. Monitor indices are zero-based (0 = primary).
+static const char* const kConsoleCommandArg_Width = "--width=";
+static const char* const kConsoleCommandArg_Height = "--height=";
+static const char* const kConsoleCommandArg_Monitor = "--monitor=";
 
-/**
- * Constant expresses that we specify height for our executable.
- *
- * Syntax: --height your_string_value
- *
- * @code
- * "--height 1080"
- * @endcode
- */
-static const char* const kConsoleCommandArg_Height = "--height";
+/// Logging level and comma-separated output sink set (file, console, debug;
+/// or the aliases all/none).
+static const char* const kConsoleCommandArg_Log_Level = "--log_level=";
+static const char* const kConsoleCommandArg_Log_Sinks = "--log_sinks=";
+
+/// Deterministic simulation inputs and repeatable, user-extensible debug
+/// groups. fixed_step is seconds per frame; zero/absent uses real frame time.
+static const char* const kConsoleCommandArg_Seed = "--seed=";
+static const char* const kConsoleCommandArg_Fixed_Step = "--fixed_step=";
+static const char* const kConsoleCommandArg_Debug_Group = "--debug=";
 
 /**
  * Constant expresses that we specify what renderer the engine will use. If

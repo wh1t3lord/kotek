@@ -2,10 +2,48 @@
 #include <kotek.core.main_manager/include/kotek_core_main_manager.h>
 #include <kotek.core.api/include/kotek_api.h>
 
-#ifdef KOTEK_USE_LOG_LIBRARY_BOOST
-	#ifdef KOTEK_USE_BOOST_LIBRARY
-		#include <boost/log/utility/setup.hpp>
+#if defined(KOTEK_USE_LOG_LIBRARY_BOOST) && defined(KOTEK_USE_BOOST_LIBRARY)
+	#include <boost/log/utility/setup.hpp>
+	#include <boost/log/core/core.hpp>
+	#include <boost/log/trivial.hpp>
+	#include <boost/log/expressions.hpp>
+	#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		#include <boost/log/sinks/sync_frontend.hpp>
+		#include <boost/log/sinks/debug_output_sink.hpp>
 	#endif
+#endif
+
+KOTEK_BEGIN_NAMESPACE_KOTEK
+KOTEK_BEGIN_NAMESPACE_CORE
+namespace
+{
+	ktk_filesystem_path resolve_log_path(ktkMainManager* p_manager)
+	{
+		ktk_filesystem_path path;
+		p_manager->GetFileSystem()->Make_Path(
+			path, eFolderIndex::kFolderIndex_DataUser);
+
+		const ktkIFrameworkConfig* p_config = p_manager->Get_EngineConfig();
+		if (p_config && p_config->Is_LogFileSpecified())
+		{
+			const char* p_log_file = p_config->Get_LogFile();
+			if (strchr(p_log_file, ':') || strchr(p_log_file, '/') ||
+				strchr(p_log_file, '\\'))
+				path = p_log_file;
+			else
+				path /= p_log_file;
+		}
+		else
+		{
+			path /= KOTEK_USE_LOG_OUTPUT_FILE_NAME;
+		}
+		return path;
+	}
+} // namespace
+KOTEK_END_NAMESPACE_CORE
+KOTEK_END_NAMESPACE_KOTEK
+
+#ifdef KOTEK_USE_LOG_LIBRARY_BOOST
 #elif defined(KOTEK_USE_LOG_LIBRARY_SPDLOG)
 	#ifdef KOTEK_USE_PLATFORM_WINDOWS
 		#include <spdlog/sinks/msvc_sink.h>
@@ -192,68 +230,109 @@ bool InitializeModule_Core_Log(ktkMainManager* p_manager)
 
 #ifdef KOTEK_USE_LOG_LIBRARY_BOOST
 	#ifdef KOTEK_USE_BOOST_LIBRARY
-	// TODO: filter messages when you pass type through cmake like
-	// KOTEK_LOG_SEVERITY_LEVEL=info and will be generated preprocessor like
-	// KOTEK_USE_LOG_SEVERITY_LEVEL info
-
 	KOTEK_ASSERT(p_manager, "you pass an invalid main manager");
 	KOTEK_ASSERT(p_manager->GetFileSystem(),
 		"you must initialize filesystem before initializing this module!");
 
-	auto path_to_folder = p_manager->GetFileSystem()->GetFolderByEnum(
-		KUN_KOTEK KUN_CORE eFolderIndex::kFolderIndex_DataUser);
+	const auto* p_config = p_manager->Get_EngineConfig();
+	const auto path = resolve_log_path(p_manager);
+	if (p_config->Is_LogFileEnabled())
+	{
+		boost::log::add_file_log(
+			reinterpret_cast<const char*>(path.u8string().c_str()));
+	}
+	if (p_config->Is_LogConsoleEnabled())
+		boost::log::add_console_log();
 
-	path_to_folder /= KOTEK_USE_LOG_OUTPUT_FILE_NAME;
+	if (p_config->Is_LogDebugEnabled())
+	{
+	#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		using debug_sink_t = boost::log::sinks::synchronous_sink<
+			boost::log::sinks::debug_output_backend>;
+		boost::shared_ptr<debug_sink_t> p_sink(new debug_sink_t());
+		boost::log::core::get()->add_sink(p_sink);
+	#else
+		// Boost's debugger sink is Windows-only. On other hosts the debug
+		// destination aliases the console; avoid a duplicate when it is on.
+		if (!p_config->Is_LogConsoleEnabled())
+			boost::log::add_console_log();
+	#endif
+	}
 
-	boost::log::add_file_log(
-		reinterpret_cast<const char*>(path_to_folder.u8string().c_str()));
-	boost::log::add_console_log();
+	boost::log::trivial::severity_level severity = boost::log::trivial::info;
+	switch (p_config->Get_LogLevel())
+	{
+	case 0: severity = boost::log::trivial::trace; break;
+	case 1: severity = boost::log::trivial::debug; break;
+	case 2: severity = boost::log::trivial::info; break;
+	case 3: severity = boost::log::trivial::warning; break;
+	case 4: severity = boost::log::trivial::error; break;
+	default: break;
+	}
+	boost::log::core::get()->set_logging_enabled(p_config->Get_LogLevel() != 5);
+	boost::log::core::get()->set_filter(
+		boost::log::trivial::severity >= severity);
 	#endif
 #elif defined(KOTEK_USE_LOG_LIBRARY_SPDLOG)
 	KOTEK_ASSERT(p_manager, "you pass an invalid main manager");
 	KOTEK_ASSERT(p_manager->GetFileSystem(),
 		"you must initialize filesystem before initializing this module!");
 
-	ktk_filesystem_path path_to_folder;
-	p_manager->GetFileSystem()->Make_Path(
-		path_to_folder,
-		kun_core eFolderIndex::kFolderIndex_DataUser);
+	const auto* p_config = p_manager->Get_EngineConfig();
+	const auto path = resolve_log_path(p_manager);
+	std::shared_ptr<spdlog::logger> logger_main;
 
-	const auto* p_engine_config = p_manager->Get_EngineConfig();
-
-	if (p_engine_config && p_engine_config->Is_LogFileSpecified())
+	if (p_config->Is_LogFileEnabled())
 	{
-		// --log_file=<path> (task K23): values that look like paths are used
-		// as-is, bare filenames go into the default data_user folder
-		const char* p_log_file = p_engine_config->Get_LogFile();
-
-		if (strchr(p_log_file, ':') || strchr(p_log_file, '/') ||
-			strchr(p_log_file, '\\'))
-		{
-			path_to_folder = p_log_file;
-		}
-		else
-		{
-			path_to_folder /= p_log_file;
-		}
+		logger_main = spdlog::basic_logger_mt(kLoggerMainName,
+			reinterpret_cast<const char*>(path.u8string().c_str()), true);
 	}
 	else
 	{
-		path_to_folder /= KOTEK_USE_LOG_OUTPUT_FILE_NAME;
+		logger_main = std::make_shared<spdlog::logger>(kLoggerMainName);
+		spdlog::initialize_logger(logger_main);
 	}
 
-	auto logger_main = spdlog::basic_logger_mt(kLoggerMainName,
-		reinterpret_cast<const char*>(path_to_folder.u8string().c_str()), true);
-	logger_main->sinks().push_back(
-		std::make_shared<ktk_spdlog_console_sink_t>());
+	if (p_config->Is_LogConsoleEnabled())
+		logger_main->sinks().push_back(
+			std::make_shared<ktk_spdlog_console_sink_t>());
 
-	auto sink = std::make_shared<ktk_spdlog_debug_sink_t>();
-	auto logger_msvc =
-		std::make_shared<spdlog::logger>(kLoggerMsvcOutputWindowName, sink);
-	logger_msvc->sinks().push_back(
-		std::make_shared<ktk_spdlog_console_sink_t>());
+	if (p_config->Is_LogDebugEnabled())
+	{
+	#ifdef KOTEK_USE_PLATFORM_WINDOWS
+		logger_main->sinks().push_back(
+			std::make_shared<ktk_spdlog_debug_sink_t>());
+	#else
+		// The non-Windows debug sink already aliases the console sink; only
+		// add it when it is the sole way to keep messages visible.
+		if (!p_config->Is_LogConsoleEnabled())
+			logger_main->sinks().push_back(
+				std::make_shared<ktk_spdlog_debug_sink_t>());
+	#endif
+	}
+
+	spdlog::level::level_enum level = spdlog::level::level_enum::info;
+	switch (p_config->Get_LogLevel())
+	{
+	case 0: level = spdlog::level::level_enum::trace; break;
+	case 1: level = spdlog::level::level_enum::debug; break;
+	case 2: level = spdlog::level::level_enum::info; break;
+	case 3: level = spdlog::level::level_enum::warn; break;
+	case 4: level = spdlog::level::level_enum::err; break;
+	case 5: level = spdlog::level::level_enum::off; break;
+	default: break;
+	}
+	logger_main->set_level(level);
+
+	// Both historical logger names now share the selected sink set. The
+	// facade remains unchanged, while file/console/debug flags apply equally
+	// to normal messages and KOTEK_TRACE output.
+	auto logger_msvc = std::make_shared<spdlog::logger>(
+		kLoggerMsvcOutputWindowName, logger_main->sinks().begin(),
+		logger_main->sinks().end());
 	spdlog::initialize_logger(logger_msvc);
-	logger_msvc->set_level(spdlog::level::level_enum::trace);
+	logger_msvc->set_level(level);
+
 	ktkLogger* p_logger_manager = new ktkLogger();
 	p_manager->Set_Logger(p_logger_manager);
 
@@ -266,44 +345,20 @@ bool InitializeModule_Core_Log(ktkMainManager* p_manager)
 	Set_LoggerMain(logger_main.get());
 	Set_LoggerMsvcOutput(logger_msvc.get());
 #elif defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
-	// kotek's own no-dependency backend (task K17/K4): the same path
-	// resolution as the spdlog branch (incl. --log_file from K23), one
-	// logger for the "all" file+console sink and one "tracer" for the
-	// debug output window + console
+	// The OWN backend shares one actual logger between both historical names:
+	// two OS handles cannot append to the same file with restrictive sharing,
+	// and one owner also keeps shutdown and runtime memory trivial.
 	KOTEK_ASSERT(p_manager, "you pass an invalid main manager");
 	KOTEK_ASSERT(p_manager->GetFileSystem(),
 		"you must initialize filesystem before initializing this module!");
 
-	ktk_filesystem_path path_to_folder;
-	p_manager->GetFileSystem()->Make_Path(
-		path_to_folder,
-		kun_core eFolderIndex::kFolderIndex_DataUser);
-
-	const auto* p_engine_config = p_manager->Get_EngineConfig();
-
-	if (p_engine_config && p_engine_config->Is_LogFileSpecified())
-	{
-		const char* p_log_file = p_engine_config->Get_LogFile();
-
-		if (strchr(p_log_file, ':') || strchr(p_log_file, '/') ||
-			strchr(p_log_file, '\\'))
-		{
-			path_to_folder = p_log_file;
-		}
-		else
-		{
-			path_to_folder /= p_log_file;
-		}
-	}
-	else
-	{
-		path_to_folder /= KOTEK_USE_LOG_OUTPUT_FILE_NAME;
-	}
-
-	ktkCustomLogger* p_logger_main = new ktkCustomLogger(
-		reinterpret_cast<const char*>(path_to_folder.u8string().c_str()),
-		false);
-	ktkCustomLogger* p_logger_msvc = new ktkCustomLogger(nullptr, true);
+	const auto* p_config = p_manager->Get_EngineConfig();
+	const auto path = resolve_log_path(p_manager);
+	const char* p_file_path = p_config->Is_LogFileEnabled()
+		? reinterpret_cast<const char*>(path.u8string().c_str()) : nullptr;
+	ktkCustomLogger* p_logger_main = new ktkCustomLogger(p_file_path,
+		p_config->Is_LogDebugEnabled(), p_config->Is_LogConsoleEnabled(),
+		p_config->Get_LogLevel());
 
 	ktkLogger* p_logger_manager = new ktkLogger();
 	p_manager->Set_Logger(p_logger_manager);
@@ -311,11 +366,11 @@ bool InitializeModule_Core_Log(ktkMainManager* p_manager)
 	if (p_manager->Get_Logger())
 	{
 		p_logger_manager->Set(p_logger_main, kLoggerMainName);
-		p_logger_manager->Set(p_logger_msvc, kLoggerMsvcOutputWindowName);
+		p_logger_manager->Set(p_logger_main, kLoggerMsvcOutputWindowName);
 	}
 
 	Set_LoggerMain(p_logger_main);
-	Set_LoggerMsvcOutput(p_logger_msvc);
+	Set_LoggerMsvcOutput(p_logger_main);
 #else
 #endif
 
@@ -334,6 +389,40 @@ bool DeserializeModule_Core_Log(ktkMainManager* p_manager)
 
 bool ShutdownModule_Core_Log(ktkMainManager* p_manager)
 {
+	if (!p_manager)
+		return false;
+
+	ktkILogger* p_logger_manager = p_manager->Get_Logger();
+	if (p_logger_manager)
+	{
+		p_logger_manager->Flush_All();
+		p_logger_manager->Shutdown();
+	}
+
+	#if defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
+	// Both names usually share one OWN logger; destroy that owner exactly once.
+	auto* p_main_logger = Get_LoggerMain();
+	auto* p_tracer_logger = Get_LoggerMsvcOutput();
+	if (p_tracer_logger != p_main_logger)
+		delete p_tracer_logger;
+	delete p_main_logger;
+	#endif
+
+	#if defined(KOTEK_USE_LOG_LIBRARY_SPDLOG) || \
+		defined(KOTEK_USE_LOG_LIBRARY_CUSTOM)
+	Set_LoggerMain(nullptr);
+	Set_LoggerMsvcOutput(nullptr);
+	#endif
+
+	p_manager->Set_Logger(nullptr);
+	delete p_logger_manager;
+
+	#if defined(KOTEK_USE_LOG_LIBRARY_SPDLOG)
+	// Drops the registry's shared_ptr copies and flushes remaining sinks before
+	// the process-wide leak checkpoint; no engine log call follows this module.
+	spdlog::shutdown();
+	#endif
+
 	return true;
 }
 

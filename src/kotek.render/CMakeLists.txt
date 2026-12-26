@@ -30,7 +30,11 @@ endif()
 
 # TODO: Vulkan you implement in the last stage of development. First gl and gl without shaderc!
 
-kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render.bgfx)
+if ("${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render.sokol)
+else()
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.render.bgfx)
+endif()
 
 # NRI backend (task K11): the module exists when KOTEK_NRI=ON (cloned into
 # kotek/external/nri by cmake/windows/nri.cmake)

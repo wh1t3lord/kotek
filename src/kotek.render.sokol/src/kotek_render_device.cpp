@@ -10,6 +10,7 @@
 #endif
 
 #define KOTEK_DEF_RENDER_SOKOL_IMGUI_MAX_VERTICES 16384
+#define KOTEK_DEF_RENDER_SOKOL_D3D11_INFO_MESSAGE_BYTES 2048
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_RENDER
@@ -18,8 +19,8 @@ namespace sokol
 #if defined(KOTEK_USE_PLATFORM_WINDOWS)
 	ktkRenderDevice::ktkRenderDevice(void) :
 		m_width{-1}, m_height{-1}, m_initialized{false},
-		m_imgui_initialized{false}, m_p_d3d_device{}, m_p_d3d_context{},
-		m_p_dxgi_swapchain{}, m_p_render_target_view{},
+		m_imgui_initialized{false}, m_vsync_enabled{true}, m_p_d3d_device{},
+		m_p_d3d_context{}, m_p_dxgi_swapchain{}, m_p_render_target_view{},
 		m_p_depth_stencil_view{}, m_p_swapchain{}
 	{
 	}
@@ -34,6 +35,9 @@ namespace sokol
 		if (!p_main_manager || this->m_width <= 0 || this->m_height <= 0 ||
 			this->m_initialized)
 			return;
+
+		this->m_vsync_enabled =
+			p_main_manager->Get_EngineConfig()->Is_VSyncEnabled();
 
 		HWND output_window = nullptr;
 		auto* p_window_manager = p_main_manager->Get_WindowManager();
@@ -66,8 +70,12 @@ namespace sokol
 		IDXGISwapChain** pp_swapchain =
 			reinterpret_cast<IDXGISwapChain**>(&this->m_p_dxgi_swapchain);
 
+		UINT device_flags = 0;
+#if defined(KOTEK_DEBUG)
+		device_flags |= D3D11_CREATE_DEVICE_DEBUG;
+#endif
 		const HRESULT result = D3D11CreateDeviceAndSwapChain(nullptr,
-			D3D_DRIVER_TYPE_HARDWARE, nullptr, 0, &feature_level, 1,
+			D3D_DRIVER_TYPE_HARDWARE, nullptr, device_flags, &feature_level, 1,
 			D3D11_SDK_VERSION, &swapchain_desc, pp_swapchain, pp_device,
 			nullptr, pp_context);
 		const bool targets_created = SUCCEEDED(result) &&
@@ -79,6 +87,16 @@ namespace sokol
 			this->Shutdown();
 			return;
 		}
+
+		this->Ensure_SokolContext();
+		this->m_initialized = sg_isvalid();
+		KOTEK_ASSERT(this->m_initialized, "Sokol initialization failed");
+	}
+
+	void ktkRenderDevice::Ensure_SokolContext(void) noexcept
+	{
+		if (sg_isvalid() || !this->m_p_d3d_device || !this->m_p_d3d_context)
+			return;
 
 		sg_desc desc = {};
 		desc.buffer_pool_size = 64;
@@ -102,8 +120,18 @@ namespace sokol
 			&ktkRenderDevice::get_depth_stencil_view;
 		desc.context.d3d11.user_data = this;
 		sg_setup(&desc);
-		this->m_initialized = sg_isvalid();
-		KOTEK_ASSERT(this->m_initialized, "Sokol initialization failed");
+	}
+
+	void ktkRenderDevice::Release_SokolContext(void) noexcept
+	{
+		if (!sg_isvalid())
+			return;
+		this->Shutdown_Imgui();
+		this->Shutdown_Grid();
+		this->Shutdown_Model();
+		this->Shutdown_Csg();
+		this->Shutdown_Gizmo();
+		sg_shutdown();
 	}
 
 	bool ktkRenderDevice::create_native_targets(int width, int height) noexcept
@@ -163,9 +191,7 @@ namespace sokol
 
 	void ktkRenderDevice::Shutdown(void)
 	{
-		this->Shutdown_Imgui();
-		if (sg_isvalid())
-			sg_shutdown();
+		this->Release_SokolContext();
 		this->destroy_native_targets();
 		if (this->m_p_dxgi_swapchain)
 		{
@@ -241,6 +267,17 @@ namespace sokol
 		desc.image_pool_size = 64;
 		desc.ini_filename = p_ini_filename;
 		simgui_setup(&desc);
+
+		// Cache owner-side statistics while this module's UI context is current.
+		// Get_GpuStats may be called through another module later, where ImGui's
+		// module-local current-context pointer is not valid for this device.
+		int font_width = 0;
+		int font_height = 0;
+		unsigned char* p_font_pixels = nullptr;
+		ImGui::GetIO().Fonts->GetTexDataAsRGBA32(
+			&p_font_pixels, &font_width, &font_height);
+		this->m_imgui_texture_memory_used =
+			static_cast<KUN_KOTEK uint64_t>(font_width) * font_height * 4 + 256;
 		this->m_imgui_initialized = true;
 	}
 
@@ -266,11 +303,333 @@ namespace sokol
 		if (!this->m_imgui_initialized)
 			return;
 		simgui_shutdown();
+		this->m_imgui_texture_memory_used = 0;
 		this->m_imgui_initialized = false;
+	}
+
+	bool ktkRenderDevice::Initialize_Grid(const void* p_vertex_bytecode,
+		KUN_KOTEK uint32_t vertex_size, const void* p_fragment_bytecode,
+		KUN_KOTEK uint32_t fragment_size) noexcept
+	{
+		if (this->Is_Grid_Ready())
+			return true;
+		if (!this->m_initialized || !p_vertex_bytecode || !p_fragment_bytecode ||
+			vertex_size == 0 || fragment_size == 0)
+			return false;
+
+		sg_shader_desc shader_desc = {};
+		shader_desc.attrs[0].sem_name = "TEXCOORD";
+		shader_desc.attrs[0].sem_index = 0;
+		shader_desc.vs.bytecode.ptr = p_vertex_bytecode;
+		shader_desc.vs.bytecode.size = vertex_size;
+		shader_desc.fs.bytecode.ptr = p_fragment_bytecode;
+		shader_desc.fs.bytecode.size = fragment_size;
+		shader_desc.fs.uniform_blocks[0].size = sizeof(ktkRenderSokolGridParams);
+		shader_desc.fs.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_NATIVE;
+		shader_desc.fs.uniform_blocks[0].uniforms[0].name = "u_editorInvViewProj";
+		shader_desc.fs.uniform_blocks[0].uniforms[0].type = SG_UNIFORMTYPE_MAT4;
+		shader_desc.fs.uniform_blocks[0].uniforms[0].array_count = 1;
+		const char* p_vector_names[] = {"u_cameraPos", "u_editorGridRight",
+			"u_editorGridUp", "u_editorGridForward", "u_editorGridProjection"};
+		for (KUN_KOTEK uint32_t index = 0; index < 5; ++index)
+		{
+			shader_desc.fs.uniform_blocks[0].uniforms[index + 1].name =
+				p_vector_names[index];
+			shader_desc.fs.uniform_blocks[0].uniforms[index + 1].type =
+				SG_UNIFORMTYPE_FLOAT4;
+			shader_desc.fs.uniform_blocks[0].uniforms[index + 1].array_count = 1;
+		}
+		shader_desc.label = "zircon_grid_shader";
+		const sg_shader shader = sg_make_shader(&shader_desc);
+
+		sg_pipeline_desc pipeline_desc = {};
+		pipeline_desc.shader = shader;
+		pipeline_desc.layout.buffers[0].stride = sizeof(float);
+		pipeline_desc.layout.attrs[0].buffer_index = 0;
+		pipeline_desc.layout.attrs[0].offset = 0;
+		pipeline_desc.layout.attrs[0].format = SG_VERTEXFORMAT_FLOAT;
+		pipeline_desc.depth.compare = SG_COMPAREFUNC_LESS;
+		pipeline_desc.depth.write_enabled = false;
+		pipeline_desc.colors[0].blend.enabled = true;
+		pipeline_desc.colors[0].blend.src_factor_rgb = SG_BLENDFACTOR_SRC_ALPHA;
+		pipeline_desc.colors[0].blend.dst_factor_rgb =
+			SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+		pipeline_desc.colors[0].blend.src_factor_alpha = SG_BLENDFACTOR_SRC_ALPHA;
+		pipeline_desc.colors[0].blend.dst_factor_alpha =
+			SG_BLENDFACTOR_ONE_MINUS_SRC_ALPHA;
+		pipeline_desc.label = "zircon_grid_pipeline";
+		const sg_pipeline pipeline = sg_make_pipeline(&pipeline_desc);
+
+		const float dummy_vertex = 0.0f;
+		sg_buffer_desc buffer_desc = {};
+		buffer_desc.size = sizeof(dummy_vertex);
+		buffer_desc.data.ptr = &dummy_vertex;
+		buffer_desc.data.size = sizeof(dummy_vertex);
+		buffer_desc.label = "zircon_grid_dummy_vertex";
+		const sg_buffer vertex_buffer = sg_make_buffer(&buffer_desc);
+		if (shader.id == 0 || pipeline.id == 0 || vertex_buffer.id == 0)
+		{
+			if (vertex_buffer.id)
+				sg_destroy_buffer(vertex_buffer);
+			if (pipeline.id)
+				sg_destroy_pipeline(pipeline);
+			if (shader.id)
+				sg_destroy_shader(shader);
+			return false;
+		}
+		this->m_grid_shader_id = shader.id;
+		this->m_grid_pipeline_id = pipeline.id;
+		this->m_grid_vertex_buffer_id = vertex_buffer.id;
+		return true;
+	}
+
+	void ktkRenderDevice::Shutdown_Grid(void) noexcept
+	{
+		if (this->m_grid_vertex_buffer_id)
+		{
+			const sg_buffer buffer = {this->m_grid_vertex_buffer_id};
+			sg_destroy_buffer(buffer);
+			this->m_grid_vertex_buffer_id = 0;
+		}
+		if (this->m_grid_pipeline_id)
+		{
+			const sg_pipeline pipeline = {this->m_grid_pipeline_id};
+			sg_destroy_pipeline(pipeline);
+			this->m_grid_pipeline_id = 0;
+		}
+		if (this->m_grid_shader_id)
+		{
+			const sg_shader shader = {this->m_grid_shader_id};
+			sg_destroy_shader(shader);
+			this->m_grid_shader_id = 0;
+		}
+	}
+
+	bool ktkRenderDevice::Is_Grid_Ready(void) const noexcept
+	{
+		return this->m_grid_shader_id != 0 && this->m_grid_pipeline_id != 0;
+	}
+
+	void ktkRenderDevice::Draw_Grid(const ktkRenderSokolGridParams& params,
+		int x, int y, int width, int height) noexcept
+	{
+		if (!this->Is_Grid_Ready() || width <= 0 || height <= 0)
+			return;
+		sg_apply_viewport(x, y, width, height, true);
+		sg_apply_scissor_rect(x, y, width, height, true);
+		const sg_pipeline pipeline = {this->m_grid_pipeline_id};
+		sg_apply_pipeline(pipeline);
+		sg_bindings bindings = {};
+		bindings.vertex_buffers[0].id = this->m_grid_vertex_buffer_id;
+		sg_apply_bindings(&bindings);
+		const sg_range uniforms = {&params, sizeof(params)};
+		sg_apply_uniforms(SG_SHADERSTAGE_FS, 0, &uniforms);
+		sg_draw(0, 3, 1);
+		++this->m_grid_draw_count;
+	}
+
+	void ktkRenderDevice::Reset_Viewport(void) noexcept
+	{
+		sg_apply_viewport(0, 0, this->m_width, this->m_height, true);
+		sg_apply_scissor_rect(0, 0, this->m_width, this->m_height, true);
+	}
+
+	KUN_KOTEK uint32_t ktkRenderDevice::Get_Grid_DrawCount(void) const noexcept
+	{
+		return this->m_grid_draw_count;
+	}
+
+	bool ktkRenderDevice::Initialize_Model(const void* p_vertex_bytecode,
+		KUN_KOTEK uint32_t vertex_size, const void* p_fragment_bytecode,
+		KUN_KOTEK uint32_t fragment_size) noexcept
+	{
+		if (this->Is_Model_Ready())
+			return true;
+		if (!this->m_initialized || !p_vertex_bytecode || !p_fragment_bytecode ||
+			vertex_size == 0 || fragment_size == 0)
+			return false;
+
+		sg_shader_desc shader_desc = {};
+		// D3D11 stores the numeric suffix as SemanticIndex, not as part of
+		// SemanticName. "COLOR0" therefore cannot match the DXBC signature.
+		shader_desc.attrs[0].sem_name = "POSITION";
+		shader_desc.attrs[1].sem_name = "NORMAL";
+		shader_desc.attrs[2].sem_name = "COLOR";
+		shader_desc.vs.bytecode.ptr = p_vertex_bytecode;
+		shader_desc.vs.bytecode.size = vertex_size;
+		shader_desc.vs.uniform_blocks[0].size = sizeof(float) * 32;
+		shader_desc.vs.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_NATIVE;
+		shader_desc.vs.uniform_blocks[0].uniforms[0].name = "u_model";
+		shader_desc.vs.uniform_blocks[0].uniforms[0].type = SG_UNIFORMTYPE_MAT4;
+		shader_desc.vs.uniform_blocks[0].uniforms[0].array_count = 1;
+		shader_desc.vs.uniform_blocks[0].uniforms[1].name = "u_viewProj";
+		shader_desc.vs.uniform_blocks[0].uniforms[1].type = SG_UNIFORMTYPE_MAT4;
+		shader_desc.vs.uniform_blocks[0].uniforms[1].array_count = 1;
+		shader_desc.fs.bytecode.ptr = p_fragment_bytecode;
+		shader_desc.fs.bytecode.size = fragment_size;
+		shader_desc.fs.uniform_blocks[0].size = sizeof(float) * 16;
+		shader_desc.fs.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_NATIVE;
+		const char* p_light_names[] = {"u_lightDir", "u_lightColor", "u_ambient",
+			"u_cameraPos"};
+		for (KUN_KOTEK uint32_t index = 0; index < 4; ++index)
+		{
+			shader_desc.fs.uniform_blocks[0].uniforms[index].name = p_light_names[index];
+			shader_desc.fs.uniform_blocks[0].uniforms[index].type =
+				SG_UNIFORMTYPE_FLOAT4;
+			shader_desc.fs.uniform_blocks[0].uniforms[index].array_count = 1;
+		}
+		shader_desc.label = "zircon_model_shader";
+		const sg_shader shader = sg_make_shader(&shader_desc);
+
+		sg_pipeline_desc pipeline_desc = {};
+		pipeline_desc.shader = shader;
+		pipeline_desc.layout.buffers[0].stride = sizeof(ktkRenderSokolVertex);
+		pipeline_desc.layout.attrs[0].format = SG_VERTEXFORMAT_FLOAT3;
+		pipeline_desc.layout.attrs[0].offset = 0;
+		pipeline_desc.layout.attrs[1].format = SG_VERTEXFORMAT_FLOAT3;
+		pipeline_desc.layout.attrs[1].offset = sizeof(float) * 3;
+		pipeline_desc.layout.attrs[2].format = SG_VERTEXFORMAT_FLOAT4;
+		pipeline_desc.layout.attrs[2].offset = sizeof(float) * 6;
+		pipeline_desc.index_type = SG_INDEXTYPE_UINT16;
+		pipeline_desc.depth.compare = SG_COMPAREFUNC_LESS;
+		pipeline_desc.depth.write_enabled = true;
+		pipeline_desc.cull_mode = SG_CULLMODE_BACK;
+		pipeline_desc.label = "zircon_model_pipeline";
+		const sg_pipeline pipeline = sg_make_pipeline(&pipeline_desc);
+		if (sg_query_pipeline_state(pipeline) == SG_RESOURCESTATE_FAILED)
+			this->log_d3d11_messages();
+
+		const ktkRenderSokolVertex vertices[] = {
+			{{1,-1,-1},{1,0,0},{1,0,0,1}}, {{1,1,-1},{1,0,0},{1,0,0,1}},
+			{{1,1,1},{1,0,0},{1,0,0,1}}, {{1,-1,1},{1,0,0},{1,0,0,1}},
+			{{-1,-1,1},{-1,0,0},{1,0,0,0.6667f}}, {{-1,1,1},{-1,0,0},{1,0,0,0.6667f}},
+			{{-1,1,-1},{-1,0,0},{1,0,0,0.6667f}}, {{-1,-1,-1},{-1,0,0},{1,0,0,0.6667f}},
+			{{-1,1,-1},{0,1,0},{0,1,0,1}}, {{-1,1,1},{0,1,0},{0,1,0,1}},
+			{{1,1,1},{0,1,0},{0,1,0,1}}, {{1,1,-1},{0,1,0},{0,1,0,1}},
+			{{-1,-1,-1},{0,-1,0},{0,0.6667f,0,1}}, {{-1,-1,1},{0,-1,0},{0,0.6667f,0,1}},
+			{{1,-1,1},{0,-1,0},{0,0.6667f,0,1}}, {{1,-1,-1},{0,-1,0},{0,0.6667f,0,1}},
+			{{-1,-1,1},{0,0,1},{0,0,1,1}}, {{1,-1,1},{0,0,1},{0,0,1,1}},
+			{{1,1,1},{0,0,1},{0,0,1,1}}, {{-1,1,1},{0,0,1},{0,0,1,1}},
+			{{1,-1,-1},{0,0,-1},{0,0,0.6667f,1}}, {{-1,-1,-1},{0,0,-1},{0,0,0.6667f,1}},
+			{{-1,1,-1},{0,0,-1},{0,0,0.6667f,1}}, {{1,1,-1},{0,0,-1},{0,0,0.6667f,1}}
+		};
+		KUN_KOTEK uint16_t indices[36];
+		for (KUN_KOTEK uint16_t face = 0; face < 6; ++face)
+		{
+			const KUN_KOTEK uint16_t base = static_cast<KUN_KOTEK uint16_t>(face * 4);
+			const KUN_KOTEK uint16_t offset = static_cast<KUN_KOTEK uint16_t>(face * 6);
+			indices[offset] = base;
+			indices[offset + 1] = base + 1;
+			indices[offset + 2] = base + 2;
+			indices[offset + 3] = base;
+			indices[offset + 4] = base + 2;
+			indices[offset + 5] = base + 3;
+		}
+		sg_buffer_desc vertex_desc = {};
+		vertex_desc.size = sizeof(vertices);
+		vertex_desc.data.ptr = vertices;
+		vertex_desc.data.size = sizeof(vertices);
+		vertex_desc.label = "zircon_model_cube_vertices";
+		const sg_buffer vertex_buffer = sg_make_buffer(&vertex_desc);
+		sg_buffer_desc index_desc = {};
+		index_desc.type = SG_BUFFERTYPE_INDEXBUFFER;
+		index_desc.size = sizeof(indices);
+		index_desc.data.ptr = indices;
+		index_desc.data.size = sizeof(indices);
+		index_desc.label = "zircon_model_cube_indices";
+		const sg_buffer index_buffer = sg_make_buffer(&index_desc);
+		const bool resources_valid =
+			sg_query_shader_state(shader) == SG_RESOURCESTATE_VALID &&
+			sg_query_pipeline_state(pipeline) == SG_RESOURCESTATE_VALID &&
+			sg_query_buffer_state(vertex_buffer) == SG_RESOURCESTATE_VALID &&
+			sg_query_buffer_state(index_buffer) == SG_RESOURCESTATE_VALID;
+		if (!resources_valid)
+		{
+			this->log_d3d11_messages();
+			if (index_buffer.id) sg_destroy_buffer(index_buffer);
+			if (vertex_buffer.id) sg_destroy_buffer(vertex_buffer);
+			if (pipeline.id) sg_destroy_pipeline(pipeline);
+			if (shader.id) sg_destroy_shader(shader);
+			return false;
+		}
+		this->m_model_shader_id = shader.id;
+		this->m_model_pipeline_id = pipeline.id;
+		this->m_model_vertex_buffer_id = vertex_buffer.id;
+		this->m_model_index_buffer_id = index_buffer.id;
+		return true;
+	}
+
+	void ktkRenderDevice::Shutdown_Model(void) noexcept
+	{
+		if (this->m_model_index_buffer_id)
+		{
+			const sg_buffer buffer = {this->m_model_index_buffer_id};
+			sg_destroy_buffer(buffer);
+			this->m_model_index_buffer_id = 0;
+		}
+		if (this->m_model_vertex_buffer_id)
+		{
+			const sg_buffer buffer = {this->m_model_vertex_buffer_id};
+			sg_destroy_buffer(buffer);
+			this->m_model_vertex_buffer_id = 0;
+		}
+		if (this->m_model_pipeline_id)
+		{
+			const sg_pipeline pipeline = {this->m_model_pipeline_id};
+			sg_destroy_pipeline(pipeline);
+			this->m_model_pipeline_id = 0;
+		}
+		if (this->m_model_shader_id)
+		{
+			const sg_shader shader = {this->m_model_shader_id};
+			sg_destroy_shader(shader);
+			this->m_model_shader_id = 0;
+		}
+	}
+
+	bool ktkRenderDevice::Is_Model_Ready(void) const noexcept
+	{
+		return this->m_model_shader_id != 0 && this->m_model_pipeline_id != 0 &&
+			this->m_model_vertex_buffer_id != 0 && this->m_model_index_buffer_id != 0;
+	}
+
+	void ktkRenderDevice::Draw_Model(const ktkRenderSokolModelParams& params,
+		int x, int y, int width, int height) noexcept
+	{
+		if (!this->Is_Model_Ready() || width <= 0 || height <= 0)
+			return;
+		sg_apply_viewport(x, y, width, height, true);
+		sg_apply_scissor_rect(x, y, width, height, true);
+		const sg_pipeline pipeline = {this->m_model_pipeline_id};
+		sg_apply_pipeline(pipeline);
+		sg_bindings bindings = {};
+		bindings.vertex_buffers[0].id = this->m_model_vertex_buffer_id;
+		bindings.index_buffer.id = this->m_model_index_buffer_id;
+		sg_apply_bindings(&bindings);
+		const sg_range vertex_uniforms = {&params.m_model, sizeof(float) * 32};
+		sg_apply_uniforms(SG_SHADERSTAGE_VS, 0, &vertex_uniforms);
+		const sg_range fragment_uniforms = {&params.m_light_direction, sizeof(float) * 16};
+		sg_apply_uniforms(SG_SHADERSTAGE_FS, 0, &fragment_uniforms);
+		sg_draw(0, 36, 1);
+		++this->m_model_draw_count;
+		++this->m_model_draw_count_this_frame;
+	}
+
+	KUN_KOTEK uint32_t ktkRenderDevice::Get_Model_DrawCount(void) const noexcept
+	{
+		return this->m_model_draw_count;
+	}
+
+	KUN_KOTEK uint32_t ktkRenderDevice::Get_Model_DrawCountThisFrame(void) const noexcept
+	{
+		return this->m_model_draw_count_this_frame;
 	}
 
 	void ktkRenderDevice::Begin_DefaultPass(void) noexcept
 	{
+		this->m_model_draw_count_this_frame = 0;
+		this->m_csg.m_draw_count_this_frame = 0;
+		this->m_gizmo.m_draw_count_this_frame = 0;
 		sg_pass_action action = {};
 		action.colors[0].load_action = SG_LOADACTION_CLEAR;
 		action.colors[0].store_action = SG_STOREACTION_STORE;
@@ -293,7 +652,42 @@ namespace sokol
 	void ktkRenderDevice::Present(void) noexcept
 	{
 		if (this->m_p_dxgi_swapchain)
-			static_cast<IDXGISwapChain*>(this->m_p_dxgi_swapchain)->Present(1, 0);
+		{
+			static_cast<IDXGISwapChain*>(this->m_p_dxgi_swapchain)
+				->Present(this->m_vsync_enabled ? 1u : 0u, 0);
+		}
+	}
+
+	void ktkRenderDevice::log_d3d11_messages(void) noexcept
+	{
+		ID3D11InfoQueue* p_queue = nullptr;
+		auto* p_device = static_cast<ID3D11Device*>(this->m_p_d3d_device);
+		if (!p_device)
+			return;
+		const HRESULT hr = p_device->QueryInterface(__uuidof(ID3D11InfoQueue),
+			reinterpret_cast<void**>(&p_queue));
+		if (FAILED(hr) || !p_queue)
+			return;
+		union d3d11_info_message_storage_t
+		{
+			D3D11_MESSAGE m_message;
+			KUN_KOTEK uint8_t
+				m_bytes[KOTEK_DEF_RENDER_SOKOL_D3D11_INFO_MESSAGE_BYTES];
+		};
+		const UINT64 count = p_queue->GetNumStoredMessages();
+		for (UINT64 index = 0; index < count; ++index)
+		{
+			// GetMessage needs room for D3D11_MESSAGE AND its description;
+			// sizeof(D3D11_MESSAGE) alone makes every retrieval fail. A union
+			// supplies alignment without alignas (unsupported by native v120).
+			d3d11_info_message_storage_t storage = {};
+			SIZE_T size = sizeof(storage);
+			D3D11_MESSAGE* p_message = &storage.m_message;
+			if (SUCCEEDED(p_queue->GetMessage(index, p_message, &size)))
+				KOTEK_MESSAGE_ERROR("[d3d11]: {}", p_message->pDescription);
+		}
+		p_queue->ClearStoredMessages();
+		p_queue->Release();
 	}
 
 	const void* ktkRenderDevice::get_render_target_view(void* p_user_data)
@@ -353,6 +747,31 @@ namespace sokol
 	void ktkRenderDevice::Begin_DefaultPass(void) noexcept {}
 	void ktkRenderDevice::End_DefaultPass(void) noexcept {}
 	void ktkRenderDevice::Present(void) noexcept {}
+	bool ktkRenderDevice::Initialize_Grid(const void*, KUN_KOTEK uint32_t,
+		const void*, KUN_KOTEK uint32_t) noexcept { return false; }
+	void ktkRenderDevice::Shutdown_Grid(void) noexcept {}
+	bool ktkRenderDevice::Is_Grid_Ready(void) const noexcept { return false; }
+	void ktkRenderDevice::Draw_Grid(const ktkRenderSokolGridParams&,
+		int, int, int, int) noexcept {}
+	void ktkRenderDevice::Reset_Viewport(void) noexcept {}
+	KUN_KOTEK uint32_t ktkRenderDevice::Get_Grid_DrawCount(void) const noexcept
+	{
+		return 0;
+	}
+	bool ktkRenderDevice::Initialize_Model(const void*, KUN_KOTEK uint32_t,
+		const void*, KUN_KOTEK uint32_t) noexcept { return false; }
+	void ktkRenderDevice::Shutdown_Model(void) noexcept {}
+	bool ktkRenderDevice::Is_Model_Ready(void) const noexcept { return false; }
+	void ktkRenderDevice::Draw_Model(const ktkRenderSokolModelParams&,
+		int, int, int, int) noexcept {}
+	KUN_KOTEK uint32_t ktkRenderDevice::Get_Model_DrawCount(void) const noexcept
+	{
+		return 0;
+	}
+	KUN_KOTEK uint32_t ktkRenderDevice::Get_Model_DrawCountThisFrame(void) const noexcept
+	{
+		return 0;
+	}
 	void ktkRenderDevice::Resize_Backbuffer(int width, int height) noexcept
 	{
 		this->m_width = width;
@@ -386,14 +805,53 @@ namespace sokol
 				KOTEK_DEF_RENDER_SOKOL_IMGUI_MAX_VERTICES * sizeof(ImDrawVert);
 			out_stats.m_transient_index_memory_used =
 				KOTEK_DEF_RENDER_SOKOL_IMGUI_MAX_VERTICES * 3 * sizeof(ImDrawIdx);
-
-			int font_width = 0;
-			int font_height = 0;
-			unsigned char* p_font_pixels = nullptr;
-			ImGui::GetIO().Fonts->GetTexDataAsRGBA32(
-				&p_font_pixels, &font_width, &font_height);
-			out_stats.m_texture_memory_used =
-				static_cast<KUN_KOTEK uint64_t>(font_width * font_height * 4) + 256;
+			out_stats.m_texture_memory_used = this->m_imgui_texture_memory_used;
+		}
+		if (this->Is_Grid_Ready())
+		{
+			++out_stats.m_program_count;
+			++out_stats.m_shader_count;
+			++out_stats.m_uniform_count;
+			++out_stats.m_vertex_buffer_count;
+			out_stats.m_transient_vertex_memory_used += sizeof(float);
+		}
+		if (this->Is_Model_Ready())
+		{
+			++out_stats.m_program_count;
+			++out_stats.m_shader_count;
+			++out_stats.m_uniform_count;
+			++out_stats.m_vertex_buffer_count;
+			++out_stats.m_index_buffer_count;
+			out_stats.m_transient_vertex_memory_used +=
+				24 * sizeof(ktkRenderSokolVertex) + 36 * sizeof(KUN_KOTEK uint16_t);
+		}
+		if (this->Is_Csg_Ready())
+		{
+			out_stats.m_program_count += 2;
+			out_stats.m_shader_count += 2;
+			out_stats.m_uniform_count += 4;
+			++out_stats.m_vertex_buffer_count;
+			++out_stats.m_dynamic_vertex_buffer_count;
+			out_stats.m_dynamic_index_buffer_count += 2;
+			out_stats.m_transient_vertex_memory_used +=
+				this->m_csg.m_vertex_capacity * sizeof(ktkRenderSokolPackedVertex);
+			out_stats.m_transient_index_memory_used +=
+				(this->m_csg.m_index_capacity + this->m_csg.m_line_index_capacity) *
+				sizeof(KUN_KOTEK uint32_t);
+		}
+		if (this->Is_Gizmo_Ready())
+		{
+			++out_stats.m_program_count;
+			++out_stats.m_shader_count;
+			out_stats.m_uniform_count += 2;
+			++out_stats.m_vertex_buffer_count;
+			++out_stats.m_index_buffer_count;
+			const sg_buffer vertex_buffer = {this->m_gizmo.m_vertex_buffer_id};
+			const sg_buffer index_buffer = {this->m_gizmo.m_index_buffer_id};
+			out_stats.m_transient_vertex_memory_used +=
+				sg_query_buffer_desc(vertex_buffer).size;
+			out_stats.m_transient_index_memory_used +=
+				sg_query_buffer_desc(index_buffer).size;
 		}
 		return true;
 #else

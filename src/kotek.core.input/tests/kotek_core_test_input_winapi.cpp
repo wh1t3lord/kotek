@@ -1,6 +1,6 @@
 #include <kotek.core.defines.static.tests/include/kotek_core_defines_static_tests.h>
 #include "../include/kotek_input.h"
-#include <gtest/gtest.h>
+#include <kotek.core.testing/include/kotek_core_testing.h>
 
 /// \file kotek_core_test_input_winapi.cpp
 /// \~english functional proofs of the WINAPI input backend (task K17
@@ -13,7 +13,7 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 namespace
 {
@@ -177,7 +177,7 @@ TEST(InputWinApi, MouseButtonRegisters)
 	#endif
 #endif
 
-// link anchor (always defined, external linkage on purpose): gtest TUs in a
+// link anchor (always defined, external linkage on purpose): ktk_test TUs in a
 // static lib are unreferenced archive members, so the linker drops their obj
 // and the tests never register — RegisterAllTests in main_core_dll.cpp
 // references every registrar, which pulls this TU's obj out of the archive

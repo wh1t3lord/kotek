@@ -2,13 +2,13 @@
 
 #include <kotek.core.defines.static.tests/include/kotek_core_defines_static_tests.h>
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 	#include <kotek.core.main_manager/include/kotek_main_manager.h>
 	#include <kotek.core.main_manager/include/kotek_plugin_override.h>
 	#include <kotek.core.main_manager/include/kotek_plugin_invoke.h>
 
-	#include <gtest/gtest.h>
+	#include <kotek.core.testing/include/kotek_core_testing.h>
 
 	#include <filesystem>
 	#include <fstream>
@@ -27,7 +27,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 // functional proofs of the plugin override system (task K21):
 //  - registry: name-convention registration found, json registration found,
@@ -373,7 +373,7 @@ TEST_F(KotekPluginOverride, FlagWritersProduceExpectedFiles)
 
 #endif
 
-// link anchor (always defined, external linkage on purpose): gtest TUs in a
+// link anchor (always defined, external linkage on purpose): ktk_test TUs in a
 // static lib are unreferenced archive members, so the linker drops their obj
 // and the tests never register — /INCREMENTAL then preserves that state
 // forever (the legacy suites in this module only survive from historic

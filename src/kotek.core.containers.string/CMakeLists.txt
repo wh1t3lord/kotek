@@ -10,10 +10,18 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 			if ("${KOTEK_STD_LIBRARY_STATIC_CONTAINERS}" STREQUAL "ON")
 				find_package(etl CONFIG REQUIRED)
 			endif()
-			find_package(utf8cpp CONFIG REQUIRED)
+			# utf8cpp is header-only and byte-compatible with every MSVC toolset.
+			# Prefer the existing generic include tree when the v141 package config
+			# is intentionally absent from the slim legacy dependency set.
+			message(STATUS "[${PROJECT_NAME}] utf8cpp fallback root: ${CMAKE_CURRENT_LIST_DIR}")
+			if (EXISTS "${CMAKE_CURRENT_LIST_DIR}/../../vcpkg/installed/x64-windows-static/include/utf8cpp/utf8.h")
+				set(UTF8CPP_INCLUDE_DIR "${CMAKE_CURRENT_LIST_DIR}/../../vcpkg/installed/x64-windows-static/include")
+			else()
+				find_package(utf8cpp CONFIG REQUIRED)
+			endif()
 
 			if ("${KOTEK_TESTS}" STREQUAL "ON")
-				find_package(GTest CONFIG REQUIRED)
+				# K26: kotek.core.testing replaces the external package
 			endif()
 		elseif("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 			if ("${KOTEK_STD_LIBRARY_STATIC_CONTAINERS}" STREQUAL "ON")
@@ -34,7 +42,7 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 			endif()
 
 			if ("${KOTEK_TESTS}" STREQUAL "ON")
-				find_package(GTest CONFIG REQUIRED)
+				# K26: kotek.core.testing replaces the external package
 			endif()
 		else()
 			if ("${KOTEK_STD_LIBRARY_STATIC_CONTAINERS}" STREQUAL "ON")
@@ -43,7 +51,7 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 			kotek_find_package(utf8cpp CONFIG REQUIRED)
 
 			if ("${KOTEK_TESTS}" STREQUAL "ON")
-				kotek_find_package(GTest REQUIRED)
+				# K26: kotek.core.testing replaces the external package
 			endif()
 		endif()
 endif()
@@ -57,6 +65,9 @@ kotek_add_library(${PROJECT_NAME} INIT InitializeModule_Core_Containers_String S
 	"src/main_core_containers_string_dll.cpp"
 	"src/kotek_std_alias_string.cpp")
 
+if (UTF8CPP_INCLUDE_DIR)
+	target_include_directories(${PROJECT_NAME} PUBLIC "${UTF8CPP_INCLUDE_DIR}")
+endif()
 set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core/containers")
 if(MSVC)
     target_compile_options(${PROJECT_NAME} PUBLIC "/Zc:__cplusplus")
@@ -84,12 +95,14 @@ if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 
 	if ("${KOTEK_TESTS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-		GTest::gtest 
-		GTest::gmock
+		kotek.core.testing 
+		
 		)
 	endif()
 else()
-	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC utf8::cpp utf8cpp::utf8cpp)
+	if (NOT UTF8CPP_INCLUDE_DIR)
+		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC utf8::cpp utf8cpp::utf8cpp)
+	endif()
 
 	if ("${KOTEK_STD_LIBRARY_STATIC_CONTAINERS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC etl::etl)
@@ -97,8 +110,8 @@ else()
 
 	if ("${KOTEK_TESTS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-		GTest::gtest 
-		GTest::gmock
+		kotek.core.testing 
+		
 		)
 	endif()
 endif()

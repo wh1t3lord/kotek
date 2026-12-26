@@ -5,11 +5,9 @@
 #include "../include/kotek_window_splash.h"
 #include <kotek.render/include/kotek_render.h>
 
-#ifdef KOTEK_DEBUG
-	#if defined(KOTEK_USE_LEGACY_TEST_HARNESS)
-		#define KOTEK_LEGACY_TEST_SENTINELS
-	#endif
-	#include <gtest/gtest.h>
+#if defined(KOTEK_TESTS) || defined(KOTEK_USE_TESTS_RUNTIME)
+	#define KOTEK_TEST_SENTINELS
+	#include <kotek.core.testing/include/kotek_core_testing.h>
 #endif
 
 #ifdef KOTEK_USE_DEVELOPMENT_TYPE_SHARED
@@ -634,55 +632,19 @@ KOTEK_BEGIN_NAMESPACE_ENGINE
 
 			p_main_manager->Set_Splash(p_window_splash);
 
-			kun_kotek kun_ktk kun_mt thread thread_splash(
-				[p_main_manager]()
-				{
-					if (p_main_manager)
-					{
-						kun_kotek kun_core ktkIWindowSplash*
-							p_window =
-								p_main_manager->Get_Splash();
+			// Window creation and every subsequent update belong to the main
+			// thread. The old detached splash thread raced the main thread in
+			// glfwSetWindowTitle and could free the same title twice.
+			float max_progress = 150.0f;
+			p_window_splash->Create(-1, -1, nullptr, &max_progress);
+			p_window_splash->Update();
 
-						if (p_window)
-						{
-							if (!p_window->Is_Initialized())
-							{
-								float max_progress = 150.0f;
-								p_window->Create(
-									-1,
-									-1,
-									nullptr,
-									&max_progress
-								);
-							}
-
-							p_window->Update();
-						}
-					}
-				}
-			);
-			thread_splash.detach();
-
-			// the splash runs on its own thread; wait for it with a bound —
-			// if it fails to come up (no display, headless, init failure)
-			// continue without it instead of spinning forever
+			if (p_window_splash->Is_Initialized() == false ||
+				p_window_splash->Is_Show() == false)
 			{
-				kun_ktk uint32_t splash_wait_iterations{};
-
-				while ((p_window_splash->Is_Initialized() == false ||
-					       p_window_splash->Is_Show() == false) &&
-				       splash_wait_iterations < 100000000)
-				{
-					++splash_wait_iterations;
-				}
-
-				if (p_window_splash->Is_Initialized() == false ||
-					p_window_splash->Is_Show() == false)
-				{
-					KOTEK_MESSAGE_WARNING(
-						"splash window failed to initialize/show, "
-						"continuing without it (headless run?)");
-				}
+				KOTEK_MESSAGE_WARNING(
+					"splash window failed to initialize/show, "
+					"continuing without it (headless run?)");
 			}
 		}
 
@@ -693,6 +655,27 @@ KOTEK_BEGIN_NAMESPACE_ENGINE
 		}
 
 		KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core, p_main_manager);
+
+		// Help and plugin-codegen flags are successful terminal actions. Core is
+		// fully initialized at this point, so tear down exactly that scope and
+		// return before game/UI/render ownership begins. entry_point skips the
+		// frame loop and the second shutdown when InitializeEngine returns false.
+		const auto* p_config = p_main_manager->Get_EngineConfig();
+		const bool is_terminal_startup_action = p_config &&
+			(p_config->Is_HelpRequested() ||
+				p_config->Is_PluginsTemplateRequested() ||
+				p_config->Is_PluginsModulesRequested());
+		if (is_terminal_startup_action)
+		{
+			KOTEK_INVOKE_MODULE(
+				SHUTDOWN, CORE, ShutdownModule_Core, p_main_manager);
+			if (p_main_manager->Get_Splash())
+			{
+				delete p_main_manager->Get_Splash();
+				p_main_manager->Set_Splash(nullptr);
+			}
+			return false;
+		}
 
 		// TODO: must gurantee that write/read operations are
 		// not in InitializeStage, InitializeStage only
@@ -722,23 +705,23 @@ KOTEK_BEGIN_NAMESPACE_ENGINE
 
 		Engine::ValidateMainManager(p_main_manager);
 
-#ifdef KOTEK_DEBUG
+#ifdef KOTEK_USE_TESTS_RUNTIME
 	#ifdef KOTEK_USE_TESTS_RUNTIME
 		KOTEK_MESSAGE("[UNIT TESTING]");
 		int argc =
 			p_main_manager->Get_EngineConfig()->GetARGC();
 	#if !defined(KOTEK_USE_LEGACY_TEST_HARNESS)
-		testing::FLAGS_gtest_catch_exceptions = true;
+		testing::FLAGS_ktk_test_catch_exceptions = true;
 	#ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
-		testing::FLAGS_gtest_break_on_failure = false;
-		testing::FLAGS_gtest_throw_on_failure = false;
+		testing::FLAGS_ktk_test_break_on_failure = false;
+		testing::FLAGS_ktk_test_throw_on_failure = false;
 	#else
-		testing::FLAGS_gtest_break_on_failure = true;
-		testing::FLAGS_gtest_throw_on_failure = true;
+		testing::FLAGS_ktk_test_break_on_failure = true;
+		testing::FLAGS_ktk_test_throw_on_failure = true;
 	#endif
-		testing::FLAGS_gtest_print_time = true;
+		testing::FLAGS_ktk_test_print_time = true;
 	#endif
-		testing::InitGoogleTest(
+		testing::InitKotekTesting(
 			&argc, p_main_manager->Get_EngineConfig()->GetARGV()
 		);
 
@@ -747,8 +730,8 @@ KOTEK_BEGIN_NAMESPACE_ENGINE
 		// Both registries share one static executable. The zircon runner has
 		// already run its suites; run only framework suites here. An explicit
 		// user filter is preserved.
-		if (testing::GTEST_FLAG(filter) == "Zircon_*")
-			testing::GTEST_FLAG(filter) = "-Zircon_*";
+		if (testing::KTK_TEST_FLAG(filter) == "Zircon_*")
+			testing::KTK_TEST_FLAG(filter) = "-Zircon_*";
 	#endif
 		auto status = RUN_ALL_TESTS();
 		KOTEK_ASSERT(status == 0, "unit tests failed!");

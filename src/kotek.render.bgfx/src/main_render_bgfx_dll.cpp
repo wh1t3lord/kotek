@@ -29,26 +29,10 @@ bool InitializeModule_Render_BGFX(kun_core ktkMainManager* p_main_manager)
 		p_main_manager->Get_Splash()->Set_Progress(-1.0f);
 	}
 
-	// todo: wut, too expensive better to use task manager...
-	kun_kotek kun_ktk kun_mt thread close_splash(
-		[p_main_manager]()
-		{
-			kun_kotek kun_ktk kun_mt this_thread::sleep_for(
-				kun_kotek kun_ktk chrono::milliseconds(700));
-
-			if (p_main_manager)
-			{
-				kun_kotek kun_core ktkIWindowSplash* p_window =
-					p_main_manager->Get_Splash();
-
-				if (p_window)
-				{
-					p_window->Hide();
-				}
-			}
-		});
-
-	close_splash.detach();
+	// Do not detach a splash thread: a fast FullStatic shutdown can finish before
+	// its 700 ms sleep, leaking the std::thread state and racing splash deletion.
+	if (p_main_manager->Get_Splash())
+		p_main_manager->Get_Splash()->Hide();
 
 	auto* p_active_window =
 		p_main_manager->Get_WindowManager()->Get_ActiveWindow();
@@ -58,7 +42,7 @@ bool InitializeModule_Render_BGFX(kun_core ktkMainManager* p_main_manager)
 
 	// task K23 window-mode flags, applied right after creation:
 	// --headless hides the window (rendering and logic keep running),
-	// --fullscreen switches it to the primary monitor
+	// --fullscreen switches it to the configured monitor
 	if (p_engine_config->Is_Headless())
 	{
 		p_active_window->HideWindow();

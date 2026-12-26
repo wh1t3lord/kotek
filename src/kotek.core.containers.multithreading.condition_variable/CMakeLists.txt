@@ -15,7 +15,8 @@ set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core/containe
 # exceed MAX_PATH when the build directory also has a descriptive name. A final
 # Directory.Build.targets import overrides CMake's per-configuration IntDir;
 # VS_GLOBAL_IntDir alone is emitted too early and does not override it.
-if (MSVC)
+if (MSVC AND NOT KOTEK_WINDOWS_XP AND
+	(NOT DEFINED ZIRCON_OUTPUT_PRESETS_ENABLE OR NOT ZIRCON_OUTPUT_PRESETS_ENABLE))
 	file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/Directory.Build.targets" CONTENT [=[
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <PropertyGroup Condition="'$(MSBuildProjectName)' == 'kotek.core.containers.multithreading.condition_variable'">

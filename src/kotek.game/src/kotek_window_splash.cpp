@@ -13,7 +13,6 @@ KOTEK_BEGIN_NAMESPACE_CORE
 
 	#pragma comment(lib, "comctl32.lib")
 	#pragma comment(lib, "UxTheme.lib")
-	#pragma comment(lib, "Shcore.lib")
 
 struct ktkPrivateImpl
 {
@@ -328,29 +327,18 @@ void ktkWindowSplash::Update() noexcept
 
 	MSG msg;
 
-	while (true)
+	// Main-thread splash creation performs one non-blocking poll. Progress and
+	// text updates use UpdateWindow/SendMessage directly, so an infinite message
+	// loop here would deadlock engine initialization.
+	if (PeekMessage(&msg, NULL, NULL, NULL, PM_REMOVE))
 	{
-		if (PeekMessage(&msg, NULL, NULL, NULL, PM_REMOVE))
-		{
-			TranslateMessage(&msg);
-			DispatchMessageA(&msg);
-		}
+		TranslateMessage(&msg);
+		DispatchMessageA(&msg);
+	}
 
-		if (p_impl)
-		{
-			if (!p_impl->m_is_show)
-			{
-				if (IsWindowVisible(p_impl->m_p_hwnd))
-				{
-					p_impl->m_is_show = true;
-				}
-			}
-
-			if (p_impl->m_is_shutdown)
-			{
-				break;
-			}
-		}
+	if (p_impl && !p_impl->m_is_show && IsWindowVisible(p_impl->m_p_hwnd))
+	{
+		p_impl->m_is_show = true;
 	}
 #elif defined(KOTEK_USE_PLATFORM_LINUX)
 	ktkPrivateImpl* p_impl =
@@ -480,28 +468,47 @@ void ktkWindowSplash::Create_Windows(int width, int height)
 		return;
 	}
 
+	HMODULE p_user32 = GetModuleHandleA("user32");
+
+	// Resolve DPI APIs dynamically: their imports are unavailable on older
+	// systems, including Windows XP, even when the runtime branch is not taken.
 	// Windows 10 1703 or Greater
 	if (osInfo.dwMajorVersion >= 10 && osInfo.dwBuildNumber >= 15063)
 	{
-#if defined(KOTEK_USE_LEGACY_COMPILER)
-		// The v120 SDK predates DPI_AWARENESS_CONTEXT; retain the Vista API.
-		SetProcessDPIAware();
-#else
-		SetProcessDpiAwarenessContext(
-			DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-#endif
+		typedef BOOL(WINAPI * SetProcessDpiAwarenessContext_FUNC)(HANDLE);
+		SetProcessDpiAwarenessContext_FUNC p_set_dpi_awareness_context = NULL;
+		if (p_user32)
+			*(FARPROC*)&p_set_dpi_awareness_context =
+				GetProcAddress(p_user32, "SetProcessDpiAwarenessContext");
+		if (p_set_dpi_awareness_context)
+			p_set_dpi_awareness_context(reinterpret_cast<HANDLE>(-4));
 	}
 	// Windows 8.1 or Greater
 	else if (osInfo.dwMajorVersion >= 6 && osInfo.dwBuildNumber >= 9600 &&
 		osInfo.dwBuildNumber <= 14393)
 	{
-		SetProcessDpiAwareness(PROCESS_PER_MONITOR_DPI_AWARE);
+		typedef HRESULT(WINAPI * SetProcessDpiAwareness_FUNC)(int);
+		HMODULE p_shcore = LoadLibraryA("shcore.dll");
+		SetProcessDpiAwareness_FUNC p_set_dpi_awareness = NULL;
+		if (p_shcore)
+			*(FARPROC*)&p_set_dpi_awareness =
+				GetProcAddress(p_shcore, "SetProcessDpiAwareness");
+		if (p_set_dpi_awareness)
+			p_set_dpi_awareness(2); // PROCESS_PER_MONITOR_DPI_AWARE
+		if (p_shcore)
+			FreeLibrary(p_shcore);
 	}
 	// Windows Vista or Greater
 	else if (osInfo.dwMajorVersion >= 6 && osInfo.dwBuildNumber >= 6000 &&
 		osInfo.dwBuildNumber <= 9200)
 	{
-		SetProcessDPIAware();
+		typedef BOOL(WINAPI * SetProcessDPIAware_FUNC)(void);
+		SetProcessDPIAware_FUNC p_set_dpi_aware = NULL;
+		if (p_user32)
+			*(FARPROC*)&p_set_dpi_aware =
+				GetProcAddress(p_user32, "SetProcessDPIAware");
+		if (p_set_dpi_aware)
+			p_set_dpi_aware();
 	}
 
 	const char p_class_name[] = "Splash window";

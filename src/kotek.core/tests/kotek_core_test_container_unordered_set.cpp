@@ -1,15 +1,15 @@
 #include "../include/kotek_core.h"
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
-		#include <gtest/gtest.h>
+	#ifdef KOTEK_USE_TESTS
+		#include <kotek.core.testing/include/kotek_core_testing.h>
 	#endif
 #endif
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 // Test configurations (alias shapes follow the HYB-fix refactor
 // 2026-08-01: hybrid_unordered_set<Type, N> reallocates,
@@ -588,13 +588,13 @@ TEST(Containers,
 	EXPECT_GT(hybrid_set.load_factor(), 0.0f);
 }
 
-#endif // KOTEK_USE_TESTS && KOTEK_DEBUG
+#endif // KOTEK_USE_TESTS
 
 void RegisterTests_Container_Unordered_Set_Core(void)
 {
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
-		// Test registration handled by gtest
+	#ifdef KOTEK_USE_TESTS
+		// Test registration handled by ktk_test
 	#endif
 #endif
 }

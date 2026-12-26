@@ -20,7 +20,7 @@ bool InitializeModule_Core_Window_WIN32(ktkMainManager* p_manager)
 		ktkIWindowManager* p_manager_window = p_manager->Get_WindowManager();
 		if (p_manager_window)
 		{
-			p_manager_window->Set_ActiveWindow(new ktkWindowWin32());
+			p_manager_window->Set_ActiveWindow(new ktkWindowWin32(p_manager));
 		}
 	}
 #endif

@@ -24,23 +24,11 @@ bool InitializeModule_Core_Engine_Config(
 	p_instance->SetARGC(p_manager->Get_ARGC());
 	p_instance->SetARGV(p_manager->Get_ARGV());
 
-	// --kotek_help (task K23): terminal action — print every supported flag
-	// and exit cleanly before any other engine work happens (same pattern
-	// as the K21 plugin codegen flags; CLI mode disables the unsound multi-CRT
-	// exit leak dump first, native debugging keeps the CRT configuration)
+	// --kotek_help (task K23): print now, then let InitializeEngine perform an
+	// orderly core-only shutdown. exit(0) here leaked the config, main manager
+	// and splash and was correctly rejected by the native memory tracker.
 	if (p_instance->Is_HelpRequested())
-	{
-#if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
-#ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
-		_CrtSetDbgFlag(
-			_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
-			~_CRTDBG_LEAK_CHECK_DF
-		);
-#endif
-#endif
 		ktkPrintCommandLineHelp();
-		exit(0);
-	}
 
 	// --render_nri_dx12 (task K11, NRI phase 1): Parse_CommandLine already
 	// mapped the flag onto the DirectX feature slot + kDirectX_Latest
@@ -362,13 +350,9 @@ bool ShutdownModule_Core_Engine_Config(ktkMainManager* p_manager
 
 	p_instance->Shutdown();
 
-	// NOTE: intentionally leaked. The config lives for the whole process
-	// and is deleted two calls before exit anyway; destroying it walks
-	// cross-module std::string/container members whose blocks were
-	// allocated by another module's CRT and the debug-heap unlink storms
-	// (millions of __acrt_first_block asserts, hangs the shutdown). The
-	// real fix is the shared allocator (K9), until then the OS reclaims
-	// it at process exit.
+	// One process-heap policy makes cross-module member destruction safe;
+	// shutdown no longer needs to leak the configuration object.
+	delete p_instance;
 	return true;
 }
 

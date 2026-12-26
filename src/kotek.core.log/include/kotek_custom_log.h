@@ -3,11 +3,11 @@
 /// \file kotek_custom_log.h
 /// \~english kotek's own no-dependency logging backend (task K17/K4
 /// logging-CUSTOM): the narrow surface every logging macro in the engine
-/// consumes — info/warn/error/trace of a pre-formatted c-string, exactly
-/// matching the spdlog::logger method names so the macro bodies are
-/// backend-identical. One instance is the "all" logger (file + console),
-/// the other is the "tracer" (debug output window + console). No
-/// third-party anything: an OS file handle, C stdio for the console, the
+/// consumes — info/debug/warn/error/trace of a pre-formatted c-string,
+/// exactly matching the spdlog::logger method names so the macro bodies are
+/// backend-identical. The historical "all" and "tracer" names share one
+/// instance and the configured file/console/debug sinks plus severity level.
+/// No third-party anything: an OS file handle, C stdio for the console, the
 /// OS for the debug window. Users keep the K21/re-registration path to
 /// replace this class with their own logging — this is kotek's built-in
 /// floor, not a cage.
@@ -56,14 +56,15 @@ public:
 	/// \~english p_file_path may be nullptr (console-only logger); when the
 	/// file fails to open the logger degrades to console-only instead of
 	/// aborting the process — logging must never be a fatal subsystem
-	explicit ktkCustomLogger(const char* p_file_path,
-		bool to_debug_window) noexcept :
+	explicit ktkCustomLogger(const char* p_file_path, bool to_debug_window,
+		bool to_console = true, unsigned char minimum_level = 0) noexcept :
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 		m_file_handle(nullptr), m_bytes_written(0),
 #else
 		m_p_file(nullptr),
 #endif
-		m_to_debug_window(to_debug_window)
+		m_to_debug_window(to_debug_window), m_to_console(to_console),
+		m_minimum_level(minimum_level)
 	{
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 		m_file_path[0] = '\0';
@@ -119,6 +120,7 @@ public:
 	ktkCustomLogger& operator=(const ktkCustomLogger&) = delete;
 
 	void info(const char* p_text) noexcept { this->Write("info", p_text); }
+	void debug(const char* p_text) noexcept { this->Write("debug", p_text); }
 	void warn(const char* p_text) noexcept { this->Write("warning", p_text); }
 	void error(const char* p_text) noexcept { this->Write("error", p_text); }
 	void trace(const char* p_text) noexcept { this->Write("trace", p_text); }
@@ -131,6 +133,11 @@ public:
 	void info(const char* p_fmt, Args&&... args) noexcept
 	{
 		this->Write_Variadic("info", p_fmt, args...);
+	}
+	template <typename... Args>
+	void debug(const char* p_fmt, Args&&... args) noexcept
+	{
+		this->Write_Variadic("debug", p_fmt, args...);
 	}
 	template <typename... Args>
 	void warn(const char* p_fmt, Args&&... args) noexcept
@@ -164,6 +171,26 @@ public:
 	}
 
 private:
+	static unsigned char Level_Value(const char* p_level) noexcept
+	{
+		if (!p_level)
+			return 2;
+		switch (p_level[0])
+		{
+		case 't': return 0; // trace
+		case 'd': return 1; // debug
+		case 'i': return 2; // info
+		case 'w': return 3; // warning
+		case 'e': return 4; // error
+		default: return 2;
+		}
+	}
+
+	bool Should_Log(const char* p_level) const noexcept
+	{
+		return Level_Value(p_level) >= this->m_minimum_level;
+	}
+
 	static void append_arg(char*& p_cursor, size_t& remaining,
 		const char* p_value) noexcept
 	{
@@ -213,7 +240,7 @@ private:
 	void Write_Variadic(const char* p_level, const char* p_fmt,
 		Args&&... args) noexcept
 	{
-		if (p_fmt == nullptr)
+		if (p_fmt == nullptr || !this->Should_Log(p_level))
 			return;
 
 		char formatted[1024]{};
@@ -264,7 +291,7 @@ private:
 
 	void Write(const char* p_level, const char* p_text) noexcept
 	{
-		if (p_text == nullptr)
+		if (p_text == nullptr || !this->Should_Log(p_level))
 			return;
 
 		std::lock_guard<std::mutex> lock(this->m_write_mutex);
@@ -331,7 +358,8 @@ private:
 		}
 #endif
 
-		fputs(line, stdout);
+		if (this->m_to_console)
+			fputs(line, stdout);
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
 		if (this->m_to_debug_window)
@@ -386,6 +414,8 @@ private:
 	std::FILE* m_p_file;
 #endif
 	bool m_to_debug_window;
+	bool m_to_console;
+	unsigned char m_minimum_level;
 	std::mutex m_write_mutex;
 };
 

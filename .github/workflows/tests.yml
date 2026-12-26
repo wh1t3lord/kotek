@@ -64,7 +64,7 @@ jobs:
         shell: pwsh
         run: cmake --build build --config Debug --parallel *> build-output.log
 
-      # NOTE: kotek's gtest suites run inside the engine boot (RUN_ALL_TESTS
+      # NOTE: kotek's ktk_test suites run inside the engine boot (RUN_ALL_TESTS
       # at engine init), which needs game.ktk — the user game module built
       # by ZIRCON, not by this repo. So runtime/unit-test execution lives in
       # the zircon repo's tests workflow (full stack); this workflow proves

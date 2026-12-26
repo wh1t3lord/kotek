@@ -1561,6 +1561,13 @@ public:
 	/// @brief \~english value of --log_file=<path> (empty when unspecified)
 	virtual const char* Get_LogFile(void) const noexcept = 0;
 
+	/// @brief \~english --log_level: 0=trace, 1=debug, 2=info (default),
+	/// 3=warning, 4=error, 5=off
+	virtual kun_ktk uint8_t Get_LogLevel(void) const noexcept = 0;
+	virtual bool Is_LogConsoleEnabled(void) const noexcept = 0;
+	virtual bool Is_LogFileEnabled(void) const noexcept = 0;
+	virtual bool Is_LogDebugEnabled(void) const noexcept = 0;
+
 	/// @brief \~english number of queued --exec="<cmd>" console commands
 	/// (task K23); commands execute in order after console registration
 	virtual kun_ktk uint8_t Get_ExecCommandCount(void) const noexcept = 0;
@@ -1575,12 +1582,32 @@ public:
 	virtual bool Is_FullscreenMode(void) const noexcept = 0;
 
 	/// @brief \~english vsync state from flags (task K23): true = enabled
-	/// (--vsync or default), false = disabled (--novsync)
+	/// (--vsync or default, also wins a conflicting --novsync)
 	virtual bool Is_VSyncEnabled(void) const noexcept = 0;
 
 	/// @brief \~english true when --headless was passed: the main window
 	/// starts hidden while rendering and logic keep running (task K23)
 	virtual bool Is_Headless(void) const noexcept = 0;
+
+	/// @brief \~english zero-based --monitor index; 0 is the primary monitor
+	virtual kun_ktk uint8_t Get_MonitorIndex(void) const noexcept = 0;
+
+	/// @brief \~english --width/--height in pixels; 0 selects the monitor's
+	/// native extent for that axis
+	virtual kun_ktk uint16_t Get_WindowWidth(void) const noexcept = 0;
+	virtual kun_ktk uint16_t Get_WindowHeight(void) const noexcept = 0;
+
+	/// @brief \~english --seed=N and --fixed_step=seconds (0 = real frame
+	/// time). These are deterministic inputs owned by the framework config;
+	/// the layer's frame loop consumes them instead of reparsing argv.
+	virtual bool Is_SeedSpecified(void) const noexcept = 0;
+	virtual kun_ktk uint32_t Get_Seed(void) const noexcept = 0;
+	virtual float Get_FixedTimeStep(void) const noexcept = 0;
+
+	/// @brief \~english repeatable --debug=<group>; "all" enables every
+	/// group and "none" clears groups parsed so far. Names are user-extensible.
+	virtual bool Is_DebugGroupEnabled(const char* p_group
+	) const noexcept = 0;
 
 	virtual void
 	Set_UserLibrary(const ktk_filesystem_path& path_to_library

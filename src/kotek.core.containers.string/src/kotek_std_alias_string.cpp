@@ -21,8 +21,16 @@ KOTEK_BEGIN_NAMESPACE_KTK
 
 std::size_t hash_value(const ktk::ustring& instance)
 {
+#if defined(KOTEK_USE_CPP_STANDARD) && (KOTEK_USE_CPP_STANDARD < 20)
+	// std::hash has no ETL string specialization; use the same bounded hash
+	// as the legacy cstring specialization in kotek_std_alias_string.h.
+	return etl::private_hash::generic_hash<std::size_t>(
+		reinterpret_cast<const uint8_t*>(instance.data()),
+		reinterpret_cast<const uint8_t*>(instance.data() + instance.size()));
+#else
 	ktk::hash<ktk::ustring> result;
 	return result(instance);
+#endif
 }
 
 void to_lower(cstring& str)
@@ -81,26 +89,16 @@ int sprintf(
 
 u8string convert_utf16_to_utf8(const u16string_view& str)
 {
-#if !defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD < 20)
 	u8string result;
 	utf8::utf16to8(str.begin(), str.end(), std::back_inserter(result));
 	return result;
-#else
-	const auto& temp = utf8::utf16tou8(str);
-	return u8string(temp.begin(), temp.end());
-#endif
 }
 
 u8string convert_utf32_to_utf8(const u32string_view& str)
 {
-#if !defined(KOTEK_USE_CPP_STANDARD) || (KOTEK_USE_CPP_STANDARD < 20)
 	u8string result;
 	utf8::utf32to8(str.begin(), str.end(), std::back_inserter(result));
 	return result;
-#else
-	const auto& temp = utf8::utf32tou8(str);
-	return u8string(temp.begin(), temp.end());
-#endif
 }
 
 u8string convert_wchar_to_utf8(const wstring_view& str)

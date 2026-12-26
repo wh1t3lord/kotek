@@ -57,6 +57,28 @@ void ktkWindow::HideWindow(void) noexcept
 	glfwHideWindow(this->m_p_window);
 }
 
+GLFWmonitor* ktkWindow::Get_ConfiguredMonitor(void) const noexcept
+{
+	int monitor_count = 0;
+	GLFWmonitor** pp_monitors = glfwGetMonitors(&monitor_count);
+	kun_ktk uint8_t monitor_index = 0;
+
+	if (this->m_p_main_manager && this->m_p_main_manager->Get_EngineConfig())
+		monitor_index =
+			this->m_p_main_manager->Get_EngineConfig()->Get_MonitorIndex();
+
+	if (pp_monitors && monitor_index < monitor_count)
+		return pp_monitors[monitor_index];
+
+	if (monitor_index != 0)
+	{
+		KOTEK_MESSAGE_WARNING(
+			"monitor index {} is unavailable, using the primary monitor",
+			monitor_index);
+	}
+	return glfwGetPrimaryMonitor();
+}
+
 void ktkWindow::Set_Fullscreen(bool status) noexcept
 {
 	if (!this->m_p_window)
@@ -68,12 +90,11 @@ void ktkWindow::Set_Fullscreen(bool status) noexcept
 
 	if (status)
 	{
-		GLFWmonitor* p_monitor = glfwGetPrimaryMonitor();
+		GLFWmonitor* p_monitor = this->Get_ConfiguredMonitor();
 
 		if (!p_monitor)
 		{
-			KOTEK_MESSAGE_WARNING(
-				"no primary monitor, staying windowed");
+			KOTEK_MESSAGE_WARNING("no monitor, staying windowed");
 			return;
 		}
 
@@ -83,16 +104,14 @@ void ktkWindow::Set_Fullscreen(bool status) noexcept
 			this->m_p_window, p_monitor, 0, 0,
 			p_mode ? p_mode->width : this->m_screen_size_width,
 			p_mode ? p_mode->height : this->m_screen_size_height,
-			p_mode ? p_mode->refreshRate : GLFW_DONT_CARE
-		);
+			p_mode ? p_mode->refreshRate : GLFW_DONT_CARE);
 	}
 	else
 	{
 		glfwSetWindowMonitor(
 			this->m_p_window, nullptr, 64, 64,
 			this->m_screen_size_width, this->m_screen_size_height,
-			GLFW_DONT_CARE
-		);
+			GLFW_DONT_CARE);
 	}
 }
 
@@ -753,7 +772,8 @@ void ktkWindow::Set_InputType(ktk::enum_base_t type) noexcept
 
 void ktkWindow::ObtainInformationAboutDisplay(void)
 {
-	const GLFWvidmode* mode = glfwGetVideoMode(glfwGetPrimaryMonitor());
+	const GLFWvidmode* mode =
+		glfwGetVideoMode(this->Get_ConfiguredMonitor());
 
 	if (!mode)
 	{
@@ -763,13 +783,22 @@ void ktkWindow::ObtainInformationAboutDisplay(void)
 		return;
 	}
 
-#ifdef KOTEK_DEBUG
-	KOTEK_MESSAGE("display width: {}", mode->width);
-	KOTEK_MESSAGE("display height: {}", mode->height);
-#endif
-
 	this->m_screen_size_height = mode->height;
 	this->m_screen_size_width = mode->width;
+
+	if (this->m_p_main_manager && this->m_p_main_manager->Get_EngineConfig())
+	{
+		const auto* p_config = this->m_p_main_manager->Get_EngineConfig();
+		if (p_config->Get_WindowWidth() != 0)
+			this->m_screen_size_width = p_config->Get_WindowWidth();
+		if (p_config->Get_WindowHeight() != 0)
+			this->m_screen_size_height = p_config->Get_WindowHeight();
+	}
+
+#ifdef KOTEK_DEBUG
+	KOTEK_MESSAGE("display width: {}", this->m_screen_size_width);
+	KOTEK_MESSAGE("display height: {}", this->m_screen_size_height);
+#endif
 }
 
 KOTEK_END_NAMESPACE_CORE

@@ -589,17 +589,9 @@ void ktkPluginOverrideStartup(ktkMainManager* p_manager)
 			status ? "wrote" : "FAILED to write", p_state->m_plugins_dir);
 	}
 
-	// codegen flags are terminal: the file(s) are the whole job
-#if defined(KOTEK_DEBUG) && defined(_WIN32)
-#ifdef KOTEK_USE_ASSERT_STDERR_ROUTING
-	// This terminal path exits without module shutdowns. Only CLI runs
-	// suppress the unsound multi-CRT exit leak dump; native debugging keeps
-	// the CRT leak-reporting configuration intact.
-	_CrtSetDbgFlag(_CrtSetDbgFlag(_CRTDBG_REPORT_FLAG) &
-		~_CRTDBG_LEAK_CHECK_DF);
-#endif
-#endif
-	exit(0);
+	// Codegen flags are terminal, but returning through InitializeEngine lets
+	// it run the ordinary core shutdown. Do not exit here: that bypassed every
+	// owner and also required hiding the CRT leak report.
 }
 
 bool ktkPluginOverrideWriteTemplate(const char* p_plugins_dir)

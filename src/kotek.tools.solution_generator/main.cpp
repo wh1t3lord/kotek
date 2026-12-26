@@ -14,7 +14,7 @@ namespace
 			"  --out   directory for the .sln and projects/*.vcxproj\n"
 			"  --toolset  v120 (VS2013, default), v141 (VS2017), or v142 (VS2019)\n"
 			"  --assert-stderr  route CRT asserts to stderr instead of modal dialogs\n"
-			"  --shared-game  static framework + explicitly loaded shared game.ktk\n"
+			"  --shared-game  deprecated; every zircon solution now includes GameKtk configurations\n"
 			"  --help  print this text\n", p_executable);
 	}
 }
@@ -56,13 +56,14 @@ int main(int argc, char** argv)
 		print_usage(argv[0]);
 		return 2;
 	}
+	if (shared_game)
+		fprintf(stderr, "note: --shared-game is deprecated; use the GameKtk solution configuration\n");
 
 	zircon_vs2013_solution_generator* p_generator =
 		new zircon_vs2013_solution_generator();
 	if (!p_generator)
 		return 1;
 	p_generator->set_assert_stderr(assert_stderr);
-	p_generator->set_shared_game(shared_game);
 	if (p_toolset)
 		p_generator->set_toolset(p_toolset);
 	zircon_vs2013_solution_generator::report_t report;

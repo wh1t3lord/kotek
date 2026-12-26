@@ -4,14 +4,14 @@
 #include <kotek.core.utility/include/kotek_core_utility.h>
 #include <kotek.core.containers.vector/include/kotek_core_containers_vector.h>
 #include <kotek.core.containers.string/include/kotek_core_containers_string.h>
-#include <gtest/gtest.h>
+#include <kotek.core.testing/include/kotek_core_testing.h>
 #include <kotek.core.defines_dependent.text/include/kotek_core_defines_dependent_text.h>
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 TEST(EnumCoreTranslation, TranslationToEnumInvalidCases)
 {
@@ -68,7 +68,7 @@ TEST(EnumCoreTranslation, TranslationToEnumValidCase)
 void RegisterTests_Translation_ForModule_Enum_Core(void)
 {
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 	#endif
 #endif
 }

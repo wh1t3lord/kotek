@@ -18,7 +18,9 @@ bool InitializeModule_Core_Containers_MultiThreading(ktkMainManager* p_manager)
 	KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core_Containers_MultiThreading_Mutex, p_manager);
 	KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core_Containers_MultiThreading_Semaphore, p_manager);
 	KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core_Containers_MultiThreading_Shared_Mutex, p_manager);
+#ifndef KOTEK_USE_WINDOWS_XP
 	KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core_Containers_MultiThreading_TBB, p_manager);
+#endif
 	KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core_Containers_MultiThreading_Thread, p_manager);
 	KOTEK_INVOKE_MODULE(INIT, CORE, InitializeModule_Core_Containers_MultiThreading_Queue, p_manager);
 	InitializeModule_Core_Containers_MultiThreading_Condition_Variable(
@@ -33,7 +35,9 @@ bool ShutdownModule_Core_Containers_MultiThreading(ktkMainManager* p_manager)
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_Mutex, p_manager);
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_Semaphore, p_manager);
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_Shared_Mutex, p_manager);
+#ifndef KOTEK_USE_WINDOWS_XP
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_TBB, p_manager);
+#endif
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_Thread, p_manager);
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_Queue, p_manager);
 	KOTEK_INVOKE_MODULE(SHUTDOWN, CORE, ShutdownModule_Core_Containers_MultiThreading_Condition_Variable, p_manager);
@@ -47,7 +51,9 @@ bool SerializeModule_Core_Containers_MultiThreading(ktkMainManager* p_manager)
 	SerializeModule_Core_Containers_MultiThreading_Mutex(p_manager);
 	SerializeModule_Core_Containers_MultiThreading_Semaphore(p_manager);
 	SerializeModule_Core_Containers_MultiThreading_Shared_Mutex(p_manager);
+#ifndef KOTEK_USE_WINDOWS_XP
 	SerializeModule_Core_Containers_MultiThreading_TBB(p_manager);
+#endif
 	SerializeModule_Core_Containers_MultiThreading_Thread(p_manager);
 	SerializeModule_Core_Containers_MultiThreading_Queue(p_manager);
 	SerializeModule_Core_Containers_MultiThreading_Condition_Variable(
@@ -62,7 +68,9 @@ bool DeserializeModule_Core_Containers_MultiThreading(ktkMainManager* p_manager)
 	DeserializeModule_Core_Containers_MultiThreading_Mutex(p_manager);
 	DeserializeModule_Core_Containers_MultiThreading_Semaphore(p_manager);
 	DeserializeModule_Core_Containers_MultiThreading_Shared_Mutex(p_manager);
+#ifndef KOTEK_USE_WINDOWS_XP
 	DeserializeModule_Core_Containers_MultiThreading_TBB(p_manager);
+#endif
 	DeserializeModule_Core_Containers_MultiThreading_Thread(p_manager);
 	DeserializeModule_Core_Containers_MultiThreading_Queue(p_manager);
 	DeserializeModule_Core_Containers_MultiThreading_Condition_Variable(

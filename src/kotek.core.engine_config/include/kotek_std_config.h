@@ -10,10 +10,17 @@
 #include <kotek.core.constants.string/include/kotek_core_constants_string.h>
 #include <kotek.core.containers.unordered_set/include/kotek_core_containers_unordered_set.h>
 
+#define KOTEK_DEF_COMMAND_LINE_EXACT_ARGUMENT_MAX_LENGTH 255
+#define KOTEK_DEF_COMMAND_LINE_LOG_PATH_MAX_LENGTH 255
+#define KOTEK_DEF_COMMAND_LINE_EXEC_COMMAND_MAX_LENGTH 256
+#define KOTEK_DEF_COMMAND_LINE_DEBUG_GROUP_MAX_LENGTH 32
+
+#if KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT > 255
+	#error "K23 counters are uint8_t; keep the command-line capacity <= 255"
+#endif
+
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
-// TODO: implement unit test for testing all methods about flags
-// and class in general!
 class ktkFrameworkConfig : public ktkIFrameworkConfig
 {
 public:
@@ -145,12 +152,24 @@ public:
 	bool Is_HelpRequested(void) const noexcept override;
 	bool Is_LogFileSpecified(void) const noexcept override;
 	const char* Get_LogFile(void) const noexcept override;
+	kun_ktk uint8_t Get_LogLevel(void) const noexcept override;
+	bool Is_LogConsoleEnabled(void) const noexcept override;
+	bool Is_LogFileEnabled(void) const noexcept override;
+	bool Is_LogDebugEnabled(void) const noexcept override;
 	kun_ktk uint8_t Get_ExecCommandCount(void) const noexcept override;
 	const char* Get_ExecCommand(kun_ktk uint8_t index
 	) const noexcept override;
 	bool Is_FullscreenMode(void) const noexcept override;
 	bool Is_VSyncEnabled(void) const noexcept override;
 	bool Is_Headless(void) const noexcept override;
+	kun_ktk uint8_t Get_MonitorIndex(void) const noexcept override;
+	kun_ktk uint16_t Get_WindowWidth(void) const noexcept override;
+	kun_ktk uint16_t Get_WindowHeight(void) const noexcept override;
+	bool Is_SeedSpecified(void) const noexcept override;
+	kun_ktk uint32_t Get_Seed(void) const noexcept override;
+	float Get_FixedTimeStep(void) const noexcept override;
+	bool Is_DebugGroupEnabled(const char* p_group
+	) const noexcept override;
 
 	void
 	Set_UserLibrary(const ktk_filesystem_path& path_to_library
@@ -227,14 +246,29 @@ private:
 	bool m_help_requested;
 	bool m_log_file_specified;
 	kun_ktk cstring m_log_file;
+	kun_ktk uint8_t m_log_level;
+	bool m_log_console;
+	bool m_log_file_enabled;
+	bool m_log_debug;
 	bool m_fullscreen;
 	bool m_vsync;
 	bool m_headless;
+	kun_ktk uint8_t m_monitor_index;
+	kun_ktk uint16_t m_window_width;
+	kun_ktk uint16_t m_window_height;
+	bool m_seed_specified;
+	kun_ktk uint32_t m_seed;
+	float m_fixed_time_step;
 	// queued --exec="<cmd>" console commands (task K23); bounded by the
 	// command-line argument count — each command is one argument, so there
 	// can never be more of them than that
-	ktk_cstring<256> m_exec_commands[KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT];
+	ktk_cstring<KOTEK_DEF_COMMAND_LINE_EXEC_COMMAND_MAX_LENGTH>
+		m_exec_commands[KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT];
 	kun_ktk uint8_t m_exec_command_count;
+	bool m_debug_all;
+	ktk_cstring<KOTEK_DEF_COMMAND_LINE_DEBUG_GROUP_MAX_LENGTH>
+		m_debug_groups[KOTEK_DEF_COMMAND_LINE_ARGUMENTS_COUNT];
+	kun_ktk uint8_t m_debug_group_count;
 	eEngineFeature m_engine_feature_flags;
 	eEngineFeatureRender m_engine_feature_render_flags;
 	eEngineFeatureRenderer m_engine_feature_renderer_flags;

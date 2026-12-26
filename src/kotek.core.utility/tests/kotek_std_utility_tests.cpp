@@ -2,7 +2,7 @@
 #include <kotek.core.defines.static.tests/include/kotek_core_defines_static_tests.h>
 #include <kotek.core.defines_dependent.text/include/kotek_core_defines_dependent_text.h>
 #include <kotek.core.defines_dependent.message/include/kotek_core_defines_dependent_message.h>
-#include <gtest/gtest.h>
+#include <kotek.core.testing/include/kotek_core_testing.h>
 
 #if defined(KOTEK_USE_PLATFORM_LINUX)
 	#include <pthread.h>
@@ -12,7 +12,7 @@ KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
 #ifdef KOTEK_USE_TESTS
-	#ifdef KOTEK_DEBUG
+	#ifdef KOTEK_USE_TESTS
 
 // 1. Regular function
 bool myFunc(int x)

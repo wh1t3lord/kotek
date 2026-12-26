@@ -8,15 +8,15 @@ project(kotek.core.input VERSION 1 LANGUAGES CXX)
 if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 	if ("${KOTEK_DEPS_FOLDER}" STREQUAL "vcpkg")
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			find_package(GTest CONFIG REQUIRED)
+			# K26: kotek.core.testing replaces the external package
 		endif()
 	elseif ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			find_package(GTest CONFIG REQUIRED)
+			# K26: kotek.core.testing replaces the external package
 		endif()
 	else()
 		if ("${KOTEK_TESTS}" STREQUAL "ON")
-			kotek_find_package(GTest REQUIRED)
+			# K26: kotek.core.testing replaces the external package
 		endif()
 	endif()
 endif()
@@ -36,22 +36,22 @@ set_target_properties(${PROJECT_NAME} PROPERTIES FOLDER "framework/core")
 if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 	if ("${KOTEK_TESTS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-			GTest::gtest 
-			GTest::gmock
+			kotek.core.testing 
+			
 		)
 	endif()
 else()
 	if ("${KOTEK_TESTS}" STREQUAL "ON")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
-			GTest::gtest 
-			GTest::gmock
+			kotek.core.testing 
+			
 		)
 	endif()
 endif()
 
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.api)
 # the test preprocessors (-DKOTEK_TESTS/-DKOTEK_TESTS_RUNTIME) — without
-# this the module's gtest TUs compile the guards out and every test in
+# this the module's ktk_test TUs compile the guards out and every test in
 # them is silently dead (the pre-existing 3 tests were dead too)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.defines.static.tests)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.constants.window)

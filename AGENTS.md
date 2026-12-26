@@ -1,7 +1,8 @@
 # AGENTS.md — kotek (core framework, layer 1)
 
-> Last updated: 2026-12-11. Keep this file short: current rules and unfinished
+> Last updated: 2026-12-26. Keep this file short: current rules and unfinished
 > work only, not implementation history.
+> Session history: [HISTORY.md](HISTORY.md). Task plans: [TASKS.md](TASKS.md).
 
 ## Purpose
 
@@ -27,6 +28,8 @@ Public interfaces evolve additively; users can replace one module or all of them
    tests against the OSS reference (JSON versus Boost.JSON). Sokol replaces
    bgfx for v120 and must pass equivalent editor/game/framebuffer tests.
    Build-only stubs are not parity. Add dependencies only with owner approval.
+   A backend implementation lives in its same-named module/directory; never put
+   Sokol, bgfx, NRI or future backend code into another backend's project.
 3. **Container taxonomy.** Static = ETL/fixed capacity; hybrid = inline PMR
    storage with optional bounded reallocation; dynamic = STL/Boost aliases.
    `KOTEK_LIBRARY_TYPE` selects resolution; availability flags control which
@@ -45,20 +48,35 @@ Public interfaces evolve additively; users can replace one module or all of them
    vendor global state across an explicit-plugin boundary.
 5. **Portable C/C++ only tooling.** No scripting runtime. CMake generates
    VS2022+ only; VS2013/2017/2019 use the streaming, bounded, ETL-only offline
-   generator. Commit `.sln`/`.vcxproj`, ignore generated configuration headers,
-   put `kotek` first as startup, use layer solution filters, and set debugger
-   working directories by relative path to the generating repository root.
-   Disable incremental linking: its reserved padding breaks custom test-section
+   generator and ONE solution per version. Every Windows CMake configure builds
+   the generator inside the active build tree and refreshes or creates all three
+   solutions (`KOTEK_OFFLINE_SOLUTIONS_AUTO=OFF` opts out). Use Debug/Release `FullStatic`,
+   `GameKtk`, `FullDLL`, mixed kotek/zircon presets, and `Custom` solution
+   configurations mapped to local project configurations; standalone kotek has
+   only applicable presets. VS2017/2019 also emit `(v141_xp)` variants (C++17/
+   static containers, `_WIN32_WINNT=0x0501`, explicit 5.02 subsystems); VS2013
+   emits none. Use coherent SDK 8.1 headers and SDK 7.1A OS import libraries.
+   Actual XP OS and D3D11 runtime support remain K19. Isolate outputs.
+   FullDLL/mixed remain K18 work; Custom defaults to static and arbitrary edits
+   are the user's responsibility.
+   Commit `.sln`/`.vcxproj`, ignore generated configuration headers, put `kotek`
+   first as startup, use layer solution filters, and set debugger working
+   directories by relative path to the generating repository root. Disable
+   incremental linking: its reserved padding breaks custom test-section
    descriptor alignment. Generator outputs use staged write-if-different
    publication so unchanged solutions and generated headers keep their timestamps
    and do not trigger full rebuilds. Apply this to every future IDE and test all
    supported linkage variants.
-   Keep one implementation per class: OS code uses `KOTEK_USE_PLATFORM_*`;
-   standard/library feature gaps use explicit feature/version macros;
-   `KOTEK_USE_LEGACY_COMPILER` is only for genuine language gaps. Avoid parallel
-   implementations and minimize C++17/C++20 duplication. Review external-library
-   updates against VS13/17/19, C++17/C++20, `v141_xp`, WSL GCC/Clang and every
-   newly added toolchain.
+   Keep one implementation per class. C++20 is the project standard, but prefer
+   the oldest common syntax that expresses the same semantics cleanly (usually
+   the VS2013-compatible C++11 subset) instead of creating C++20/C++17/legacy
+   branches. Do not scatter compatibility `#ifdef`s or fork implementations;
+   centralize unavoidable keyword/library gaps in existing feature macros and
+   wrappers. Preprocessor branches are justified only for real OS/backend/
+   feature differences without an equivalent common implementation. OS code
+   uses `KOTEK_USE_PLATFORM_*`; `KOTEK_USE_LEGACY_COMPILER` is only for genuine
+   language gaps. Review external-library updates against VS13/17/19,
+   C++17/C++20, `v141_xp`, WSL GCC/Clang and every newly added toolchain.
 6. **Dependency modes.** Keep vcpkg, NuGet and manual-prefix discovery working.
    Manual mode uses a vcpkg-style prefix or optional `deps.json`, not long path
    lists. CRT/triplet and package linkage must match.
@@ -66,6 +84,11 @@ Public interfaces evolve additively; users can replace one module or all of them
    streaming and owner-scoped lifetime. No mutable static storage, exceptions,
    or cross-module container/JSON ownership. Allocation and destruction stay in
    the owning module; cross-CRT behavior must be tested in every linkage mode.
+   Every configuration uses the ordinary CRT process heap with per-module
+   debug-block tracking disabled; assertion dialogs/breakpoints and CLI stderr
+   routing remain independent of that allocation policy. K9's early-CRT pointer
+   and K27's first-C++ owner/access context are the bounded diagnostic static
+   exemptions; its single process registry is OS-backed and allocation-free.
 8. **Naming and modules.** Directory name == CMake target
    (`kotek.<layer>[.<group>[.<name>[.<backend>]]]`). Keep `include/`, `src/`
    and `main_<module>_dll.cpp`. Use namespace macros internally and in
@@ -75,12 +98,33 @@ Public interfaces evolve additively; users can replace one module or all of them
 9. **Assets/output.** No new committed top-level asset/output directories.
    Game data uses `data_game/<semantic>`; user/runtime/test output uses
    `data_user`; build output stays in ignored build trees.
+10. **Build-tree hygiene is part of done.** Before new configure/build work,
+   after every validation matrix, and before reporting a task complete, check
+   free disk space and remove temporary configure directories and superseded
+   generated build trees. Keep only current native/CLI/WSL/dependency trees;
+   in the zircon superproject, follow its AGENTS.md active-tree list. Verify
+   paths and that no compiler/test process uses a tree before deletion; never
+   delete sources, assets, user data or unfamiliar directories. Report removed
+   paths and reclaimed space. Do not postpone this cleanup to a later session.
 
 ## Tests and development
 
+- **VS2022-first implementation loop.** Implement and validate a task on VS2022
+  before widening to other compilers or systems. Do not launch the full
+  cross-compiler matrix while the implementation is still changing. After the
+  VS2022 implementation is complete and its required tests are green, run WSL
+  GCC/Clang, legacy toolsets and other supported platforms as the compatibility
+  matrix. Any later functional change restarts the VS2022 gate.
 - Tests are living code: update or remove them with the contract. Cover real
   behavior, boundaries, capacity/overflow and backend parity; add heavier
   stress only as an opt-in tier.
+- **No third-party unit-test/mocking frameworks.** Use only
+  `kotek.core.testing` and its documented native contract in
+  `src/kotek.core.testing/include/kotek_core_testing.h`; mocks use the explicit
+  `kotek_mocking.h` header. The public API and implementation use the C++11
+  subset accepted by VS2013/v120, with no parallel modern implementation.
+  Registry, assertions, mocks and runners use bounded/owner-scoped storage and
+  leak-free shutdown; never hide a real leak by suppressing diagnostics.
 - Keep tests and concrete cross-module test instantiation out of PLUGIN mode.
   Validate each supported backend, every linkage mode, isolated modules where
   practical, and the whole solution.
@@ -119,19 +163,22 @@ not a substitute for rerunning an affected leg.
 
 | ID | Remaining work | State |
 |----|----------------|-------|
-| K2 | Offline VS2013/2017/2019 generation: static and shared-game are done; add full-DLL and per-module mixed output variants after K18 | active |
+| K2 | Offline VS2013/2017/2019 generation: one solution per VS with FullStatic/GameKtk/FullDLL/mixed/Custom presets; validate supported layouts and finish full-DLL/mixed after K18 | active; VS2017/2019 FullStatic/GameKtk and their v141_xp variants green; FullDLL/mixed remain K18 |
 | K4 | Complete per-module backend matrices and CI coverage beyond proven modules | active |
 | K7 | Final short concept/API documentation review after implementation settles | open |
-| K9 | Replace cross-CRT allocation behavior with one safe allocator path; remove throws and tracker races | active |
+| K9 | Replace cross-CRT allocation behavior with one safe allocator path; remove throws and tracker races | done (2026-12-18); modern/native/legacy/WSL green; exhaustive leak detection is K27 |
 | K10 | Validate MT-matched NuGet packages and preserve manual/vcpkg dependency modes | active |
 | K11 | Finish NRI Vulkan, ray tracing and swap-chain resize | active |
 | K14 | Implement video-player shell, narrow decoder interface and dav1d backend | pending |
 | K15 | Decide which render backend projects belong in kotek versus zircon | open |
 | K16 | Rebuild/upload MT-matched NuGet packages | blocked: owner API key/CI secret |
-| K17 | Finish remaining backends, including EIGEN, live Win32 input and Sokol parity with zircon Z36 | active |
+| K17 | Finish remaining backends, including EIGEN and live Win32 input; Sokol scene parity with zircon Z36 is done (2026-12-12) | active |
 | K18 | Break full-SHARED/mixed dependency cycles and validate full zircon PLUGIN runtime | active; supported static, explicit-plugin/static-game and all-zircon-DLL legs are green |
-| K19 | Make C++17/`v141_xp` Windows XP builds work while retaining C++20 | open; `v141_xp` is not installed on the validation machine |
+| K19 | Make C++17/`v141_xp` Windows XP builds work while retaining C++20 | active; modern-host offline/modern presets, tests and 51/51 UI green; actual XP OS and an XP-capable replacement for D3D11-only Sokol remain |
 | K22 | Expand functional unit-test coverage for every class/public function | active |
-| K23 | Implement standardized runtime flags: headless/help/exec/display/log/determinism/debug groups | open |
+| K23 | Implement standardized runtime flags: headless/help/exec/display/log/determinism/debug groups | done (2026-12-26); VS2022/VS2013/2017/2019 and WSL matrices green; Boost.Log runtime remains K4 because its dependency is unavailable |
 | K24 | Finish mutable static-storage purge, including logger and plugin registry ownership | active |
 | K25 | Audit long-term API/ABI stability, including the oversized `game.ktk` export surface, after the platform/linkage matrix | open, last |
+| K26 | Implement `kotek.core.testing` independently with a native API, prove behavior/leak-free ownership, and remove external test/mocking packages and compatibility names | done (2026-12-20); documented native contract in `include/kotek_core_testing.h`; native/legacy/WSL matrices green |
+| K27 | Implement bounded process-wide leak accounting and require zero live allocations after shutdown in every supported linkage mode | done (2026-12-21); supported Windows/WSL matrices green, external graphics/CRT residuals documented |
+| K28 | Audit and minimize compiler-compatibility `#ifdef` branches without forking implementations or weakening C++20 as the default standard | done (2026-12-26); VS2022/legacy/WSL and zircon 51/51 UI green; VS2026 rerun awaits completion of the pending IDE update/reboot |

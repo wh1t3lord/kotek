@@ -1,15 +1,15 @@
 #include "../include/kotek_core.h"
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
-	#include <gtest/gtest.h>
+	#include <kotek.core.testing/include/kotek_core_testing.h>
 
 #endif
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 // ===========================================================================
 // hybrid deque — API parity smoke
@@ -406,7 +406,7 @@ TEST(Containers, test_container_hybrid_queue_growth_realloc)
 
 void RegisterTests_Containers_Hybrid_ForModule_Core(void)
 {
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG)
+#if defined(KOTEK_USE_TESTS)
 
 #endif
 }

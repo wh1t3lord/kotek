@@ -71,6 +71,8 @@ set(KOTEK_PLUGIN_STATIC_MODULES
 	"kotek.core.api"
 	"kotek.core.main_manager"
 	"kotek.core.utility"
+	# test support is a build-time static leaf, never a runtime plugin
+	"kotek.core.testing"
 	"kotek.core.math"
 	"kotek.core.format"
 	# header-only ECS backends (pico/entt) bake their implementation into one
@@ -146,7 +148,7 @@ endfunction()
 function(_kotek_is_plugin_destined target_name out_var)
 	set(_result FALSE)
 	# only real modules can be plugins; third-party/plain library names
-	# (opengl32, GTest::gtest, Boost::json, ...) must never match
+	# (opengl32, KotekTesting::ktk_test, Boost::json, ...) must never match
 	string(REGEX MATCH "^(kotek\\.|zircon\\.)" _is_module_name "${target_name}")
 	if ("${KOTEK_LINKAGE}" STREQUAL "PLUGIN"
 		AND NOT "${_is_module_name}" STREQUAL ""

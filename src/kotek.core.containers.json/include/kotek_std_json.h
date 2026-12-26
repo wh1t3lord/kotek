@@ -163,7 +163,7 @@ public:
 		if (this->m_data.json.empty())
 			return status;
 
-		result = kun_ktk json::serialize(this->m_data.json);
+		result = kun_ktk json::serialize(this->m_data.json).c_str();
 
 		status = true;
 

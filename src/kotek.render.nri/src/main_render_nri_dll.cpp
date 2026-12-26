@@ -62,7 +62,7 @@ bool InitializeModule_Render_NRI(kun_core ktkMainManager* p_main_manager)
 
 	// task K23 window-mode flags, applied right after creation:
 	// --headless hides the window (rendering and logic keep running),
-	// --fullscreen switches it to the primary monitor
+	// --fullscreen switches it to the configured monitor
 	if (p_engine_config->Is_Headless())
 	{
 		p_active_window->HideWindow();

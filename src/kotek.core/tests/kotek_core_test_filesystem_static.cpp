@@ -1,5 +1,5 @@
 #include "../include/kotek_core.h"
-#include <gtest/gtest.h>
+#include <kotek.core.testing/include/kotek_core_testing.h>
 
 #include <chrono>
 #include <cerrno>
@@ -15,7 +15,7 @@
 KOTEK_BEGIN_NAMESPACE_KOTEK
 KOTEK_BEGIN_NAMESPACE_CORE
 
-#if defined(KOTEK_USE_TESTS) && defined(KOTEK_DEBUG) && \
+#if defined(KOTEK_USE_TESTS) && \
 	(defined(KOTEK_USE_LIBRARY_TYPE_EMB) || \
 		defined(KOTEK_USE_LIBRARY_TYPE_HYB)) && \
 	defined(KOTEK_USE_STD_LIBRARY_STATIC_CONTAINERS)

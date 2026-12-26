@@ -82,6 +82,7 @@ public:
 
 private:
 	void ObtainInformationAboutDisplay(void);
+	GLFWmonitor* Get_ConfiguredMonitor(void) const noexcept;
 
 private:
 	int m_screen_size_width;

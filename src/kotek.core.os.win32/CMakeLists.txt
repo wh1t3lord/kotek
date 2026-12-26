@@ -15,7 +15,7 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 				find_package(unofficial-angle CONFIG REQUIRED)
 			endif()
 
-			if ("${KOTEK_BGFX}" STREQUAL "ON")
+			if ("${KOTEK_BGFX}" STREQUAL "ON" AND NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
 				find_package(bgfx REQUIRED)
 			endif()
 
@@ -31,7 +31,7 @@ if ("${KOTEK_DEPS_FOLDER_ENABLE}" STREQUAL "ON")
 				find_package(unofficial-angle CONFIG REQUIRED)
 			endif()
 
-			if ("${KOTEK_BGFX}" STREQUAL "ON")
+			if ("${KOTEK_BGFX}" STREQUAL "ON" AND NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
 				find_package(bgfx CONFIG REQUIRED)
 			endif()
 
@@ -112,7 +112,7 @@ if ("${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 		)
 	endif()
 
-	if ("${KOTEK_BGFX}" STREQUAL "ON")
+	if ("${KOTEK_BGFX}" STREQUAL "ON" AND NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC 
 			bgfx::bx 
 			bgfx::bgfx 
@@ -141,7 +141,7 @@ elseif(NOT "${KOTEK_DEPS_FOLDER}" STREQUAL "nuget")
 		)
 	endif()
 
-	if ("${KOTEK_BGFX}" STREQUAL "ON")
+	if ("${KOTEK_BGFX}" STREQUAL "ON" AND NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
 		kotek_target_link_libraries(${PROJECT_NAME} PUBLIC
 			bgfx::bx
 			bgfx::bgfx
@@ -165,4 +165,6 @@ else()
 endif()
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core.main_manager)
 
-kotek_target_link_libraries(${PROJECT_NAME} PUBLIC bgfx::bgfx)
+if (NOT "${KOTEK_RENDER_BACKEND}" STREQUAL "SOKOL")
+	kotek_target_link_libraries(${PROJECT_NAME} PUBLIC bgfx::bgfx)
+endif()

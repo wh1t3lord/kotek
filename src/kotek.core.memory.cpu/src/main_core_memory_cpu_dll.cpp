@@ -1,4 +1,5 @@
 #include "../include/kotek_core_memory_cpu.h"
+#include "../include/kotek_memory_crt.h"
 #include <kotek.core.main_manager/include/kotek_main_manager.h>
 #include <kotek.core.api/include/kotek_api_no_std.h>
 
@@ -19,13 +20,13 @@ bool InitializeModule_Core_Memory_CPU(ktkMainManager* p_manager)
 		}
 	}
 
-#if defined(KOTEK_USE_MEMORY_LEAK_DETECTION_CRT) && \
-	!defined(KOTEK_USE_ASSERT_STDERR_ROUTING)
-	// Native debugging keeps per-module tracking. CLI/CI disables it because
-	// static-CRT modules share heap-owning objects and their independent debug
-	// block lists assert or deadlock on otherwise valid cross-module frees.
-	_CrtSetDbgFlag(_CRTDBG_ALLOC_MEM_DF | _CRTDBG_LEAK_CHECK_DF);
-	_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE | _CRTDBG_MODE_WNDW);
+#if defined(KOTEK_DEBUG) && defined(KOTEK_PLATFORM_WINDOWS)
+	ktkMemoryDisablePerModuleDebugHeap();
+	#ifndef KOTEK_USE_ASSERT_STDERR_ROUTING
+		// Native debugging keeps its assertion dialogs; only allocation-block
+		// tracking is disabled because it is unsound across module boundaries.
+		_CrtSetReportMode(_CRT_ASSERT, _CRTDBG_MODE_FILE | _CRTDBG_MODE_WNDW);
+	#endif
 #endif
 
 	return true;

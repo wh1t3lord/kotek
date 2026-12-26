@@ -193,44 +193,69 @@ bool ktkImguiWrapper::ImGui_ImplOpenGL3_Init(
 	const char* glsl_version
 )
 {
+#ifdef KOTEK_USE_OPENGL
 	return ::ImGui_ImplOpenGL3_Init(glsl_version);
+#else
+	(void)glsl_version;
+	return false;
+#endif
 }
 
 void ktkImguiWrapper::ImGui_ImplOpenGL3_Shutdown()
 {
+#ifdef KOTEK_USE_OPENGL
 	::ImGui_ImplOpenGL3_Shutdown();
+#endif
 }
 
 void ktkImguiWrapper::ImGui_ImplOpenGL3_NewFrame()
 {
+#ifdef KOTEK_USE_OPENGL
 	::ImGui_ImplOpenGL3_NewFrame();
+#endif
 }
 
 void ktkImguiWrapper::ImGui_ImplOpenGL3_RenderDrawData(
 	ImDrawData* draw_data
 )
 {
+#ifdef KOTEK_USE_OPENGL
 	::ImGui_ImplOpenGL3_RenderDrawData(draw_data);
+#else
+	(void)draw_data;
+#endif
 }
 
 bool ktkImguiWrapper::ImGui_ImplOpenGL3_CreateFontsTexture()
 {
+#ifdef KOTEK_USE_OPENGL
 	return ::ImGui_ImplOpenGL3_CreateFontsTexture();
+#else
+	return false;
+#endif
 }
 
 void ktkImguiWrapper::ImGui_ImplOpenGL3_DestroyFontsTexture()
 {
+#ifdef KOTEK_USE_OPENGL
 	::ImGui_ImplOpenGL3_DestroyFontsTexture();
+#endif
 }
 
 bool ktkImguiWrapper::ImGui_ImplOpenGL3_CreateDeviceObjects()
 {
+#ifdef KOTEK_USE_OPENGL
 	return ::ImGui_ImplOpenGL3_CreateDeviceObjects();
+#else
+	return false;
+#endif
 }
 
 void ktkImguiWrapper::ImGui_ImplOpenGL3_DestroyDeviceObjects()
 {
+#ifdef KOTEK_USE_OPENGL
 	::ImGui_ImplOpenGL3_DestroyDeviceObjects();
+#endif
 }
 
 void ktkImguiWrapper::ImGui_ImplVulkan_Shutdown()

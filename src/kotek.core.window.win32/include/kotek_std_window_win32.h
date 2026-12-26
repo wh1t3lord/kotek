@@ -39,6 +39,7 @@ class ktkWindowWin32 : public ktkIWindow
 {
 public:
 	ktkWindowWin32(void);
+	explicit ktkWindowWin32(ktkMainManager* p_manager);
 	ktkWindowWin32(const ktk::ustring& title_name);
 	~ktkWindowWin32(void);
 
@@ -82,6 +83,7 @@ private:
 	void Create_OsWindow(const char* p_title) noexcept;
 
 #ifdef KOTEK_USE_PLATFORM_WINDOWS
+	bool Get_ConfiguredMonitorRect(RECT& out_rect) const noexcept;
 	static LRESULT CALLBACK WindowProc_Win32(
 		HWND hwnd, UINT msg, WPARAM w_param, LPARAM l_param);
 

@@ -270,6 +270,21 @@ namespace helper
 		}
 	}
 
+	void Translate_EngineSupportedRenderer(eEngineSupportedRenderer type,
+		char* p_buffer, ktk::size_t capacity)
+	{
+		if (!p_buffer || capacity == 0)
+			return;
+
+		// The translated string and its debug proxy are destroyed in this owning
+		// module; only bytes in caller-owned storage cross the boundary.
+		const ktk::cstring name = Translate_EngineSupportedRenderer(type);
+		ktk::size_t index = 0;
+		for (; index + 1 < capacity && name[index]; ++index)
+			p_buffer[index] = name[index];
+		p_buffer[index] = '\0';
+	}
+
 	// TODO: re implement that in order to detect all possible flags what this
 	// flag has
 	ktk::cstring Translate_EngineFeatureRenderer(eEngineFeatureRenderer type)

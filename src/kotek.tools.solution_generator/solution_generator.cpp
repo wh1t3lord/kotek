@@ -888,15 +888,8 @@ void zircon_vs2013_solution_generator::execute_command(const command_t& command)
 		value_list_t sources;
 		append_sources(command, 1, sources);
 		const text_t project_name = expand(command.m_arguments[0]);
-		if (m_shared_game && project_name == "zircon")
-			type = project_type_t::kSharedLibrary;
 		add_project(project_name, type, sources);
 		const uint32_t project_index = find_project(project_name);
-		if (m_shared_game && project_name == "zircon" && project_index < m_projects.size())
-		{
-			m_projects[project_index].m_output_name = "game";
-			m_projects[project_index].m_suffix = ".ktk";
-		}
 		if (command.m_name == "kotek_add_library" && project_index < m_projects.size())
 		{
 			for (uint32_t i = 1; i + 1 < command.m_arguments.size(); ++i)
@@ -1162,6 +1155,185 @@ zircon_vs2013_solution_generator::make_guid(const project_t& project) const K2_N
 	return text_t(buffer);
 }
 
+zircon_vs2013_solution_generator::configuration_t
+zircon_vs2013_solution_generator::get_configuration(project_mode_t mode,
+	bool debug, const project_t& project, bool windows_xp) const K2_NOEXCEPT
+{
+	configuration_t result{};
+	result.m_name = debug ? "Debug" : "Release";
+	result.m_debug = debug;
+	result.m_windows_xp = windows_xp;
+	const char* p_output_preset = "FullStatic";
+	switch (mode)
+	{
+	case project_mode_t::kCustom:
+		result.m_name += "-Custom";
+		p_output_preset = "Custom";
+		break;
+	case project_mode_t::kGameStatic:
+		result.m_name += "-GameStatic";
+		result.m_development_shared = true;
+		p_output_preset = "GameKtk";
+		break;
+	case project_mode_t::kFullDLL:
+		result.m_name += "-FullDLL";
+		result.m_dynamic = true;
+		result.m_development_shared = true;
+		result.m_linkage_shared = true;
+		p_output_preset = "FullDLL";
+		break;
+	case project_mode_t::kFullDLLGameKtk:
+		result.m_name += "-FullDLLGameKtk";
+		result.m_dynamic = true;
+		result.m_development_shared = true;
+		result.m_linkage_shared = true;
+		result.m_game_output = true;
+		p_output_preset = "FullDLL";
+		break;
+	case project_mode_t::kKotekStaticZirconDLLStatic:
+		result.m_name += "-KSZDStatic";
+		result.m_development_shared = true;
+		p_output_preset = "KotekStatic-ZirconDLL";
+		break;
+	case project_mode_t::kZirconDLL:
+		result.m_name += "-ZirconDLL";
+		result.m_dynamic = true;
+		result.m_development_shared = true;
+		result.m_linkage_shared = true;
+		p_output_preset = "KotekStatic-ZirconDLL";
+		break;
+	case project_mode_t::kZirconGameKtk:
+		result.m_name += "-ZirconGameKtk";
+		result.m_dynamic = true;
+		result.m_development_shared = true;
+		result.m_linkage_shared = true;
+		result.m_game_output = true;
+		p_output_preset = "KotekStatic-ZirconDLL";
+		break;
+	case project_mode_t::kKotekDLL:
+		result.m_name += "-KotekDLL";
+		result.m_dynamic = true;
+		result.m_linkage_shared = true;
+		p_output_preset = "KotekDLL-ZirconStatic";
+		break;
+	case project_mode_t::kZirconStatic:
+		result.m_name += "-ZirconStatic";
+		result.m_linkage_shared = true;
+		p_output_preset = "KotekDLL-ZirconStatic";
+		break;
+	case project_mode_t::kZirconGameStatic:
+		result.m_name += "-ZirconGameStatic";
+		result.m_linkage_shared = true;
+		p_output_preset = "KotekDLL-ZirconStatic";
+		break;
+	case project_mode_t::kGameKtk:
+		result.m_name += "-GameKtk";
+		result.m_dynamic = true;
+		result.m_development_shared = true;
+		result.m_game_output = true;
+		p_output_preset = "GameKtk";
+		break;
+	case project_mode_t::kStatic:
+		break;
+	}
+	result.m_output_configuration = debug ? "Debug-" : "Release-";
+	result.m_output_configuration += p_output_preset;
+	result.m_dynamic = result.m_dynamic ||
+		project.m_type == project_type_t::kSharedLibrary;
+	if (windows_xp)
+	{
+		result.m_name += " (v141_xp)";
+		result.m_output_configuration += " (v141_xp)";
+	}
+	return result;
+}
+
+bool zircon_vs2013_solution_generator::has_configuration(
+	const project_t& project, project_mode_t mode) const K2_NOEXCEPT
+{
+	const bool is_kotek = project.m_name == "kotek" ||
+		strncmp(project.m_name.c_str(), "kotek.", 6) == 0;
+	const bool is_zircon = !m_standalone_kotek &&
+		strncmp(project.m_name.c_str(), "zircon", 6) == 0;
+	const bool is_game = project.m_name == "zircon";
+	switch (mode)
+	{
+	case project_mode_t::kStatic:
+	case project_mode_t::kCustom:
+		return true;
+	case project_mode_t::kGameStatic:
+		return !m_standalone_kotek && !is_game;
+	case project_mode_t::kFullDLL:
+		return !is_game;
+	case project_mode_t::kFullDLLGameKtk:
+	case project_mode_t::kZirconGameKtk:
+	case project_mode_t::kZirconGameStatic:
+	case project_mode_t::kGameKtk:
+		return is_game;
+	case project_mode_t::kZirconDLL:
+	case project_mode_t::kZirconStatic:
+		return is_zircon && !is_game;
+	case project_mode_t::kKotekStaticZirconDLLStatic:
+	case project_mode_t::kKotekDLL:
+		return !m_standalone_kotek && is_kotek;
+	}
+	return false;
+}
+
+zircon_vs2013_solution_generator::project_mode_t
+zircon_vs2013_solution_generator::get_project_mode(preset_t preset,
+	const project_t& project) const K2_NOEXCEPT
+{
+	const bool is_kotek = project.m_name == "kotek" ||
+		strncmp(project.m_name.c_str(), "kotek.", 6) == 0;
+	const bool is_zircon = !m_standalone_kotek &&
+		strncmp(project.m_name.c_str(), "zircon", 6) == 0;
+	const bool is_game = project.m_name == "zircon";
+	switch (preset)
+	{
+	case preset_t::kGameKtk:
+		return is_game ? project_mode_t::kGameKtk : project_mode_t::kGameStatic;
+	case preset_t::kFullDLL:
+		return is_game ? project_mode_t::kFullDLLGameKtk : project_mode_t::kFullDLL;
+	case preset_t::kKotekStaticZirconDLL:
+		if (is_game)
+			return project_mode_t::kZirconGameKtk;
+		return is_zircon ? project_mode_t::kZirconDLL :
+			project_mode_t::kKotekStaticZirconDLLStatic;
+	case preset_t::kKotekDLLZirconStatic:
+		if (is_kotek)
+			return project_mode_t::kKotekDLL;
+		if (is_game)
+			return project_mode_t::kZirconGameStatic;
+		return is_zircon ? project_mode_t::kZirconStatic : project_mode_t::kStatic;
+	case preset_t::kFullStatic:
+		return project_mode_t::kStatic;
+	case preset_t::kCustom:
+		return project_mode_t::kCustom;
+	}
+	return project_mode_t::kStatic;
+}
+
+const char* zircon_vs2013_solution_generator::get_preset_name(preset_t preset) const K2_NOEXCEPT
+{
+	switch (preset)
+	{
+	case preset_t::kFullStatic:
+		return "FullStatic";
+	case preset_t::kGameKtk:
+		return "GameKtk";
+	case preset_t::kFullDLL:
+		return "FullDLL";
+	case preset_t::kKotekStaticZirconDLL:
+		return "KotekStatic-ZirconDLL";
+	case preset_t::kKotekDLLZirconStatic:
+		return "KotekDLL-ZirconStatic";
+	case preset_t::kCustom:
+		return "Custom";
+	}
+	return "FullStatic";
+}
+
 bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 	bool report_error) K2_NOEXCEPT
 {
@@ -1186,23 +1358,48 @@ bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 		"KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_RANGES_INCLUDED;ETL_CPP17_SUPPORTED=0;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;" :
 		"KOTEK_USE_CPP_STANDARD=17;KOTEK_USE_LEGACY_TEST_HARNESS=1;ETL_CPP20_SUPPORTED=0;ETL_CPP23_SUPPORTED=0;";
 	const char* p_compile_options = m_toolset == "v120" ? "/FS" : "/std:c++17 /FS";
+	const project_mode_t modes[] = {
+		project_mode_t::kStatic,
+		project_mode_t::kCustom,
+		project_mode_t::kGameStatic,
+		project_mode_t::kFullDLL,
+		project_mode_t::kFullDLLGameKtk,
+		project_mode_t::kKotekStaticZirconDLLStatic,
+		project_mode_t::kZirconDLL,
+		project_mode_t::kZirconGameKtk,
+		project_mode_t::kKotekDLL,
+		project_mode_t::kZirconStatic,
+		project_mode_t::kZirconGameStatic,
+		project_mode_t::kGameKtk
+	};
+	const bool debug_values[] = {true, false};
+	const bool windows_xp_values[] = {false, true};
 	write_format(p_file,
 		"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n"
 		"<Project DefaultTargets=\"Build\" ToolsVersion=\"%s\" "
 		"xmlns=\"http://schemas.microsoft.com/developer/msbuild/2003\">\n"
 		"  <ItemGroup Label=\"ProjectConfigurations\">\n", p_tools_version);
-	const char* p_configurations[] = {"Debug", "Release"};
-	for (const char* p_configuration : p_configurations)
+	for (project_mode_t mode : modes)
 	{
-		write_format(p_file,
-			"    <ProjectConfiguration Include=\"%s|x64\">\n"
-			"      <Configuration>%s</Configuration>\n"
-			"      <Platform>x64</Platform>\n"
-			"    </ProjectConfiguration>\n", p_configuration, p_configuration);
+		if (!has_configuration(project, mode))
+			continue;
+		for (bool debug : debug_values)
+		{
+			for (bool windows_xp : windows_xp_values)
+			{
+				if (m_toolset == "v120" && windows_xp)
+					continue;
+				const configuration_t configuration =
+					get_configuration(mode, debug, project, windows_xp);
+				write_format(p_file,
+					"    <ProjectConfiguration Include=\"%s|x64\">\n"
+					"      <Configuration>%s</Configuration>\n"
+					"      <Platform>x64</Platform>\n"
+					"    </ProjectConfiguration>\n",
+					configuration.m_name.c_str(), configuration.m_name.c_str());
+			}
+		}
 	}
-	const char* p_configuration_type = project.m_type == project_type_t::kExecutable ?
-		"Application" : project.m_type == project_type_t::kSharedLibrary ?
-		"DynamicLibrary" : "StaticLibrary";
 	write_format(p_file,
 		"  </ItemGroup>\n"
 		"  <PropertyGroup Label=\"Globals\">\n"
@@ -1216,16 +1413,39 @@ bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 		project.m_guid.c_str(), project.m_name.c_str(),
 		m_toolset == "v120" ? "" :
 			"    <WindowsTargetPlatformVersion>10.0.19041.0</WindowsTargetPlatformVersion>\n");
-	for (const char* p_configuration : p_configurations)
+	for (project_mode_t mode : modes)
 	{
-		write_format(p_file,
-			"  <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='%s|x64'\" Label=\"Configuration\">\n"
-			"    <ConfigurationType>%s</ConfigurationType>\n"
-			"    <PlatformToolset>%s</PlatformToolset>\n"
-			"    <CharacterSet>Unicode</CharacterSet>\n"
-			"    <UseDebugLibraries>%s</UseDebugLibraries>\n"
-			"  </PropertyGroup>\n", p_configuration, p_configuration_type,
-			m_toolset.c_str(), strcmp(p_configuration, "Debug") == 0 ? "true" : "false");
+		if (!has_configuration(project, mode))
+			continue;
+		for (bool debug : debug_values)
+		{
+			for (bool windows_xp : windows_xp_values)
+			{
+				if (m_toolset == "v120" && windows_xp)
+					continue;
+				const configuration_t configuration =
+					get_configuration(mode, debug, project, windows_xp);
+				const char* p_configuration_type = project.m_type == project_type_t::kExecutable ?
+					"Application" : configuration.m_dynamic ? "DynamicLibrary" : "StaticLibrary";
+				const char* p_target_name = configuration.m_game_output ? "game" :
+					project.m_name == "zircon" ? "zircon" : project.m_output_name.c_str();
+				const char* p_target_extension = configuration.m_game_output ? ".ktk" :
+					project.m_name == "zircon" || project.m_suffix.empty() ?
+						(project.m_type == project_type_t::kExecutable ? ".exe" :
+							configuration.m_dynamic ? ".dll" : ".lib") : project.m_suffix.c_str();
+				write_format(p_file,
+					"  <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='%s|x64'\" Label=\"Configuration\">\n"
+					"    <ConfigurationType>%s</ConfigurationType>\n"
+					"    <PlatformToolset>%s</PlatformToolset>\n"
+					"    <CharacterSet>Unicode</CharacterSet>\n"
+					"    <UseDebugLibraries>%s</UseDebugLibraries>\n"
+					"    <TargetName>%s</TargetName>\n"
+					"    <TargetExt>%s</TargetExt>\n"
+					"  </PropertyGroup>\n", configuration.m_name.c_str(), p_configuration_type,
+					configuration.m_windows_xp ? "v141_xp" : m_toolset.c_str(),
+					configuration.m_debug ? "true" : "false", p_target_name, p_target_extension);
+			}
+		}
 	}
 	const path_t project_prefix = relative_directory(
 		append_path(m_output_directory, "projects"), m_source_root);
@@ -1234,12 +1454,7 @@ bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 		framework_prefix += "kotek/";
 	path_t dependency_triplet = "x64-windows-";
 	dependency_triplet += m_toolset;
-	const char* p_target_extension = project.m_suffix.c_str();
-	if (project.m_suffix.empty())
-	{
-		p_target_extension = project.m_type == project_type_t::kExecutable ? ".exe" :
-			project.m_type == project_type_t::kSharedLibrary ? ".dll" : ".lib";
-	}
+	const path_t xp_dependency_triplet = "x64-windows-v141";
 	const bool is_generator = project.m_name == "kotek.tools.solution_generator";
 	const bool is_kotek = project.m_name == "kotek" ||
 		strncmp(project.m_name.c_str(), "kotek.", 6) == 0;
@@ -1261,49 +1476,95 @@ bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 		"  </ImportGroup>\n"
 		"  <PropertyGroup Label=\"UserMacros\" />\n"
 		"  <PropertyGroup>\n"
-		"    <OutDir>$(MSBuildProjectDirectory)/%s%s\\$(Configuration)\\</OutDir>\n"
-		"    <IntDir>$(MSBuildProjectDirectory)/%s%s\\obj\\$(ProjectName)\\$(Configuration)\\</IntDir>\n"
-		"    <TargetName>%s</TargetName>\n"
-		"    <TargetExt>%s</TargetExt>\n"
 		"    <LocalDebuggerWorkingDirectory>$(MSBuildProjectDirectory)/%s</LocalDebuggerWorkingDirectory>\n"
-		"    <IncludePath>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/%ssrc;$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\include;$(MSBuildProjectDirectory)/%svcpkg\\installed\\x64-windows-static\\include;$(IncludePath)</IncludePath>\n"
-		"    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>\n"
+		"    <IncludePath>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/%ssrc;$(MSBuildProjectDirectory)/%ssrc/kotek.core.testing/include;$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\include;$(MSBuildProjectDirectory)/%svcpkg\\installed\\x64-windows-static\\include;$(IncludePath)</IncludePath>\n"
 		"  </PropertyGroup>\n",
-		project_prefix.c_str(), m_vs_folder.c_str(), project_prefix.c_str(), m_vs_folder.c_str(),
-		project.m_output_name.c_str(), p_target_extension, project_prefix.c_str(),
-		framework_prefix.c_str(), framework_prefix.c_str(), dependency_triplet.c_str(), framework_prefix.c_str());
-	for (const char* p_configuration : p_configurations)
+		project_prefix.c_str(), framework_prefix.c_str(), framework_prefix.c_str(),
+		framework_prefix.c_str(), dependency_triplet.c_str(), framework_prefix.c_str());
+	for (project_mode_t mode : modes)
 	{
-		const bool is_debug = strcmp(p_configuration, "Debug") == 0;
-		write_format(p_file,
-			"  <ItemDefinitionGroup Condition=\"'$(Configuration)|$(Platform)'=='%s|x64'\">\n"
-			"    <ClCompile>\n"
-			"      <AdditionalOptions>%%(AdditionalOptions) %s</AdditionalOptions>\n"
-			"      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/%ssrc;$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\include;%%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>\n"
-			"      <PreprocessorDefinitions>%s%s%s%sWIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;KOTEK_OPENGL;KOTEK_VULKAN;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%%(PreprocessorDefinitions)</PreprocessorDefinitions>\n"
-			"      <ForcedIncludeFiles>%s%%(ForcedIncludeFiles)</ForcedIncludeFiles>\n"
-			"      <RuntimeLibrary>%s</RuntimeLibrary>\n"
-			"      <ExceptionHandling>false</ExceptionHandling>\n"
-			"      <RuntimeTypeInfo>true</RuntimeTypeInfo>\n"
-			"      <WarningLevel>Level3</WarningLevel>\n"
-			"    </ClCompile>\n"
-			"    <Link>\n"
-			"      <LinkIncremental>false</LinkIncremental>\n"
-			"      <AdditionalOptions>%%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>\n"
-			"      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\%s;%%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>\n"
-			"      <AdditionalDependencies>glfw3.lib;zstd.lib;%s;d3d11.lib;dxgi.lib;%%(AdditionalDependencies)</AdditionalDependencies>\n"
-			"    </Link>\n"
-			"  </ItemDefinitionGroup>\n", p_configuration, p_compile_options,
-			framework_prefix.c_str(), framework_prefix.c_str(), dependency_triplet.c_str(),
-			is_debug ? "KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;" : "NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;",
-			m_assert_stderr ? "KOTEK_USE_ASSERT_STDERR_ROUTING;" : "",
-			m_standalone_kotek ? "KOTEK_OFFLINE_STANDALONE;" :
-				m_shared_game && project.m_name == "zircon" ?
-				"KOTEK_OFFLINE_SHARED_GAME;zircon_game_EXPORTS;" :
-				m_shared_game ? "KOTEK_OFFLINE_SHARED_GAME;" : "", p_language_defines,
-			forced_includes.c_str(), is_debug ? "MultiThreadedDebug" : "MultiThreaded",
-			framework_prefix.c_str(), dependency_triplet.c_str(), is_debug ? "debug\\lib" : "lib",
-			is_debug ? "zsd.lib" : "zs.lib");
+		if (!has_configuration(project, mode))
+			continue;
+		for (bool debug : debug_values)
+		{
+			for (bool windows_xp : windows_xp_values)
+			{
+				if (m_toolset == "v120" && windows_xp)
+					continue;
+				const configuration_t configuration =
+					get_configuration(mode, debug, project, windows_xp);
+				const char* p_target_extension = configuration.m_game_output ? ".ktk" :
+					project.m_name == "zircon" || project.m_suffix.empty() ?
+						(project.m_type == project_type_t::kExecutable ? ".exe" :
+							configuration.m_dynamic ? ".dll" : ".lib") : project.m_suffix.c_str();
+				write_format(p_file,
+					"  <PropertyGroup Condition=\"'$(Configuration)|$(Platform)'=='%s|x64'\">\n"
+					"    <OutDir>$(MSBuildProjectDirectory)/%s%s\\%s\\</OutDir>\n"
+					"    <IntDir>$(MSBuildProjectDirectory)/%s%s\\obj\\$(ProjectName)\\%s\\</IntDir>\n"
+					"    <TargetExt>%s</TargetExt>\n"
+					"%s"
+					"  </PropertyGroup>\n", configuration.m_name.c_str(),
+					project_prefix.c_str(), m_vs_folder.c_str(),
+					configuration.m_output_configuration.c_str(), project_prefix.c_str(),
+					m_vs_folder.c_str(), configuration.m_name.c_str(), p_target_extension,
+					configuration.m_windows_xp ?
+						"    <IncludePath>$(VC_IncludePath);$(WindowsSdkDir_81)Include\\um;$(WindowsSdkDir_81)Include\\shared;$(WindowsSdk_71A_IncludePath);$(IncludePath)</IncludePath>\n"
+						"    <LibraryPath>$(OutDir);$(VC_LibraryPath_x64);$(WindowsSdk_71A_LibraryPath_x64);$(WindowsSdkDir_81)Lib\\winv6.3\\um\\x64;$(LibraryPath)</LibraryPath>\n" :
+						"    <LibraryPath>$(OutDir);$(LibraryPath)</LibraryPath>\n");
+			}
+		}
+	}
+	for (project_mode_t mode : modes)
+	{
+		if (!has_configuration(project, mode))
+			continue;
+		for (bool debug : debug_values)
+		{
+			for (bool windows_xp : windows_xp_values)
+			{
+				if (m_toolset == "v120" && windows_xp)
+					continue;
+				const configuration_t configuration =
+					get_configuration(mode, debug, project, windows_xp);
+				write_format(p_file,
+					"  <ItemDefinitionGroup Condition=\"'$(Configuration)|$(Platform)'=='%s|x64'\">\n"
+					"    <ClCompile>\n"
+					"      <AdditionalOptions>%%(AdditionalOptions) %s</AdditionalOptions>\n"
+					"      <AdditionalIncludeDirectories>$(MSBuildProjectDirectory)/../generated;$(MSBuildProjectDirectory)/%ssrc;$(MSBuildProjectDirectory)/%ssrc/kotek.core.testing/include;$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\include;%%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>\n"
+					"      <PreprocessorDefinitions>%s%s%s%s%s%s%s%sWIN32;_WINDOWS;UNICODE;_UNICODE;NOMINMAX;KOTEK_STD_LIBRARY;KOTEK_STD_LIBRARY_STATIC_CONTAINERS;KOTEK_PLATFORM_WINDOWS;KOTEK_WINDOW_LIBRARY_GLFW;KOTEK_NAMESPACE_KOTEK;KOTEK_NAMESPACE_CORE;KOTEK_NAMESPACE_KTK;KOTEK_NAMESPACE_RENDER;KOTEK_NAMESPACE_UI;KOTEK_NAMESPACE_MATH;KOTEK_NAMESPACE_GAME;KOTEK_NAMESPACE_ENGINE;KOTEK_NAMESPACE_ECS;KOTEK_NAMESPACE_MT;KOTEK_NAMESPACE_ECS_FRONTEND;KOTEK_NAMESPACE_ECS_BACKEND;KOTEK_NAMESPACE_FILESYSTEM;KOTEK_NAMESPACE_RENDER_GL;KOTEK_NAMESPACE_RENDER_BGFX;KOTEK_NAMESPACE_RENDER_NRI;KOTEK_NAMESPACE_RENDER_VK;KOTEK_NAMESPACE_RENDER_DX;KOTEK_NAMESPACE_SOUND;KOTEK_RENDER_OPENGL;KOTEK_VIDEO_DECODER_DAV1D;KOTEK_LOG_LIBRARY_CUSTOM;KOTEK_JSON_LIBRARY_KOTEK_OWN;KOTEK_FILESYSTEM_FEATURE_VFM;KOTEK_FILESYSTEM_TYPE_NATIVE;KOTEK_FILESYSTEM_TYPE_ZLIB;KOTEK_FILESYSTEM_TYPE_PACK;KOTEK_SDK_IMGUI;IMGUI_DISABLE_DEMO_WINDOWS;KOTEK_RMLUI_LIBRARY;KOTEK_ECS_BACKEND_PICO;KOTEK_TESTS;KOTEK_TESTS_RUNTIME;KOTEK_MATH_LIBRARY_OWN;KOTEK_DEF_JSON_KEY_SHORT_LENGTH=4;ZIRCON_DEF_CSG_PRECISION=ZIRCON_CSG_PRECISION_F32;ETL_NO_PROFILE_HEADER;_CRT_SECURE_NO_WARNINGS;__STDC_LIMIT_MACROS;__STDC_FORMAT_MACROS;__STDC_CONSTANT_MACROS;%%(PreprocessorDefinitions)</PreprocessorDefinitions>\n"
+					"      <ForcedIncludeFiles>%s%%(ForcedIncludeFiles)</ForcedIncludeFiles>\n"
+					"      <RuntimeLibrary>%s</RuntimeLibrary>\n"
+					"      <ExceptionHandling>false</ExceptionHandling>\n"
+					"      <RuntimeTypeInfo>true</RuntimeTypeInfo>\n"
+					"      <WarningLevel>Level3</WarningLevel>\n"
+					"    </ClCompile>\n"
+					"    <Link>\n"
+					"%s"
+					"      <LinkIncremental>false</LinkIncremental>\n"
+					"      <AdditionalOptions>%%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>\n"
+					"      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\%s;%%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>\n"
+					"      <AdditionalDependencies>glfw3.lib;zstd.lib;%s;d3d11.lib;dxgi.lib;%%(AdditionalDependencies)</AdditionalDependencies>\n"
+					"    </Link>\n"
+					"  </ItemDefinitionGroup>\n", configuration.m_name.c_str(), p_compile_options,
+					framework_prefix.c_str(), framework_prefix.c_str(), framework_prefix.c_str(),
+					configuration.m_windows_xp ? xp_dependency_triplet.c_str() : dependency_triplet.c_str(),
+					configuration.m_debug ? "KOTEK_DEBUG;KOTEK_MEMORY_LEAK_DETECTION;KOTEK_BUILD_TYPE;TBB_USE_DEBUG;" : "NDEBUG;KOTEK_USE_JSON_SHORT_KEYS;",
+					m_assert_stderr ? "KOTEK_USE_ASSERT_STDERR_ROUTING;" : "",
+					m_standalone_kotek ? "KOTEK_OFFLINE_STANDALONE;" : "",
+					configuration.m_development_shared ? "KOTEK_OFFLINE_SHARED_GAME;" : "",
+					configuration.m_linkage_shared ? "KOTEK_OFFLINE_LINKAGE_SHARED;" : "",
+					configuration.m_game_output ? "zircon_game_EXPORTS;" : "",
+					configuration.m_windows_xp ?
+						"KOTEK_USE_WINDOWS_XP=1;_WIN32_WINNT=0x0501;WINVER=0x0501;" : "", p_language_defines,
+					forced_includes.c_str(), configuration.m_debug ? "MultiThreadedDebug" : "MultiThreaded",
+					project.m_type == project_type_t::kExecutable ?
+						"      <SubSystem>Console</SubSystem>\n" : "      <SubSystem>Windows</SubSystem>\n",
+					framework_prefix.c_str(),
+					configuration.m_windows_xp ? xp_dependency_triplet.c_str() : dependency_triplet.c_str(),
+					configuration.m_debug ? "debug\\lib" : "lib",
+					configuration.m_debug ? "zsd.lib" : "zs.lib");
+			}
+		}
 	}
 	write_format(p_file, "  <ItemGroup>\n");
 	for (uint32_t source_index : project.m_sources)
@@ -1316,31 +1577,100 @@ bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 			header ? "ClInclude" : "ClCompile", project_prefix.c_str(), path.c_str());
 	}
 	write_format(p_file, "  </ItemGroup>\n");
-	const bool has_link_step = project.m_type != project_type_t::kStaticLibrary;
-	if (!project.m_raw_links.empty() && has_link_step)
+	etl::string<1024> link_condition;
+	if (project.m_type == project_type_t::kStaticLibrary)
+	{
+		link_condition = " Condition=\"";
+		bool join = false;
+		for (project_mode_t mode : modes)
+		{
+			if (!has_configuration(project, mode))
+				continue;
+			for (bool debug : debug_values)
+			{
+				for (bool windows_xp : windows_xp_values)
+				{
+					if (m_toolset == "v120" && windows_xp)
+						continue;
+					const configuration_t configuration =
+						get_configuration(mode, debug, project, windows_xp);
+					if (!configuration.m_dynamic)
+						continue;
+					if (join)
+						link_condition += " Or ";
+					link_condition += "'$(Configuration)'=='";
+					link_condition += configuration.m_name;
+					link_condition += "'";
+					join = true;
+				}
+			}
+		}
+		link_condition += "\"";
+	}
+	if (!project.m_raw_links.empty())
 	{
 		write_format(p_file, "  <ItemGroup>\n");
 		for (uint32_t link_index : project.m_raw_links)
-			write_format(p_file, "    <Library Include=\"%s\" />\n",
-				m_text_storage[link_index].c_str());
+			write_format(p_file, "    <Library Include=\"%s\"%s />\n",
+				m_text_storage[link_index].c_str(), link_condition.c_str());
 		write_format(p_file, "  </ItemGroup>\n");
 	}
-	if (!project.m_dependencies.empty() && has_link_step)
+	if (!project.m_dependencies.empty())
 	{
 		write_format(p_file, "  <ItemGroup>\n");
 		for (uint32_t dependency : project.m_dependencies)
 		{
 			const project_t& other = m_projects[dependency];
-			const char* p_reference_metadata =
-				m_shared_game && project.m_type == project_type_t::kExecutable &&
-				strncmp(other.m_name.c_str(), "zircon", 6) == 0 ?
-				"      <LinkLibraryDependencies>false</LinkLibraryDependencies>\n" : "";
 			write_format(p_file,
-				"    <ProjectReference Include=\"%s.vcxproj\">\n"
+				"    <ProjectReference Include=\"%s.vcxproj\"%s>\n"
+				"      <Project>%s</Project>\n",
+				other.m_name.c_str(), link_condition.c_str(), other.m_guid.c_str());
+			if (project.m_type == project_type_t::kExecutable &&
+				strncmp(other.m_name.c_str(), "zircon", 6) == 0)
+			{
+				for (project_mode_t mode : modes)
+				{
+					if (!has_configuration(project, mode))
+						continue;
+					for (bool debug : debug_values)
+					{
+						for (bool windows_xp : windows_xp_values)
+						{
+							if (m_toolset == "v120" && windows_xp)
+								continue;
+							const configuration_t configuration =
+								get_configuration(mode, debug, project, windows_xp);
+							if (configuration.m_development_shared)
+								write_format(p_file,
+									"      <LinkLibraryDependencies Condition=\"'$(Configuration)'=='%s'\">false</LinkLibraryDependencies>\n",
+									configuration.m_name.c_str());
+						}
+					}
+				}
+			}
+			write_format(p_file, "    </ProjectReference>\n");
+		}
+		write_format(p_file, "  </ItemGroup>\n");
+	}
+	if (project.m_name == "zircon" && !project.m_closure_dependencies.empty())
+	{
+		write_format(p_file, "  <ItemGroup>\n");
+		const char* p_game_closure_condition = m_toolset == "v120" ?
+			"Condition=\"'$(Configuration)'=='Debug-GameKtk' Or '$(Configuration)'=='Release-GameKtk'\"" :
+			"Condition=\"'$(Configuration)'=='Debug-GameKtk' Or '$(Configuration)'=='Release-GameKtk' Or '$(Configuration)'=='Debug-GameKtk (v141_xp)' Or '$(Configuration)'=='Release-GameKtk (v141_xp)'\"";
+		for (uint32_t dependency : project.m_closure_dependencies)
+		{
+			bool duplicate = false;
+			for (uint32_t direct : project.m_dependencies)
+				duplicate = duplicate || direct == dependency;
+			if (duplicate)
+				continue;
+			const project_t& other = m_projects[dependency];
+			write_format(p_file,
+				"    <ProjectReference Include=\"%s.vcxproj\" %s>\n"
 				"      <Project>%s</Project>\n"
-				"%s"
-				"    </ProjectReference>\n", other.m_name.c_str(), other.m_guid.c_str(),
-				p_reference_metadata);
+				"    </ProjectReference>\n",
+				other.m_name.c_str(), p_game_closure_condition, other.m_guid.c_str());
 		}
 		write_format(p_file, "  </ItemGroup>\n");
 	}
@@ -1386,30 +1716,40 @@ bool zircon_vs2013_solution_generator::write_projects(void) K2_NOEXCEPT
 				project.m_dependencies.push_back(dependency);
 			}
 		}
-		const bool shared_game_closure = m_shared_game && project.m_name == "zircon";
-		if (project.m_type == project_type_t::kExecutable || shared_game_closure)
+		if (project.m_type == project_type_t::kExecutable)
 		{
 			for (uint32_t dependency = 0; dependency < m_projects.size(); ++dependency)
 			{
 				if (&project == &m_projects[dependency] ||
-					m_projects[dependency].m_type == project_type_t::kExecutable ||
-					(shared_game_closure &&
-						m_projects[dependency].m_type != project_type_t::kStaticLibrary))
+					m_projects[dependency].m_type == project_type_t::kExecutable)
 					continue;
 				bool duplicate = false;
 				for (uint32_t existing : project.m_dependencies)
-				{
-					if (existing == dependency)
-					{
-						duplicate = true;
-						break;
-					}
-				}
+					duplicate = duplicate || existing == dependency;
 				if (!duplicate)
 				{
 					if (project.m_dependencies.size() >= project.m_dependencies.capacity())
 						return set_error("project dependency capacity exceeded");
 					project.m_dependencies.push_back(dependency);
+				}
+			}
+		}
+		if (project.m_name == "zircon")
+		{
+			for (uint32_t dependency = 0; dependency < m_projects.size(); ++dependency)
+			{
+				if (&project == &m_projects[dependency] ||
+					m_projects[dependency].m_type != project_type_t::kStaticLibrary)
+					continue;
+				bool duplicate = false;
+				for (uint32_t existing : project.m_closure_dependencies)
+					duplicate = duplicate || existing == dependency;
+				if (!duplicate)
+				{
+					if (project.m_closure_dependencies.size() >=
+						project.m_closure_dependencies.capacity())
+						return set_error("game closure dependency capacity exceeded");
+					project.m_closure_dependencies.push_back(dependency);
 				}
 			}
 		}
@@ -1510,21 +1850,72 @@ bool zircon_vs2013_solution_generator::write_solution(void) K2_NOEXCEPT
 			"Project(\"{2150E333-8FDC-42A3-9474-1A3956D46DE8}\") = \"zircon\", \"zircon\", \"%s\"\nEndProject\n",
 			zircon_folder_guid.c_str());
 
+	const preset_t zircon_presets[] = {
+		preset_t::kFullStatic,
+		preset_t::kGameKtk,
+		preset_t::kFullDLL,
+		preset_t::kKotekStaticZirconDLL,
+		preset_t::kKotekDLLZirconStatic,
+		preset_t::kCustom
+	};
+	const preset_t standalone_presets[] = {
+		preset_t::kFullStatic,
+		preset_t::kFullDLL,
+		preset_t::kCustom
+	};
+	const preset_t* p_presets = m_standalone_kotek ? standalone_presets : zircon_presets;
+	const uint32_t preset_count = m_standalone_kotek ? 3u : 6u;
+	const bool debug_values[] = {true, false};
+	const bool windows_xp_values[] = {false, true};
 	write_format(p_file,
 		"Global\n"
-		"  GlobalSection(SolutionConfigurationPlatforms) = preSolution\n"
-		"    Debug|x64 = Debug|x64\n"
-		"    Release|x64 = Release|x64\n"
+		"  GlobalSection(SolutionConfigurationPlatforms) = preSolution\n");
+	for (uint32_t preset_index = 0; preset_index < preset_count; ++preset_index)
+	{
+		for (bool debug : debug_values)
+		{
+			for (bool windows_xp : windows_xp_values)
+			{
+				if (m_toolset == "v120" && windows_xp)
+					continue;
+				text_t configuration_name = debug ? "Debug-" : "Release-";
+				configuration_name += get_preset_name(p_presets[preset_index]);
+				if (windows_xp)
+					configuration_name += " (v141_xp)";
+				write_format(p_file, "    %s|x64 = %s|x64\n",
+					configuration_name.c_str(), configuration_name.c_str());
+			}
+		}
+	}
+	write_format(p_file,
 		"  EndGlobalSection\n"
 		"  GlobalSection(ProjectConfigurationPlatforms) = postSolution\n");
-	for (const project_t& project : m_projects)
+	for (uint32_t preset_index = 0; preset_index < preset_count; ++preset_index)
 	{
-		write_format(p_file,
-			"    %s.Debug|x64.ActiveCfg = Debug|x64\n"
-			"    %s.Debug|x64.Build.0 = Debug|x64\n"
-			"    %s.Release|x64.ActiveCfg = Release|x64\n"
-			"    %s.Release|x64.Build.0 = Release|x64\n",
-			project.m_guid.c_str(), project.m_guid.c_str(), project.m_guid.c_str(), project.m_guid.c_str());
+		for (bool debug : debug_values)
+		{
+			for (bool windows_xp : windows_xp_values)
+			{
+				if (m_toolset == "v120" && windows_xp)
+					continue;
+				text_t solution_configuration = debug ? "Debug-" : "Release-";
+				solution_configuration += get_preset_name(p_presets[preset_index]);
+				if (windows_xp)
+					solution_configuration += " (v141_xp)";
+				for (const project_t& project : m_projects)
+				{
+					const project_mode_t mode = get_project_mode(p_presets[preset_index], project);
+					const configuration_t project_configuration =
+						get_configuration(mode, debug, project, windows_xp);
+					write_format(p_file,
+						"    %s.%s|x64.ActiveCfg = %s|x64\n"
+						"    %s.%s|x64.Build.0 = %s|x64\n",
+						project.m_guid.c_str(), solution_configuration.c_str(),
+						project_configuration.m_name.c_str(), project.m_guid.c_str(),
+						solution_configuration.c_str(), project_configuration.m_name.c_str());
+				}
+			}
+		}
 	}
 	write_format(p_file, "  EndGlobalSection\n");
 	if (has_kotek)
@@ -1780,41 +2171,6 @@ bool zircon_vs2013_solution_generator::write_legacy_configuration(void) K2_NOEXC
 	if (!publish_output_file(internal_staged, imgui_internal_forward))
 		return set_error("cannot publish the legacy imgui internal forwarding header");
 
-	const path_t test_directory = append_path(
-		append_path(m_output_directory, "generated"), "gtest");
-	if (!create_directory_if_missing(test_directory))
-		return set_error("cannot create the legacy test include directory");
-	const path_t test_input_path = append_path(m_framework_root,
-		"src/kotek.tools.solution_generator/legacy_gtest.h");
-	const path_t test_output_path = append_path(test_directory, "gtest.h");
-	path_t test_output_staged;
-	FILE* p_test_input = fopen(test_input_path.c_str(), "rb");
-	FILE* p_test_output = open_staged_output(test_output_path, test_output_staged);
-	if (!p_test_input || !p_test_output)
-	{
-		if (p_test_input)
-			fclose(p_test_input);
-		if (p_test_output)
-			fclose(p_test_output);
-		return set_error("cannot copy the legacy test harness");
-	}
-	char test_buffer[4096];
-	for (;;)
-	{
-		const size_t count = fread(test_buffer, 1, sizeof(test_buffer), p_test_input);
-		if (count && fwrite(test_buffer, 1, count, p_test_output) != count)
-		{
-			fclose(p_test_input);
-			fclose(p_test_output);
-			return set_error("cannot write the legacy test harness");
-		}
-		if (count < sizeof(test_buffer))
-			break;
-	}
-	fclose(p_test_input);
-	fclose(p_test_output);
-	if (!publish_output_file(test_output_staged, test_output_path))
-		return set_error("cannot publish the legacy test harness");
 	return copied;
 }
 
@@ -1851,8 +2207,6 @@ bool zircon_vs2013_solution_generator::generate(const char* p_source_root,
 		return set_error("toolset must be v120, v141, or v142");
 	m_vs_folder = m_toolset == "v120" ? "build-vs13" :
 		m_toolset == "v141" ? "build-vs17" : "build-vs19";
-	if (m_shared_game)
-		m_vs_folder += "-shared";
 	m_solution_name = "zircon.sln";
 	const path_t absolute_root = absolute_path(p_source_root);
 	const path_t absolute_output = absolute_path(p_output_directory);
