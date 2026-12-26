@@ -279,3 +279,46 @@ later source edits.
   recorded as an unavailable environment leg, not a source regression.
 - See `doc/git/en/validation.md` for exact evidence. LOC remains 208,944 for
   kotek and 165,989 for zircon.
+
+
+## K19 selectable Sokol GLCORE33 backend (2026-12-26)
+
+- Added `KOTEK_SOKOL_BACKEND=AUTO|D3D11|GLCORE33` with GLCORE33 as the XP AUTO
+  selection and a configure-time rejection of XP+D3D11. Offline solutions now
+  carry the GL macro, native backend header and `opengl32.lib` dependency.
+- Implemented WGL context/present/vsync, GLSL 330 shader payloads, homogeneous
+  depth, and native GL dynamic CSG buffers with partial updates and binding
+  restoration. D3D11/DXBC remains supported.
+- VS2022 XP GL passes 118 zircon + 81 framework tests and 51/51 UI; VS2013
+  passes 255 tests twice, VS2017/2019 pass 265 twice, and all legacy runners
+  pass 51/51 UI. Modern D3D11 passes 118 + 298 and ordinary BGFX 221 + 305,
+  both with `live=0`. WSL Clang passes 221 + 303 with one expected NRI skip.
+- The real grid+ImGui framebuffer and PE imports were inspected. Actual Windows
+  XP with a GL3.3-capable driver remains unverified; VS2026 awaits the owner's
+  reboot. Exact logs are in `doc/git/en/validation.md`; temporary VS trees were
+  removed after validation, reclaiming approximately 40 GB.
+
+
+## K29 build-throughput experiment: no proven speedup (2026-12-26)
+
+- The zircon GCC experiment with only its build tree on native ext4 built all
+  523 steps but did not improve same-output command time; it was approximately
+  1.9–2.0x slower with `-j8`. Sources/dependencies stayed on `/mnt/d`, so this
+  was not a controlled filesystem benchmark. K29 remains open for repeatable
+  source+build and `-j4`/`-j8` measurements; no optimization is claimed.
+- Current complete-file tracked C/C++ LOC is 215,566 kotek and 171,154 zircon;
+  README badges are 216k and 171k. Earlier counts excluded tracked files that
+  were missing from that working tree and are not comparable.
+
+
+## K19 final compiler gates completed (2026-12-27)
+
+- Full GCC with NRI enabled completed 140/140 remaining steps and passed
+  221 zircon + 303 framework tests with one expected NRI skip and 30 frames.
+  Clang passed the same counts. The reduced NRI=OFF ext4 run passed 207 + 298
+  and is not presented as the full GCC matrix.
+- A fresh VS2022 gate passed 221 + 304 with the tracker off and 30 frames; the
+  separate tracker-enabled BGFX gate passed 221 + 305 with `live=0`.
+- The temporary VS2022 tree was removed after validation, reclaiming 18 GB.
+  Exact logs are in `doc/git/en/validation.md`. Actual XP, VS2026 and the
+  controlled K29 build-throughput benchmark remain open/deferred as documented.

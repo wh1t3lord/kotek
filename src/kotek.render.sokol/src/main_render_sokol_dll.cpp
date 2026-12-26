@@ -25,8 +25,13 @@ bool InitializeModule_Render_SOKOL(kun_core ktkMainManager* p_main_manager)
 	auto* p_window = p_window_manager->Get_ActiveWindow();
 	if (p_window && p_config)
 	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		p_window->Initialize(kun_core eEngineSupportedRenderer::kOpenGL_3_3,
+			p_config->GetEngineFeatureRendererVendor());
+#else
 		p_window->Initialize(p_config->GetRendererVersionEnum(),
 			p_config->GetEngineFeatureRendererVendor());
+#endif
 
 		if (p_config->Is_Headless())
 			p_window->HideWindow();

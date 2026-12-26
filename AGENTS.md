@@ -1,6 +1,6 @@
 # AGENTS.md — kotek (core framework, layer 1)
 
-> Last updated: 2026-12-26. Keep this file short: current rules and unfinished
+> Last updated: 2026-12-27. Keep this file short: current rules and unfinished
 > work only, not implementation history.
 > Session history: [HISTORY.md](HISTORY.md). Task plans: [TASKS.md](TASKS.md).
 
@@ -56,7 +56,8 @@ Public interfaces evolve additively; users can replace one module or all of them
    only applicable presets. VS2017/2019 also emit `(v141_xp)` variants (C++17/
    static containers, `_WIN32_WINNT=0x0501`, explicit 5.02 subsystems); VS2013
    emits none. Use coherent SDK 8.1 headers and SDK 7.1A OS import libraries.
-   Actual XP OS and D3D11 runtime support remain K19. Isolate outputs.
+   Sokol AUTO selects GLCORE33 for XP and D3D11 otherwise; actual XP OS with a
+   GL3.3-capable driver remains K19. Isolate outputs.
    FullDLL/mixed remain K18 work; Custom defaults to static and arbitrary edits
    are the user's responsibility.
    Commit `.sln`/`.vcxproj`, ignore generated configuration headers, put `kotek`
@@ -174,7 +175,7 @@ not a substitute for rerunning an affected leg.
 | K16 | Rebuild/upload MT-matched NuGet packages | blocked: owner API key/CI secret |
 | K17 | Finish remaining backends, including EIGEN and live Win32 input; Sokol scene parity with zircon Z36 is done (2026-12-12) | active |
 | K18 | Break full-SHARED/mixed dependency cycles and validate full zircon PLUGIN runtime | active; supported static, explicit-plugin/static-game and all-zircon-DLL legs are green |
-| K19 | Make C++17/`v141_xp` Windows XP builds work while retaining C++20 | active; modern-host offline/modern presets, tests and 51/51 UI green; actual XP OS and an XP-capable replacement for D3D11-only Sokol remain |
+| K19 | Make C++17/`v141_xp` Windows XP builds work while retaining C++20 | active; Sokol GLCORE33/D3D11 paths, modern-host offline/modern presets, tests and 51/51 UI green; actual XP OS with a GL3.3-capable driver remains |
 | K22 | Expand functional unit-test coverage for every class/public function | active |
 | K23 | Implement standardized runtime flags: headless/help/exec/display/log/determinism/debug groups | done (2026-12-26); VS2022/VS2013/2017/2019 and WSL matrices green; Boost.Log runtime remains K4 because its dependency is unavailable |
 | K24 | Finish mutable static-storage purge, including logger and plugin registry ownership | active |
@@ -182,3 +183,4 @@ not a substitute for rerunning an affected leg.
 | K26 | Implement `kotek.core.testing` independently with a native API, prove behavior/leak-free ownership, and remove external test/mocking packages and compatibility names | done (2026-12-20); documented native contract in `include/kotek_core_testing.h`; native/legacy/WSL matrices green |
 | K27 | Implement bounded process-wide leak accounting and require zero live allocations after shutdown in every supported linkage mode | done (2026-12-21); supported Windows/WSL matrices green, external graphics/CRT residuals documented |
 | K28 | Audit and minimize compiler-compatibility `#ifdef` branches without forking implementations or weakening C++20 as the default standard | done (2026-12-26); VS2022/legacy/WSL and zircon 51/51 UI green; VS2026 rerun awaits completion of the pending IDE update/reboot |
+| K29 | Run controlled WSL source+build filesystem and `-j4`/`-j8` benchmarks | open; build-only ext4 showed no speedup; see TASKS.md |

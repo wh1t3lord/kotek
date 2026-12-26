@@ -33,6 +33,7 @@ the registry is right and this file has a bug (report or fix it).
 | `KOTEK_LOG_LIBRARY` | `SPDLOG` | logging backend: `SPDLOG` / `BOOST` / `CUSTOM` (own no-deps logger: OS-handle file sink, console, debug output window) |
 | `KOTEK_ECS_BACKEND` | `PICO` | ECS backend: `PICO` (pico_ecs) / `ENTT` (disabled `#error todo` branches today) |
 | `KOTEK_NRI` | `ON` | NRI render backend: clones the pinned NRI into `external/nri` and builds `kotek.render.nri` with D3D12 on Windows or Vulkan/X11 on Linux. `OFF` skips both the dependency and module |
+| `KOTEK_SOKOL_BACKEND` | `AUTO` | Sokol rendering API: `AUTO` selects `GLCORE33` for Windows XP and `D3D11` otherwise; explicit `D3D11` / `GLCORE33` override the selection. XP + D3D11 is rejected at configure time. GLCORE33 uses WGL on Windows and GLSL 330 shader payloads |
 | `KOTEK_STARTUP_RENDERER` | `OpenGLES_SpecifiedByUser` | startup renderer enum name (routes to bgfx by default; the DirectX slot goes to NRI) |
 | `KOTEK_STARTUP_RENDERER_VERSION` | `OpenGLES_3_1` | startup renderer version enum name |
 | `KOTEK_STARTUP_RENDERER_VENDOR` | `BGFX` | startup renderer vendor enum name |
@@ -195,9 +196,10 @@ Debug/Release preset; VS2013 emits none. These variants use C++17/static
 containers, `_WIN32_WINNT=0x0501`, coherent SDK 8.1 headers with SDK 7.1A OS
 import libraries, and explicit 5.02 executable subsystems. Zircon's Debug
 FullStatic/GameKtk variants for both toolsets compiled, booted and passed their
-runtime tests on the modern Windows host. Actual Windows XP execution is not
-yet proven: Sokol remains D3D11-only, so OS validation and a replacement
-graphics path remain K19. These offline runners do not enable
+runtime tests on the modern Windows host. Sokol AUTO selects GLCORE33 for XP
+and D3D11 otherwise; XP explicitly rejects the D3D11 selection at configure
+time. Actual Windows XP execution with a GL3.3-capable driver is not yet proven
+and remains K19. These offline runners do not enable
 `KOTEK_USE_MEMORY_TRACKER` and are not native `live=0` evidence.
 
 CMake accepts Visual Studio 2022+ only; older Visual Studio generators fail

@@ -41,6 +41,7 @@ set(KOTEK_OPTIONS_REGISTRY
 	"KOTEK_ASSERT_STDERR_ROUTING|OFF|CLI/agent mode: ON = no assertion modal or debugger break, print CRT asserts/errors to stderr and fail fast. OFF = stock dialogs and breakpoints. Per-module CRT allocation/leak block tracking is disabled in BOTH modes for safe cross-module frees"
 	"KOTEK_OFFLINE_SOLUTIONS_AUTO|ON on Windows|build the generator in the active build tree and refresh/create VS2013/2017/2019 solutions during every CMake configure; OFF opts out"
 	"KOTEK_WINDOWS_XP|OFF|target Windows XP (forces C++17, use with -T v141_xp)"
+	"KOTEK_SOKOL_BACKEND|AUTO|Sokol API: AUTO (GLCORE33 for XP, D3D11 otherwise) / D3D11 / GLCORE33"
 	"KOTEK_CPP_STANDARD|20 (17 for XP)|C++ standard for the whole tree, exposed to code as KOTEK_USE_CPP_STANDARD"
 	"KOTEK_CPU_PROFILER|OFF Debug / ON Release|tracy cpu profiler (lib is built with TRACY_DELAYED_INIT+TRACY_MANUAL_LIFETIME via the pinned port patch)"
 	"KOTEK_GPU_PROFILER|OFF Debug / ON Release|gpu profiler"

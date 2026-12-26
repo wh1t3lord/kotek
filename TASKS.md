@@ -100,14 +100,23 @@ Generated solutions must be refreshed and temporary build trees removed.
 
 ## K19 — C++17/v141_xp support
 
-**Modern-host matrix done (2026-12-26).** VS2017/2019 offline and all six
-supported VS2022 CMake XP presets compile and pass their tests; VS2022's three
-Debug layouts and both offline FullStatic runners pass 51/51 UI workflows.
-PE 5.02 and ordinary VS2022/VS2026 `live=0` gates are verified. Sokol GPU stats
-no longer query another module's ImGui context, and offline ImGui backend
-macros match their sources. Remaining work is an XP-capable renderer plus an
-actual Windows XP boot/import validation; VS2026 has no installed XP toolset.
-No real-XP support claim is made from these modern-host results.
+**Renderer and desktop compiler matrix done (2026-12-27).**
+`KOTEK_SOKOL_BACKEND` accepts `AUTO`, `D3D11` and `GLCORE33`; AUTO selects
+GLCORE33 for XP and D3D11 otherwise, while XP+D3D11 is rejected at configure
+time. The GL implementation includes WGL setup/present/vsync, GLSL 330 shader
+payloads, homogeneous depth, and native GL streaming-buffer injection with
+partial updates and binding restoration. D3D11 remains intact.
+
+VS2022 `v141_xp` GLCORE33 passes 118 zircon + 81 framework tests and 51/51 UI;
+VS2013 passes 255 tests in both runners, VS2017/2019 pass 265 twice, and every
+legacy runner passes 51/51 UI. Modern D3D11 passes 118 + 298 with `live=0`;
+the ordinary VS2022 BGFX gate passes 221 + 305 with `live=0`. Full WSL GCC and
+Clang each pass 221 + 303 with one expected NRI skip and 30 frames.
+
+Only actual Windows XP imports/boot/rendering with a GL3.3-capable driver remain
+unverified. Modern-host PE 5.02 and successful tests are not real-XP proof.
+VS2026 is excluded until the owner's pending reboot and has no XP toolset.
+See `doc/git/en/validation.md` for exact evidence.
 
 1. Add `KOTEK_USE_WINDOWS_XP`/feature detection and keep C++17 code free of
    avoidable duplication; do not label the v141 compiler generally legacy.
@@ -210,15 +219,13 @@ See `HISTORY.md` and `doc/git/en/validation.md`.
    tests to prove the refactor did not change semantics.
 
 
-## K2/K19 offline XP validation addendum (2026-12-21)
 
-- K2 steps 1–4 are complete for the supported FullStatic and GameKtk layouts:
-  VS2017/2019 generation, project-reference/closure mappings, isolated outputs,
-  real builds, tests, runtime and PE 5.02 checks are green. K2 remains active
-  only for FullDLL/mixed work governed by K18.
-- K19 remains open. The validated binaries ran on the modern Windows host, not
-  on Windows XP. Replace the D3D11-only Sokol path for actual XP use, propagate
-  the same target macros/backend selection to modern CMake generation, and run
-  an actual XP or documented equivalent compatibility test before claiming OS
-  support. Offline runners currently do not enable the process-wide tracker.
-- See `doc/git/en/validation.md` for the four configurations and exact logs.
+## K29 — WSL build-throughput investigation
+
+1. Benchmark the same revision with source+build together on NTFS and native
+   ext4; keep dependency placement controlled and run no concurrent builders.
+2. Measure clean `-j4`/`-j8` configure, compile, link and memory use. Do not use
+   mixed or repeated Ninja-log averages as proof of improvement.
+3. Adopt only repeatable wall-time improvements without new dependencies. Keep
+   exact logs and remove temporary copies; current build-only ext4 results show
+   no speedup (see `doc/git/en/validation.md`).

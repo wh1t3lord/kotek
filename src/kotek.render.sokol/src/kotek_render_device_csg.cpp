@@ -1,49 +1,73 @@
 #include "../include/kotek_render_device.h"
 
 #if defined(KOTEK_USE_PLATFORM_WINDOWS)
-	#include <d3d11.h>
 	#include <sokol_gfx.h>
+	#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		#include "kotek_sokol_gl_backend.h"
+	#else
+		#include <d3d11.h>
+	#endif
 	#include <cstring>
 	#include "kotek_render_sokol_shader_utils.h"
 
 namespace
 {
-	ID3D11Buffer* zircon_sokol_create_dynamic_buffer(ID3D11Device* p_device,
-		KUN_KOTEK uint32_t byte_size, KUN_KOTEK uint32_t bind_flags) noexcept
+	void* zircon_sokol_create_dynamic_buffer(void* p_native_device,
+		KUN_KOTEK uint32_t byte_size, sg_buffer_type type, const char* p_label,
+		sg_buffer* p_out_buffer) noexcept
 	{
-		if (!p_device || byte_size == 0)
+		if (!p_out_buffer || byte_size == 0)
+			return nullptr;
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		(void)p_native_device;
+		return KUN_KOTEK KUN_RENDER sokol::create_gl_stream_buffer(
+			byte_size, type, p_label, p_out_buffer);
+#else
+		auto* p_device = static_cast<ID3D11Device*>(p_native_device);
+		if (!p_device)
 			return nullptr;
 		D3D11_BUFFER_DESC desc = {};
 		desc.ByteWidth = byte_size;
 		desc.Usage = D3D11_USAGE_DYNAMIC;
-		desc.BindFlags = bind_flags;
+		desc.BindFlags = type == SG_BUFFERTYPE_INDEXBUFFER
+			? D3D11_BIND_INDEX_BUFFER : D3D11_BIND_VERTEX_BUFFER;
 		desc.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
 		ID3D11Buffer* p_buffer = nullptr;
-		return SUCCEEDED(p_device->CreateBuffer(&desc, nullptr, &p_buffer))
-			? p_buffer
-			: nullptr;
+		if (FAILED(p_device->CreateBuffer(&desc, nullptr, &p_buffer)) || !p_buffer)
+			return nullptr;
+		sg_buffer_desc wrap = {};
+		wrap.size = byte_size;
+		wrap.type = type;
+		wrap.usage = SG_USAGE_STREAM;
+		wrap.d3d11_buffer = p_buffer;
+		wrap.label = p_label;
+		*p_out_buffer = sg_make_buffer(&wrap);
+		if (!p_out_buffer->id)
+		{
+			p_buffer->Release();
+			return nullptr;
+		}
+		return p_buffer;
+#endif
 	}
 
-	sg_buffer zircon_sokol_wrap_dynamic_buffer(ID3D11Buffer* p_buffer,
-		KUN_KOTEK uint32_t byte_size, sg_buffer_type type, const char* p_label) noexcept
-	{
-		sg_buffer_desc desc = {};
-		desc.size = byte_size;
-		desc.type = type;
-		desc.usage = SG_USAGE_STREAM;
-		desc.d3d11_buffer = p_buffer;
-		desc.label = p_label;
-		return sg_make_buffer(&desc);
-	}
-
-	bool zircon_sokol_update_dynamic_buffer(ID3D11DeviceContext* p_context,
-		ID3D11Buffer* p_buffer, KUN_KOTEK uint32_t element_size,
+	bool zircon_sokol_update_dynamic_buffer(void* p_native_context,
+		void* p_native_buffer, sg_buffer_type type, KUN_KOTEK uint32_t element_size,
 		KUN_KOTEK uint32_t offset, const void* p_elements,
 		KUN_KOTEK uint32_t count) noexcept
 	{
-		if (!p_context || !p_buffer || !p_elements || count == 0)
+		if (!p_native_buffer || !p_elements || count == 0)
 			return false;
 		const KUN_KOTEK uint32_t byte_size = count * element_size;
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		(void)p_native_context;
+		return KUN_KOTEK KUN_RENDER sokol::update_gl_stream_buffer(
+			p_native_buffer, type, offset * element_size, p_elements, byte_size);
+#else
+		auto* p_context = static_cast<ID3D11DeviceContext*>(p_native_context);
+		auto* p_buffer = static_cast<ID3D11Buffer*>(p_native_buffer);
+		if (!p_context)
+			return false;
 		D3D11_MAPPED_SUBRESOURCE mapped = {};
 		const HRESULT map_result = p_context->Map(p_buffer, 0,
 			D3D11_MAP_WRITE_NO_OVERWRITE, 0, &mapped);
@@ -53,8 +77,18 @@ namespace
 			offset * element_size, p_elements, byte_size);
 		p_context->Unmap(p_buffer, 0);
 		return true;
+#endif
 	}
 
+	void zircon_sokol_destroy_dynamic_buffer(void* p_native_buffer) noexcept
+	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		KUN_KOTEK KUN_RENDER sokol::destroy_gl_stream_buffer(p_native_buffer);
+#else
+		if (p_native_buffer)
+			static_cast<ID3D11Buffer*>(p_native_buffer)->Release();
+#endif
+	}
 }
 
 KOTEK_BEGIN_NAMESPACE_KOTEK
@@ -125,7 +159,6 @@ namespace sokol
 		wire_desc.label = "zircon_csg_wire";
 		this->m_csg.m_unlit_pipeline_id = sg_make_pipeline(&wire_desc).id;
 
-		auto* p_device = static_cast<ID3D11Device*>(this->m_p_d3d_device);
 		this->m_csg.m_vertex_capacity = max_vertices;
 		this->m_csg.m_index_capacity = max_indices;
 		this->m_csg.m_line_index_capacity = max_line_indices;
@@ -133,21 +166,21 @@ namespace sokol
 			max_vertices * sizeof(ktkRenderSokolPackedVertex);
 		const KUN_KOTEK uint32_t index_bytes = max_indices * sizeof(KUN_KOTEK uint32_t);
 		const KUN_KOTEK uint32_t line_bytes = max_line_indices * sizeof(KUN_KOTEK uint32_t);
+		sg_buffer new_vertex_buffer = {};
+		sg_buffer new_index_buffer = {};
+		sg_buffer new_line_buffer = {};
 		this->m_csg.m_p_vertex_buffer = zircon_sokol_create_dynamic_buffer(
-			p_device, vertex_bytes, D3D11_BIND_VERTEX_BUFFER);
+			this->m_p_d3d_device, vertex_bytes, SG_BUFFERTYPE_VERTEXBUFFER,
+			"zircon_csg_vertices", &new_vertex_buffer);
 		this->m_csg.m_p_index_buffer = zircon_sokol_create_dynamic_buffer(
-			p_device, index_bytes, D3D11_BIND_INDEX_BUFFER);
+			this->m_p_d3d_device, index_bytes, SG_BUFFERTYPE_INDEXBUFFER,
+			"zircon_csg_indices", &new_index_buffer);
 		this->m_csg.m_p_line_index_buffer = zircon_sokol_create_dynamic_buffer(
-			p_device, line_bytes, D3D11_BIND_INDEX_BUFFER);
-		this->m_csg.m_vertex_buffer_id = zircon_sokol_wrap_dynamic_buffer(
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_vertex_buffer), vertex_bytes,
-			SG_BUFFERTYPE_VERTEXBUFFER, "zircon_csg_vertices").id;
-		this->m_csg.m_index_buffer_id = zircon_sokol_wrap_dynamic_buffer(
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_index_buffer), index_bytes,
-			SG_BUFFERTYPE_INDEXBUFFER, "zircon_csg_indices").id;
-		this->m_csg.m_line_index_buffer_id = zircon_sokol_wrap_dynamic_buffer(
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_line_index_buffer), line_bytes,
-			SG_BUFFERTYPE_INDEXBUFFER, "zircon_csg_line_indices").id;
+			this->m_p_d3d_device, line_bytes, SG_BUFFERTYPE_INDEXBUFFER,
+			"zircon_csg_line_indices", &new_line_buffer);
+		this->m_csg.m_vertex_buffer_id = new_vertex_buffer.id;
+		this->m_csg.m_index_buffer_id = new_index_buffer.id;
+		this->m_csg.m_line_index_buffer_id = new_line_buffer.id;
 
 		const sg_shader solid_shader = {this->m_csg.m_shader_id};
 		const sg_shader unlit_shader = {this->m_csg.m_unlit_shader_id};
@@ -185,12 +218,9 @@ namespace sokol
 		if (vertex_buffer.id) sg_destroy_buffer(vertex_buffer);
 		if (index_buffer.id) sg_destroy_buffer(index_buffer);
 		if (line_buffer.id) sg_destroy_buffer(line_buffer);
-		if (this->m_csg.m_p_vertex_buffer)
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_vertex_buffer)->Release();
-		if (this->m_csg.m_p_index_buffer)
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_index_buffer)->Release();
-		if (this->m_csg.m_p_line_index_buffer)
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_line_index_buffer)->Release();
+		zircon_sokol_destroy_dynamic_buffer(this->m_csg.m_p_vertex_buffer);
+		zircon_sokol_destroy_dynamic_buffer(this->m_csg.m_p_index_buffer);
+		zircon_sokol_destroy_dynamic_buffer(this->m_csg.m_p_line_index_buffer);
 		const sg_pipeline cull = {this->m_csg.m_pipeline_cull_id};
 		const sg_pipeline no_cull = {this->m_csg.m_pipeline_no_cull_id};
 		const sg_pipeline wire = {this->m_csg.m_unlit_pipeline_id};
@@ -220,9 +250,8 @@ namespace sokol
 		if (!this->Is_Csg_Ready() || offset > this->m_csg.m_vertex_capacity ||
 			count > this->m_csg.m_vertex_capacity - offset)
 			return false;
-		return zircon_sokol_update_dynamic_buffer(
-			static_cast<ID3D11DeviceContext*>(this->m_p_d3d_context),
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_vertex_buffer),
+		return zircon_sokol_update_dynamic_buffer(this->m_p_d3d_context,
+			this->m_csg.m_p_vertex_buffer, SG_BUFFERTYPE_VERTEXBUFFER,
 			sizeof(ktkRenderSokolPackedVertex), offset, p_vertices, count);
 	}
 
@@ -232,9 +261,8 @@ namespace sokol
 		if (!this->Is_Csg_Ready() || offset > this->m_csg.m_index_capacity ||
 			count > this->m_csg.m_index_capacity - offset)
 			return false;
-		return zircon_sokol_update_dynamic_buffer(
-			static_cast<ID3D11DeviceContext*>(this->m_p_d3d_context),
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_index_buffer),
+		return zircon_sokol_update_dynamic_buffer(this->m_p_d3d_context,
+			this->m_csg.m_p_index_buffer, SG_BUFFERTYPE_INDEXBUFFER,
 			sizeof(KUN_KOTEK uint32_t), offset, p_indices, count);
 	}
 
@@ -244,9 +272,8 @@ namespace sokol
 		if (!this->Is_Csg_Ready() || offset > this->m_csg.m_line_index_capacity ||
 			count > this->m_csg.m_line_index_capacity - offset)
 			return false;
-		return zircon_sokol_update_dynamic_buffer(
-			static_cast<ID3D11DeviceContext*>(this->m_p_d3d_context),
-			static_cast<ID3D11Buffer*>(this->m_csg.m_p_line_index_buffer),
+		return zircon_sokol_update_dynamic_buffer(this->m_p_d3d_context,
+			this->m_csg.m_p_line_index_buffer, SG_BUFFERTYPE_INDEXBUFFER,
 			sizeof(KUN_KOTEK uint32_t), offset, p_indices, count);
 	}
 

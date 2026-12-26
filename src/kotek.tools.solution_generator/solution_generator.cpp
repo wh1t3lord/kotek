@@ -1543,7 +1543,7 @@ bool zircon_vs2013_solution_generator::write_project(const project_t& project,
 					"      <LinkIncremental>false</LinkIncremental>\n"
 					"      <AdditionalOptions>%%(AdditionalOptions) /INCREMENTAL:NO</AdditionalOptions>\n"
 					"      <AdditionalLibraryDirectories>$(OutDir);$(MSBuildProjectDirectory)/%svcpkg\\installed\\%s\\%s;%%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>\n"
-					"      <AdditionalDependencies>glfw3.lib;zstd.lib;%s;d3d11.lib;dxgi.lib;%%(AdditionalDependencies)</AdditionalDependencies>\n"
+					"      <AdditionalDependencies>glfw3.lib;zstd.lib;%s;d3d11.lib;dxgi.lib;opengl32.lib;%%(AdditionalDependencies)</AdditionalDependencies>\n"
 					"    </Link>\n"
 					"  </ItemDefinitionGroup>\n", configuration.m_name.c_str(), p_compile_options,
 					framework_prefix.c_str(), framework_prefix.c_str(), framework_prefix.c_str(),

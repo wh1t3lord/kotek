@@ -4,8 +4,8 @@
 [![modules](https://github.com/wh1t3lord/kotek/actions/workflows/modules.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/kotek/actions/workflows/modules.yml)
 [![tests](https://github.com/wh1t3lord/kotek/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/wh1t3lord/kotek/actions/workflows/tests.yml)
 [![matrix](https://github.com/wh1t3lord/kotek/actions/workflows/matrix.yml/badge.svg)](https://github.com/wh1t3lord/kotek/actions/workflows/matrix.yml)
-[![kotek LOC](https://img.shields.io/badge/kotek%20C%2FC%2B%2B%20LOC-209k-blue)](https://github.com/wh1t3lord/kotek)
-[![zircon LOC](https://img.shields.io/badge/zircon%20C%2FC%2B%2B%20LOC-166k-blue)](https://github.com/wh1t3lord/zircon)
+[![kotek LOC](https://img.shields.io/badge/kotek%20C%2FC%2B%2B%20LOC-216k-blue)](https://github.com/wh1t3lord/kotek)
+[![zircon LOC](https://img.shields.io/badge/zircon%20C%2FC%2B%2B%20LOC-171k-blue)](https://github.com/wh1t3lord/zircon)
 
 kotek is a modular C++ framework for building game engines and real-time
 applications. It is the foundation of a layered stack — **kotek** (core
@@ -118,19 +118,20 @@ to solve.
 
 Windows-first, with portable backend boundaries for other desktop, console,
 and embedded targets. Every module is compile-tested in isolation on CI and the
-backend matrix builds nightly. Local verification on **2026-12-26**:
+backend matrix builds nightly. Local verification on **2026-12-27**:
 
 | Configuration | Result |
 |---|---|
 | VS2022 with zircon | 221 engine + 305 framework tests, 51/51 UI, `live=0` |
 | VS2026 with zircon | Previous gate: 220 + 304; the K28 rerun awaits completion of the pending IDE update/reboot |
 | WSL GCC / Clang | 221 engine + 303 framework tests on each, one expected NRI skip, 30 frames |
-| VS2022 XP presets | All six supported layouts: 115 engine + 80 framework tests, PE 5.02 |
-| Offline VS2017/2019 FullStatic XP | 263 tests in both runners and 51/51 UI workflows |
+| VS2022 `v141_xp` GLCORE33 | 118 engine + 81 framework tests, 51/51 UI, OPENGL32 imports |
+| Modern Sokol D3D11 | 118 engine + 298 framework tests, 51/51 UI, `live=0` |
+| Offline VS2013/2017/2019 GLCORE33 | 255 / 265 / 265 tests in both runners; 51/51 UI on each |
 
-Full-DLL/arbitrary mixed layouts remain under K18 validation. XP results come
-from a modern Windows host, not an actual Windows XP boot; the current Sokol
-renderer is D3D11-only and needs an XP-capable replacement.
+Full-DLL/arbitrary mixed layouts remain under K18 validation. Sokol AUTO
+selects GLCORE33 for XP and D3D11 otherwise. XP results come from a modern
+Windows host, not an actual Windows XP boot with a GL3.3-capable driver.
 
 ## Building
 
@@ -164,7 +165,7 @@ output presets under `p/<id>`.
 ## LOC metric
 
 The badges show rounded tracked C/C++ LOC, measured on **2026-12-26**:
-**208,944** lines for kotek and **165,989** for zircon. Counts include C, C++
+**215,566** lines for kotek and **171,154** for zircon. Counts include C, C++
 and inline sources in each repository, excluding `external/`, `vcpkg/`,
 `nuget/`, `ide/`, and ignored build trees. kotek is counted once in its own
 repository, not again as zircon's submodule. Recount before publishing so the

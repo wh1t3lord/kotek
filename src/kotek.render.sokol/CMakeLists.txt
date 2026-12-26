@@ -17,6 +17,7 @@ kotek_add_library(${PROJECT_NAME}
 	"src/kotek_render_device_csg.cpp"
 	"src/kotek_render_device_gizmo.cpp"
 	"src/kotek_render_sokol_shader_utils.h"
+	"src/kotek_sokol_gl_backend.h"
 	"src/kotek_render_resource_manager.cpp"
 	"src/kotek_render_swapchain.cpp"
 	"src/main_render_sokol_dll.cpp")
@@ -33,5 +34,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC "${SOKOL_INCLUDE_DIR}")
 target_compile_definitions(${PROJECT_NAME} PRIVATE ImTextureID=void*)
 kotek_target_link_libraries(${PROJECT_NAME} PUBLIC kotek.core)
 if (WIN32)
-	target_link_libraries(${PROJECT_NAME} PUBLIC d3d11 dxgi)
+	if ("${KOTEK_SOKOL_BACKEND_ACTIVE}" STREQUAL "GLCORE33")
+		target_link_libraries(${PROJECT_NAME} PUBLIC opengl32)
+	else()
+		target_link_libraries(${PROJECT_NAME} PUBLIC d3d11 dxgi)
+	endif()
 endif()

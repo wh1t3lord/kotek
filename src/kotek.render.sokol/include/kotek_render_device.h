@@ -198,6 +198,9 @@ namespace sokol
 		void* m_p_dxgi_swapchain;
 		void* m_p_render_target_view;
 		void* m_p_depth_stencil_view;
+		void* m_p_output_window;
+		void* m_p_device_context;
+		void* m_p_swap_interval;
 		ktkRenderSwapchain* m_p_swapchain;
 		KUN_KOTEK uint32_t m_grid_shader_id{};
 		KUN_KOTEK uint32_t m_grid_pipeline_id{};

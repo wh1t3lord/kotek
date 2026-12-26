@@ -3,10 +3,15 @@
 
 #if defined(KOTEK_USE_PLATFORM_WINDOWS)
 	#define SOKOL_IMGUI_NO_SOKOL_APP
-	#include <d3d11.h>
+	#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		#include <GL/gl.h>
+	#else
+		#include <d3d11.h>
+	#endif
 	#include <sokol_gfx.h>
 	#include <util/sokol_imgui.h>
 	#include <cstring>
+	#include "kotek_render_sokol_shader_utils.h"
 #endif
 
 #define KOTEK_DEF_RENDER_SOKOL_IMGUI_MAX_VERTICES 16384
@@ -21,7 +26,8 @@ namespace sokol
 		m_width{-1}, m_height{-1}, m_initialized{false},
 		m_imgui_initialized{false}, m_vsync_enabled{true}, m_p_d3d_device{},
 		m_p_d3d_context{}, m_p_dxgi_swapchain{}, m_p_render_target_view{},
-		m_p_depth_stencil_view{}, m_p_swapchain{}
+		m_p_depth_stencil_view{}, m_p_output_window{}, m_p_device_context{},
+		m_p_swap_interval{}, m_p_swapchain{}
 	{
 	}
 
@@ -51,6 +57,19 @@ namespace sokol
 		if (!output_window)
 			return;
 
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		this->m_p_output_window = output_window;
+		p_window->MakeContextCurrent();
+		this->m_p_device_context = GetDC(output_window);
+		if (!this->m_p_device_context)
+		{
+			KOTEK_MESSAGE_ERROR("[sokol]: GL device-context acquisition failed");
+			this->Shutdown();
+			return;
+		}
+		this->m_p_swap_interval = reinterpret_cast<void*>(
+			wglGetProcAddress("wglSwapIntervalEXT"));
+#else
 		DXGI_SWAP_CHAIN_DESC swapchain_desc;
 		memset(&swapchain_desc, 0, sizeof(swapchain_desc));
 		swapchain_desc.BufferCount = 1;
@@ -87,6 +106,7 @@ namespace sokol
 			this->Shutdown();
 			return;
 		}
+#endif
 
 		this->Ensure_SokolContext();
 		this->m_initialized = sg_isvalid();
@@ -95,8 +115,13 @@ namespace sokol
 
 	void ktkRenderDevice::Ensure_SokolContext(void) noexcept
 	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		if (sg_isvalid() || !this->m_p_device_context)
+			return;
+#else
 		if (sg_isvalid() || !this->m_p_d3d_device || !this->m_p_d3d_context)
 			return;
+#endif
 
 		sg_desc desc = {};
 		desc.buffer_pool_size = 64;
@@ -112,6 +137,7 @@ namespace sokol
 		desc.context.color_format = SG_PIXELFORMAT_BGRA8;
 		desc.context.depth_format = SG_PIXELFORMAT_DEPTH_STENCIL;
 		desc.context.sample_count = 1;
+#if !defined(KOTEK_USE_RENDER_SOKOL_GL)
 		desc.context.d3d11.device = this->m_p_d3d_device;
 		desc.context.d3d11.device_context = this->m_p_d3d_context;
 		desc.context.d3d11.render_target_view_userdata_cb =
@@ -119,6 +145,7 @@ namespace sokol
 		desc.context.d3d11.depth_stencil_view_userdata_cb =
 			&ktkRenderDevice::get_depth_stencil_view;
 		desc.context.d3d11.user_data = this;
+#endif
 		sg_setup(&desc);
 	}
 
@@ -136,6 +163,11 @@ namespace sokol
 
 	bool ktkRenderDevice::create_native_targets(int width, int height) noexcept
 	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		(void)width;
+		(void)height;
+		return true;
+#else
 		this->destroy_native_targets();
 		auto* p_device = static_cast<ID3D11Device*>(this->m_p_d3d_device);
 		auto* p_swapchain = static_cast<IDXGISwapChain*>(this->m_p_dxgi_swapchain);
@@ -171,10 +203,12 @@ namespace sokol
 				&this->m_p_depth_stencil_view));
 		p_depth->Release();
 		return SUCCEEDED(dsv_result);
+#endif
 	}
 
 	void ktkRenderDevice::destroy_native_targets(void) noexcept
 	{
+#if !defined(KOTEK_USE_RENDER_SOKOL_GL)
 		if (this->m_p_depth_stencil_view)
 		{
 			static_cast<ID3D11DepthStencilView*>(
@@ -187,12 +221,23 @@ namespace sokol
 				this->m_p_render_target_view)->Release();
 			this->m_p_render_target_view = nullptr;
 		}
+#endif
 	}
 
 	void ktkRenderDevice::Shutdown(void)
 	{
 		this->Release_SokolContext();
 		this->destroy_native_targets();
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		if (this->m_p_device_context)
+		{
+			ReleaseDC(static_cast<HWND>(this->m_p_output_window),
+				static_cast<HDC>(this->m_p_device_context));
+			this->m_p_device_context = nullptr;
+		}
+		this->m_p_output_window = nullptr;
+		this->m_p_swap_interval = nullptr;
+#else
 		if (this->m_p_dxgi_swapchain)
 		{
 			static_cast<IDXGISwapChain*>(this->m_p_dxgi_swapchain)->Release();
@@ -208,6 +253,7 @@ namespace sokol
 			static_cast<ID3D11Device*>(this->m_p_d3d_device)->Release();
 			this->m_p_d3d_device = nullptr;
 		}
+#endif
 		this->m_initialized = false;
 	}
 
@@ -229,6 +275,7 @@ namespace sokol
 			return;
 		this->m_width = width;
 		this->m_height = height;
+#if !defined(KOTEK_USE_RENDER_SOKOL_GL)
 		auto* p_swapchain = static_cast<IDXGISwapChain*>(this->m_p_dxgi_swapchain);
 		if (!p_swapchain)
 			return;
@@ -236,6 +283,7 @@ namespace sokol
 		if (SUCCEEDED(p_swapchain->ResizeBuffers(1, static_cast<UINT>(width),
 				static_cast<UINT>(height), DXGI_FORMAT_R8G8B8A8_UNORM, 0)))
 			this->create_native_targets(width, height);
+#endif
 	}
 
 	int ktkRenderDevice::GetWidth(void) const noexcept { return this->m_width; }
@@ -243,8 +291,13 @@ namespace sokol
 
 	void ktkRenderDevice::GPUFlush(void)
 	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		if (this->m_p_device_context)
+			glFlush();
+#else
 		if (this->m_p_d3d_context)
 			static_cast<ID3D11DeviceContext*>(this->m_p_d3d_context)->Flush();
+#endif
 	}
 
 	void ktkRenderDevice::SetWidth(int width) noexcept { this->m_width = width; }
@@ -320,10 +373,8 @@ namespace sokol
 		sg_shader_desc shader_desc = {};
 		shader_desc.attrs[0].sem_name = "TEXCOORD";
 		shader_desc.attrs[0].sem_index = 0;
-		shader_desc.vs.bytecode.ptr = p_vertex_bytecode;
-		shader_desc.vs.bytecode.size = vertex_size;
-		shader_desc.fs.bytecode.ptr = p_fragment_bytecode;
-		shader_desc.fs.bytecode.size = fragment_size;
+		zircon_sokol_set_shader_payload(shader_desc.vs, p_vertex_bytecode, vertex_size);
+		zircon_sokol_set_shader_payload(shader_desc.fs, p_fragment_bytecode, fragment_size);
 		shader_desc.fs.uniform_blocks[0].size = sizeof(ktkRenderSokolGridParams);
 		shader_desc.fs.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_NATIVE;
 		shader_desc.fs.uniform_blocks[0].uniforms[0].name = "u_editorInvViewProj";
@@ -452,11 +503,13 @@ namespace sokol
 		sg_shader_desc shader_desc = {};
 		// D3D11 stores the numeric suffix as SemanticIndex, not as part of
 		// SemanticName. "COLOR0" therefore cannot match the DXBC signature.
+		shader_desc.attrs[0].name = "a_position";
 		shader_desc.attrs[0].sem_name = "POSITION";
+		shader_desc.attrs[1].name = "a_normal";
 		shader_desc.attrs[1].sem_name = "NORMAL";
+		shader_desc.attrs[2].name = "a_color0";
 		shader_desc.attrs[2].sem_name = "COLOR";
-		shader_desc.vs.bytecode.ptr = p_vertex_bytecode;
-		shader_desc.vs.bytecode.size = vertex_size;
+		zircon_sokol_set_shader_payload(shader_desc.vs, p_vertex_bytecode, vertex_size);
 		shader_desc.vs.uniform_blocks[0].size = sizeof(float) * 32;
 		shader_desc.vs.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_NATIVE;
 		shader_desc.vs.uniform_blocks[0].uniforms[0].name = "u_model";
@@ -465,8 +518,7 @@ namespace sokol
 		shader_desc.vs.uniform_blocks[0].uniforms[1].name = "u_viewProj";
 		shader_desc.vs.uniform_blocks[0].uniforms[1].type = SG_UNIFORMTYPE_MAT4;
 		shader_desc.vs.uniform_blocks[0].uniforms[1].array_count = 1;
-		shader_desc.fs.bytecode.ptr = p_fragment_bytecode;
-		shader_desc.fs.bytecode.size = fragment_size;
+		zircon_sokol_set_shader_payload(shader_desc.fs, p_fragment_bytecode, fragment_size);
 		shader_desc.fs.uniform_blocks[0].size = sizeof(float) * 16;
 		shader_desc.fs.uniform_blocks[0].layout = SG_UNIFORMLAYOUT_NATIVE;
 		const char* p_light_names[] = {"u_lightDir", "u_lightColor", "u_ambient",
@@ -651,15 +703,28 @@ namespace sokol
 
 	void ktkRenderDevice::Present(void) noexcept
 	{
+#if defined(KOTEK_USE_RENDER_SOKOL_GL)
+		if (this->m_p_device_context)
+		{
+			using swap_interval_t = BOOL(WINAPI*)(int);
+			auto set_swap_interval = reinterpret_cast<swap_interval_t>(
+				this->m_p_swap_interval);
+			if (set_swap_interval)
+				set_swap_interval(this->m_vsync_enabled ? 1 : 0);
+			SwapBuffers(static_cast<HDC>(this->m_p_device_context));
+		}
+#else
 		if (this->m_p_dxgi_swapchain)
 		{
 			static_cast<IDXGISwapChain*>(this->m_p_dxgi_swapchain)
 				->Present(this->m_vsync_enabled ? 1u : 0u, 0);
 		}
+#endif
 	}
 
 	void ktkRenderDevice::log_d3d11_messages(void) noexcept
 	{
+#if !defined(KOTEK_USE_RENDER_SOKOL_GL)
 		ID3D11InfoQueue* p_queue = nullptr;
 		auto* p_device = static_cast<ID3D11Device*>(this->m_p_d3d_device);
 		if (!p_device)
@@ -688,6 +753,7 @@ namespace sokol
 		}
 		p_queue->ClearStoredMessages();
 		p_queue->Release();
+#endif
 	}
 
 	const void* ktkRenderDevice::get_render_target_view(void* p_user_data)
@@ -722,7 +788,8 @@ namespace sokol
 		m_width{-1}, m_height{-1}, m_initialized{false},
 		m_imgui_initialized{false}, m_p_d3d_device{}, m_p_d3d_context{},
 		m_p_dxgi_swapchain{}, m_p_render_target_view{},
-		m_p_depth_stencil_view{}, m_p_swapchain{}
+		m_p_depth_stencil_view{}, m_p_output_window{}, m_p_device_context{},
+		m_p_swap_interval{}, m_p_swapchain{}
 	{
 	}
 	ktkRenderDevice::~ktkRenderDevice(void) {}
